@@ -1,7 +1,7 @@
 (()=>{'use strict';
 const payload=JSON.parse(document.getElementById('protected-content').textContent),form=document.querySelector('form'),input=document.getElementById('password'),message=document.getElementById('message'),button=form.querySelector('.enter');
-const STORE='mir-gallery:access:v1',enc=new TextEncoder(),decode=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0)),encode=b=>btoa(String.fromCharCode(...new Uint8Array(b)));
-window.MirAccess={lock(){try{sessionStorage.removeItem(STORE)}catch{}location.reload()}};
+const STORE='mir-gallery:access:v2',LEGACY='mir-gallery:access:v1',enc=new TextEncoder(),decode=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0)),encode=b=>btoa(String.fromCharCode(...new Uint8Array(b)));
+window.MirAccess={lock(){try{sessionStorage.removeItem(STORE);sessionStorage.removeItem(LEGACY)}catch{}window.dispatchEvent(new Event('mir-review-lock'));location.reload()}};
 async function open(raw){const key=await crypto.subtle.importKey('raw',raw,'AES-GCM',false,['decrypt']);return new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:decode(payload.iv)},key,decode(payload.ciphertext)))}
 function show(html){document.open();document.write(html);document.close()}
 async function restore(){let saved;try{saved=sessionStorage.getItem(STORE)}catch{}if(!saved)return;try{show(await open(decode(saved)))}catch{try{sessionStorage.removeItem(STORE)}catch{}}}

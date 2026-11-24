@@ -1,6 +1,6 @@
 # Mindgut library access and review inbox
 
-The entry screen uses the existing Mindgut head, wordmark and Geist fonts. All 51 served HTML pages are AES-256-GCM encrypted using the shared password. PBKDF2-SHA256 uses 600,000 iterations. Successful entry retains a derived key for the current tab.
+The entry screen uses the existing Mindgut head, wordmark and Geist fonts. All 51 served HTML pages are AES-256-GCM encrypted using the shared viewing code. PBKDF2-SHA256 uses 600,000 iterations. Successful entry retains a viewing key for the current tab. Review submission and previously saved drafts still use the original review password. The viewing key is never sent to the review inbox.
 
 **Boundary:** this is a reading gate on a previously public GitHub Pages site. Public Git history and non-HTML assets remain accessible. This update preserves that history. Genuine source confidentiality requires private source and private hosting.
 
@@ -8,7 +8,7 @@ The entry screen uses the existing Mindgut head, wordmark and Geist fonts. All 5
 
 Every documentation page has the same short form: name, what it is, pasted text or an uploaded file, and Submit for review. Files are limited to 5 MB. The page, title and base revision are attached automatically. Names are self-reported; this is a shared-password library, not individual identity verification.
 
-Typed text is retained as an encrypted device-local draft until a successful submission. Uploaded files are not stored in browser drafts. A success message appears only after the server confirms the record.
+Use the original review password to open existing drafts and enable encrypted device-local draft saving. The password stays out of stored drafts and submitted content. Uploaded files are not stored in browser drafts. A success message appears only after the server confirms the record.
 
 ## Reviewing submissions
 
@@ -31,4 +31,4 @@ Accepted wording is applied in a Git commit referring to the proposal UUID, then
 
 ## Updating protected pages
 
-Run `node tools/protect.mjs decrypt REPO_DIR PRIVATE_DIR`, supplying the password on stdin. Edit decrypted HTML outside the repository, then use `encrypt PRIVATE_DIR REPO_DIR`. Never commit plaintext copies or passwords. The shared entry template is `tools/access-template.txt`. Updating only the visual entry shell does not require re-encrypting unchanged payloads.
+Run `node tools/protect.mjs decrypt REPO_DIR PRIVATE_DIR`, supplying the current viewing code on stdin. Edit decrypted HTML outside the repository, then use `encrypt PRIVATE_DIR REPO_DIR`. Never commit plaintext copies or passwords. The shared entry template is `tools/access-template.txt`. Updating only the visual entry shell does not require re-encrypting unchanged payloads.

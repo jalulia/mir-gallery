@@ -12,7 +12,7 @@ The earlier gallery remains under [_Archive/2026-10-23-gallery/](_Archive/2026-1
 
 ## Shared library access and edits
 
-All 51 HTML pages use the shared library password, including direct links. The entry screen uses the original Mindgut identity. Each documentation page has a short review form: name, what it is, pasted text or a file, and Submit for review.
+All 51 HTML pages use the shared viewing code, including direct links. The entry screen uses the original Mindgut identity. Review submission and existing encrypted drafts keep the separate review password. Each documentation page has a short review form: name, what it is, pasted text or a file, and Submit for review.
 
 The review inbox uses the Mindgut project in its separate Free organization. Submissions retain their page and revision; uploaded files are private. Original submissions are immutable and review changes are recorded in history.
 
