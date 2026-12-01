@@ -83,6 +83,48 @@ await page.waitForTimeout(1800);
 await page.reload({ waitUntil: 'load' }); await page.click('button'); await page.waitForSelector('#publish');
 const kept = await page.evaluate(() => document.querySelector('#publish').textContent);
 check('drafts', /^Publish \d+ pages?$/.test(kept), `after a reload the drafts are still there: “${kept}”`);
+/* A-11 (the local half): a file over 20 MB is hashed in the browser, not uploaded, and needs a release address */
+{
+  const { writeFileSync, rmSync } = await import('node:fs'); const { createHash, randomBytes } = await import('node:crypto'); const { tmpdir } = await import('node:os');
+  const big = join(tmpdir(), 'mg-package-test.zip'); const bytes = randomBytes(21 * 1024 * 1024); writeFileSync(big, bytes);
+  const want = createHash('sha256').update(bytes).digest('hex');
+  await page.click('.seg button:nth-child(2)'); await page.click('.col .list button:has-text("Downloads")');
+  await page.setInputFiles('input[type="file"]', big);
+  await page.waitForFunction(() => document.querySelector('#dl-info')?.dataset.sha, null, { timeout: 30000 });
+  const got = await page.evaluate(() => ({ sha: document.querySelector('#dl-info').dataset.sha, note: document.querySelector('.msg.warn').innerText }));
+  check('A-11', got.sha === want && /over the 20 MB/.test(got.note) && /not uploaded/.test(got.note), `a 21 MB file: SHA-256 computed in the browser equals the one computed on disk (${got.sha.slice(0, 12)}…); it asks for a release address and does not upload`);
+  rmSync(big);
+}
+/* image variants are made in the browser at 1000 and 2000 px, as webp */
+{
+  const v = await page.evaluate(async () => {
+    const c = document.createElement('canvas'); c.width = 3000; c.height = 1500; const g = c.getContext('2d'); g.fillStyle = '#0b0b0b'; g.fillRect(0, 0, 3000, 1500); g.fillStyle = '#fff'; g.fillRect(200, 200, 900, 400);
+    const blob = await new Promise((r) => c.toBlob(r, 'image/png'));
+    const out = await window.WORKROOM_FILES.variants(new File([blob], 'still.png', { type: 'image/png' }));
+    const size = async (b) => { const i = await createImageBitmap(b); return [i.width, i.height, b.type]; };
+    return { w: out.width, a: await size(out.files[1000]), b: await size(out.files[2000]) };
+  });
+  check('media', v.w === 3000 && v.a.join() === '1000,500,image/webp' && v.b.join() === '2000,1000,image/webp', `a 3000 px image becomes webp at ${v.a[0]} and ${v.b[0]} px`);
+}
+/* long bodies are edited as blocks */
+{
+  /* first put Research back to what is live: its draft was broken on purpose above, and a draft that cannot be drawn stops every preview */
+  page.once('dialog', (d) => d.accept());
+  await page.click('.col .list button:has-text("Pages")'); await page.click('.list button:has-text("Research")'); await page.click('button:has-text("Discard changes")');
+  await page.waitForTimeout(300);
+  await page.click('.list button:has-text("Privacy")');
+  const before = await page.locator('fieldset.blk').count();
+  await page.selectOption('select[aria-label="Add a block"]', 'heading');
+  await page.waitForTimeout(300);
+  const after = await page.locator('fieldset.blk').count();
+  await page.locator('fieldset.blk').last().locator('input[type="text"], textarea').first().fill('What we collect');
+  await page.waitForTimeout(2400);
+  await page.click('button:has-text("Preview in Live page")');
+  await page.waitForFunction(() => document.querySelector('#page')?.contentDocument?.querySelector('.prose h2'), null, { timeout: 20000 });
+  const h2 = await page.evaluate(() => document.querySelector('#page').contentDocument.querySelector('.prose h2').textContent);
+  check('blocks', after === before + 1 && h2 === 'What we collect', `a heading block added in Content shows on the Privacy page’s preview (“${h2}”)`);
+}
+
 /* put the device back as it was */
 await page.evaluate(() => { Object.keys(localStorage).filter((k) => k.startsWith('mg-workroom:')).forEach((k) => localStorage.removeItem(k)); });
 

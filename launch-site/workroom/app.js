@@ -94,7 +94,7 @@ const store = {
       S.figures = figs.length ? figs : liveFigs;
       S.media = (await sb.from('media').select('*').eq('archived', false)).data || [];
       S.downloads = (await sb.from('downloads').select('*').eq('archived', false)).data || [];
-    } else { S.figures = local.read('figures')?.figures || liveFigs; }
+    } else { S.figures = local.read('figures')?.figures || liveFigs; S.downloads = local.read('downloads')?.items || []; }
     S.sources = { landing: await (await fetch(SITE + 'src/landing/index.html')).text(), main: await (await fetch(SITE + 'src/landing/js/main.js')).text() };
   },
   /* a save names the version it started from; if someone saved first, the database refuses it */
@@ -393,6 +393,7 @@ function fieldInput(doc, f, value, limit) {
 function form(value, path, doc, skip = () => false) {
   const put = (p, v) => { set(doc.draft, p, v); touch(doc); };
   const at = (k) => (path ? `${path}.${k}` : String(k));
+  if (Array.isArray(value) && (BLOCK_KEYS.includes(path.split('.').at(-1)) || (value.length && value.every((b) => b && BLOCK_TYPES.includes(b.type))))) return blockList(value, path, doc);
   if (Array.isArray(value)) return h('div', { style: 'display:grid;gap:8px' }, value.map((v, i) => (v && typeof v === 'object' ? h('fieldset', null, h('legend', null, `${i + 1}`), form(v, at(i), doc, skip)) : text(v, (nv) => { const a = [...get(doc.draft, path)]; a[i] = nv; put(path, a); }))));
   if (value && typeof value === 'object') return h('div', { style: 'display:grid;gap:8px' }, Object.entries(value).filter(([k]) => !skip(k)).map(([k, v]) => {
     if (typeof v === 'boolean') return h('label', { class: 'chk' }, h('input', { type: 'checkbox', checked: v, onchange: (e) => put(at(k), e.target.checked) }), k);
@@ -400,6 +401,113 @@ function form(value, path, doc, skip = () => false) {
     return text(v, (nv) => put(at(k), typeof v === 'number' ? Number(nv) : nv), null, k);
   }));
   return text(value, (nv) => put(path, nv));
+}
+
+/* ---------- long bodies: a list of blocks ---------- */
+const BLOCK_TYPES = ['paragraph', 'heading', 'quote', 'image', 'figure-ref', 'table', 'code', 'callout', 'download', 'divider'];
+const BLOCK_KEYS = ['body', 'abstract', 'lead', 'answer'];
+const BLOCK_NEW = { paragraph: { text: '' }, heading: { level: 2, text: '' }, quote: { text: '' }, image: { media: '', width: 'text' }, 'figure-ref': { key: '' }, table: { columns: ['', ''], rows: [{ label: '', cells: [''] }] }, code: { text: '' }, callout: { tone: 'note', text: '' }, download: { slug: '' }, divider: {} };
+function blockList(value, path, doc) {
+  const put = (next) => { set(doc.draft, path, next); touch(doc); paint(); };
+  const pick = (label, options, current, onchange) => h('label', { class: 'f' }, h('span', null, label), h('select', { onchange: (e) => onchange(e.target.value) }, options.map((o) => h('option', { value: o.value ?? o, selected: (o.value ?? o) === current }, o.label ?? o))));
+  const row = (b, i) => {
+    const edit = (k, v) => { const next = clone(get(doc.draft, path)); next[i][k] = v; set(doc.draft, path, next); touch(doc); };
+    const body = [];
+    if ('text' in b || ['paragraph', 'heading', 'quote', 'code', 'callout'].includes(b.type)) body.push(text(b.text ?? '', (v) => edit('text', v)));
+    if (b.type === 'heading') body.push(pick('Level', [{ value: '2', label: 'Section (h2)' }, { value: '3', label: 'Subsection (h3)' }], String(b.level || 2), (v) => edit('level', Number(v))));
+    if (b.type === 'figure-ref') body.push(pick('Figure', [{ value: '', label: 'Choose a figure' }, ...S.figures.filter((f) => f.status === 'verified').map((f) => ({ value: f.key, label: `${f.display} · ${f.label}` }))], b.key || '', (v) => edit('key', v)));
+    if (b.type === 'download') body.push(pick('Download', [{ value: '', label: 'Choose a download' }, ...S.downloads.map((d) => ({ value: d.slug, label: d.title }))], b.slug || '', (v) => edit('slug', v)));
+    if (b.type === 'image') body.push(pick('Image', [{ value: '', label: 'Choose an image' }, ...S.media.map((m) => ({ value: m.id, label: `${m.alt || m.path}${m.reviewed ? '' : ' (not reviewed)'}` }))], b.media || '', (v) => edit('media', v)), text(b.caption ?? '', (v) => edit('caption', v), null, 'Caption'));
+    if (b.type === 'callout') body.push(pick('Tone', ['note', 'warning'], b.tone || 'note', (v) => edit('tone', v)));
+    if (b.type === 'table') body.push(h('p', { class: 'state' }, 'Edit a table’s rows in Raw JSON. A cell that holds a figure key shows that figure.'));
+    return h('fieldset', { class: 'blk' }, h('legend', null, `${i + 1} · ${b.type}`), body,
+      h('div', { class: 'row2' },
+        h('button', { class: 'b sm', disabled: i === 0, onclick: () => { const a = clone(value); [a[i - 1], a[i]] = [a[i], a[i - 1]]; put(a); } }, 'Move up'),
+        h('button', { class: 'b sm', disabled: i === value.length - 1, onclick: () => { const a = clone(value); [a[i + 1], a[i]] = [a[i], a[i + 1]]; put(a); } }, 'Move down'),
+        h('button', { class: 'b sm', title: 'Takes this block out of the draft.', onclick: () => { const a = clone(value); a.splice(i, 1); put(a); } }, 'Remove block')));
+  };
+  const add = h('select', { 'aria-label': 'Add a block', onchange: () => { if (!add.value) return; put([...clone(value), { type: add.value, ...clone(BLOCK_NEW[add.value]) }]); } }, h('option', { value: '' }, 'Add a block…'), BLOCK_TYPES.map((t) => h('option', { value: t }, t)));
+  return h('div', { style: 'display:grid;gap:8px' }, value.map(row), add);
+}
+
+/* ---------- files: checksums and image variants, made in the browser ---------- */
+const MAX_REPO_BYTES = 20 * 1024 * 1024;
+async function sha256File(file) {
+  const d = new Uint8Array(await crypto.subtle.digest('SHA-256', await file.arrayBuffer()));
+  return [...d].map((b) => b.toString(16).padStart(2, '0')).join('');
+}
+async function variants(file) {
+  const bmp = await createImageBitmap(file), out = { width: bmp.width, height: bmp.height, files: {} };
+  for (const w of [1000, 2000]) {
+    const tw = Math.min(w, bmp.width), th = Math.round(bmp.height * tw / bmp.width);
+    const c = document.createElement('canvas'); c.width = tw; c.height = th; c.getContext('2d').drawImage(bmp, 0, 0, tw, th);
+    out.files[w] = await new Promise((r) => c.toBlob(r, 'image/webp', 0.82));
+  }
+  return out;
+}
+window.WORKROOM_FILES = { sha256File, variants };
+const mb = (n) => (n < 1048576 ? `${(n / 1024).toFixed(0)} KB` : `${(n / 1048576).toFixed(1)} MB`);
+
+function downloadsPanel() {
+  const d = { title: '', slug: '', kind: 'pdf', version: '', date: new Date().toISOString().slice(0, 10), release_url: '' };
+  let file = null, sum = null;
+  const info = h('p', { class: 'state', id: 'dl-info' }), note = h('p', { class: 'msg warn', hidden: true });
+  const pickFile = h('input', { type: 'file', 'aria-label': 'File', onchange: async () => {
+    file = pickFile.files[0]; if (!file) return;
+    info.textContent = 'Computing the checksum on this device…';
+    sum = await sha256File(file);
+    info.textContent = `SHA-256 ${sum} · ${mb(file.size)}`; info.dataset.sha = sum;
+    note.hidden = file.size <= MAX_REPO_BYTES;
+    note.textContent = file.size > MAX_REPO_BYTES ? `This file is ${mb(file.size)}, over the 20 MB the repository takes. Attach it to a release on the verification repository and paste the asset’s address below. The checksum above was computed here; the file itself is not uploaded.` : '';
+  } });
+  const save = async () => {
+    d.slug = d.slug || d.title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+    if (!d.title || !d.slug || !sum) return alert('Add a title and choose the file, so its checksum can be recorded.');
+    const big = file.size > MAX_REPO_BYTES;
+    if (big && !/^https:\/\/github\.com\/.+\/releases\/download\//.test(d.release_url)) return alert('A file over 20 MB needs the address of its GitHub release asset.');
+    const row = { slug: d.slug, title: d.title, kind: d.kind, version: d.version || null, date: d.date || null, bytes: file.size, sha256: sum, release_url: big ? d.release_url : null, file: big ? null : `${d.slug}/${file.name}` };
+    if (TEAM) {
+      if (!big) { const up = await sb.storage.from('downloads').upload(row.file, file, { upsert: true }); if (up.error) return alert('The upload did not go through. ' + up.error.message); }
+      const r = await sb.from('downloads').upsert(row); if (r.error) return alert(r.error.message);
+      sb.rpc('launch_log', { action: 'add_download', detail: { slug: row.slug, sha256: sum } });
+      await store.load();
+    } else if (big) { S.downloads = [...S.downloads.filter((x) => x.slug !== row.slug), row]; local.write('downloads', { items: S.downloads }); }
+    else return alert('A file that goes into the repository needs the team database for its upload. On this device, only release links can be added.');
+    paint();
+  };
+  return [h('h1', null, 'Downloads'), h('p', { class: 'mut' }, 'Each download shows its size and SHA-256 on the site. Files up to 20 MB are published into the repository; bigger ones are a link to a GitHub release asset.'),
+    S.downloads.length ? h('table', { class: 't' }, h('thead', null, h('tr', null, ['Title', 'Version', 'Size', 'SHA-256', 'Where'].map((c) => h('th', null, c)))), h('tbody', null, S.downloads.map((x) => h('tr', null, h('td', null, x.title), h('td', null, x.version || ''), h('td', null, x.bytes ? mb(x.bytes) : ''), h('td', null, h('code', { title: x.sha256 }, (x.sha256 || '').slice(0, 12) + '…')), h('td', null, x.release_url ? 'GitHub release' : 'Repository'))))) : h('p', { class: 'empty' }, 'No downloads yet.'),
+    h('fieldset', null, h('legend', null, 'Add a download'), text('', (v) => { d.title = v; }, null, 'Title'), text('', (v) => { d.version = v; }, null, 'Version'), text(d.date, (v) => { d.date = v; }, null, 'Date (YYYY-MM-DD)'),
+      h('label', { class: 'f' }, h('span', null, 'Kind'), h('select', { onchange: (e) => { d.kind = e.target.value; } }, ['pdf', 'zip', 'other'].map((k) => h('option', null, k)))),
+      h('label', { class: 'f' }, h('span', null, 'File (hashed on this device)'), pickFile), info, note,
+      text('', (v) => { d.release_url = v.trim(); }, null, 'GitHub release asset address (for files over 20 MB)'),
+      h('div', { class: 'row2' }, h('button', { class: 'b solid', id: 'dl-save', onclick: save }, 'Add download')))];
+}
+function mediaPanel() {
+  const canReview = S.me.role === 'owner' || S.me.reviewer;
+  let made = null, file = null, alt = '';
+  const info = h('p', { class: 'state', id: 'media-info' });
+  const pickFile = h('input', { type: 'file', accept: 'image/*', 'aria-label': 'Image', onchange: async () => {
+    file = pickFile.files[0]; if (!file) return;
+    info.textContent = 'Making the 1000 and 2000 px versions…';
+    made = await variants(file); made.sha = await sha256File(file);
+    info.textContent = `${made.width} × ${made.height} · webp ${mb(made.files[1000].size)} at 1000 px, ${mb(made.files[2000].size)} at 2000 px`;
+  } });
+  const save = async () => {
+    if (!made) return alert('Choose an image first.');
+    if (!alt.trim()) return alert('Describe the image in the alt text. An image cannot publish without it.');
+    if (!TEAM) return alert('Images are stored in the team database. Connect it to upload.');
+    const dir = made.sha.slice(0, 16), paths = { 1000: `${dir}/1000.webp`, 2000: `${dir}/2000.webp`, original: `${dir}/${file.name}` };
+    for (const [k, p] of Object.entries(paths)) { const up = await sb.storage.from('media-drafts').upload(p, k === 'original' ? file : made.files[k], { upsert: true, contentType: k === 'original' ? file.type : 'image/webp' }); if (up.error) return alert('The upload did not go through. ' + up.error.message); }
+    const r = await sb.from('media').insert({ path: paths.original, alt: alt.trim(), variants: paths, width: made.width, height: made.height, sha256: made.sha }); if (r.error) return alert(r.error.message);
+    await store.load(); paint();
+  };
+  const review = async (m) => { const r = await sb.from('media').update({ reviewed: true }).eq('id', m.id); if (r.error) alert(r.error.message); else { sb.rpc('launch_log', { action: 'review_image', detail: { id: m.id } }); await store.load(); paint(); } };
+  const archive = async (m) => { if (!confirm('Archive this image? It leaves the picker and stays in the Workroom. Pages already published keep it until they are published again.')) return; await sb.from('media').update({ archived: true }).eq('id', m.id); await store.load(); paint(); };
+  return [h('h1', null, 'Media'), h('p', { class: 'mut' }, 'An image publishes only with alt text and a reviewed mark from an owner or a named reviewer (the patent scrub).'),
+    S.media.length ? h('table', { class: 't' }, h('thead', null, h('tr', null, ['Image', 'Alt text', 'Size', 'Review', ''].map((c) => h('th', null, c)))), h('tbody', null, S.media.map((m) => h('tr', null, h('td', null, h('code', null, m.path)), h('td', null, m.alt || h('strong', null, 'Missing')), h('td', null, `${m.width} × ${m.height}`), h('td', null, m.reviewed ? `Reviewed by ${m.reviewed_by}` : 'Not reviewed'),
+      h('td', null, h('div', { class: 'row2' }, !m.reviewed && canReview ? h('button', { class: 'b sm', title: 'Says this image shows nothing that must stay private.', onclick: () => review(m) }, 'Mark reviewed') : null, h('button', { class: 'b sm', onclick: () => archive(m) }, 'Archive'))))))) : h('p', { class: 'empty' }, TEAM ? 'No images yet.' : 'Images are stored in the team database. Connect it to see them.'),
+    h('fieldset', null, h('legend', null, 'Add an image'), h('label', { class: 'f' }, h('span', null, 'Image'), pickFile), info, text('', (v) => { alt = v; }, null, 'Alt text (required)'), h('div', { class: 'row2' }, h('button', { class: 'b solid', onclick: save }, 'Add image')))];
 }
 
 /* ---------- Content ---------- */
@@ -420,7 +528,8 @@ function panel(docs) {
   if (S.section === 'Analytics') return TEAM ? analyticsPanel() : needsTeam('Analytics');
   if (S.section === 'Team') return TEAM ? teamPanel() : needsTeam('The team list');
   if (S.section === 'Activity') return TEAM ? asyncTable(sb.from('activity').select('at,actor,action,document_id').order('at', { ascending: false }).limit(200), ['at', 'actor', 'action', 'document_id'], 'Nothing has happened yet.') : needsTeam('The activity log');
-  if (S.section === 'Media' || S.section === 'Downloads') return TEAM ? asyncTable(sb.from(S.section.toLowerCase()).select('*').eq('archived', false), S.section === 'Media' ? ['path', 'alt', 'reviewed', 'reviewed_by'] : ['slug', 'title', 'version', 'bytes', 'sha256'], `No ${S.section.toLowerCase()} yet.`) : needsTeam(S.section);
+  if (S.section === 'Downloads') return downloadsPanel();
+  if (S.section === 'Media') return mediaPanel();
   const doc = docs.find((d) => d.id === S.doc) || docs[0];
   if (!doc) return h('p', { class: 'empty' }, S.section === 'Whitepaper' ? 'No whitepaper version has been added yet.' : 'Nothing here yet.');
   const st = stateOf(doc), page = LIVE_PAGES.find((p) => p.docs[0] === doc.id) || LIVE_PAGES.find((p) => p.docs.includes(doc.id));
