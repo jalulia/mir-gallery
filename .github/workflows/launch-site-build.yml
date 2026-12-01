@@ -15,6 +15,7 @@ on:
       - 'launch-site/**'
       - 'tools/protect.mjs'
       - 'supabase/migrations/202612010001_launch_site.sql'
+      - 'supabase/functions/**'
       - '.github/workflows/launch-site-build.yml'
   workflow_dispatch:
 
@@ -47,6 +48,15 @@ jobs:
       - name: Check the database access rules
         working-directory: launch-site/build
         run: node rls.test.mjs
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - name: Type-check the functions
+        working-directory: supabase/functions
+        run: deno check waitlist/index.ts event/index.ts health/index.ts team-admin/index.ts publish/index.ts publish-status/index.ts
+      - name: Run the public functions against a stand-in database
+        working-directory: launch-site/build
+        run: node functions.test.mjs
       - name: Check links across the built site
         working-directory: launch-site
         run: npx --prefix build linkinator . --config build/linkinator.config.json

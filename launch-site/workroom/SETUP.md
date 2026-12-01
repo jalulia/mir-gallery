@@ -32,7 +32,7 @@ Then seed yourself as owner, once, in the SQL editor:
 select public.launch_seed_owner('<your address at impossibleoutcomes.co>', '<your name>');
 ```
 
-`node launch-site/build/rls.test.mjs` runs the same migration in an in-process Postgres and checks the access rules. Run the advisor in the dashboard after the push.
+`node launch-site/build/rls.test.mjs` runs the same migration in an in-process Postgres and checks the access rules. `node launch-site/build/functions.test.mjs` runs the waitlist, event and health functions under Deno against a stand-in database. Run the advisor in the dashboard after the push.
 
 ## 2 · Google sign-in (Workspace or Cloud admin)
 

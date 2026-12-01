@@ -26,6 +26,7 @@ node test.mjs --base http://localhost:4174   # axe, nav and Skip Intro from ever
 node shots.mjs --base http://localhost:4174  # screenshots at 1440 / 820 / 390; --only fidelity compares with the source story
 node rls.test.mjs                            # the migration's access rules, in an in-process Postgres
 node workroom.test.mjs --base http://localhost:4174   # the Workroom on a device with no database
+node functions.test.mjs                      # the waitlist, event and health functions, run under Deno against a stand-in database
 ```
 
 ## Rules the build holds
