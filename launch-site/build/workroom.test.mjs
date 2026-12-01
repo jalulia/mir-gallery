@@ -23,7 +23,7 @@ const results = [];
 const check = (id, ok, msg) => results.push([ok ? 'PASS' : 'FAIL', id, msg]);
 const shot = async (name) => { if (SHOTS) await page.screenshot({ path: join(SHOTS, name + '.png') }); };
 
-await page.goto(BASE + '/workroom/', { waitUntil: 'load' });
+await page.goto(BASE + '/workroom/?device', { waitUntil: 'load' });
 /* nothing before sign-in but the mark and one button */
 const gate = await page.evaluate(() => ({ text: document.body.innerText.trim(), buttons: document.querySelectorAll('button').length, noindex: !!document.querySelector('meta[name="robots"][content*="noindex"]') }));
 check('gate', gate.buttons === 1 && gate.noindex && !/Landing and Floor|Field Notes|Research/.test(gate.text), `before sign-in: one button, noindex, no content (“${gate.text.replace(/\n+/g, ' · ').slice(0, 90)}”)`);

@@ -5,7 +5,8 @@ import { LANDING_FIELDS } from '../src/render/landing.js';
 import { SCHEMAS, validate } from '../src/render/schemas.js';
 
 const CFG = window.WORKROOM || {};
-const TEAM = !!(CFG.supabaseUrl && CFG.supabaseKey);
+/* ?device opens the Workroom on this device only, with no sign-in: for trying it out. It cannot publish. */
+const TEAM = !!(CFG.supabaseUrl && CFG.supabaseKey) && !new URLSearchParams(location.search).has('device');
 const SITE = new URL('../', location.href).href;
 const ADMIN_PATH = 'workroom';
 const AUTOSAVE_MS = 1500;
