@@ -16,8 +16,8 @@
       "em": "hadn’t."
     },
     "scared": {
-      "lead": "And it",
-      "em": "scared us."
+      "lead": "And once|we noticed,",
+      "em": "|we couldn’t|unnotice."
     },
     "stakes": {
       "lead": "Memories",
@@ -25,9 +25,9 @@
       "sub": "Our past decisions, and their future implications, guide the present."
     },
     "sanity": {
-      "lead": "Stakes",
-      "em": "create sanity.",
-      "sub": "Balancing the known, unknown, and unknown unknown keeps us grounded."
+      "lead": "",
+      "em": "",
+      "sub": ""
     },
     "reliable": {
       "lead": "For artificial intelligence to be truly reliable (and safe) it must be constrained by the same competing pressures",
@@ -61,7 +61,7 @@
     "lines": [
       "Because we don’t",
       "choose our |memories.",
-      "Our body",
+      "Our experience",
       "does."
     ]
   },
@@ -130,13 +130,13 @@
   "cove": {
     "title": {
       "lead": "A mind without a gut",
-      "em": "remembers nothing."
+      "em": "has no intuition."
     }
   },
   "sky": {
     "chrome": [
       "A gut without a mind",
-      "has nothing to remember."
+      "has nothing to go on."
     ]
   },
   "night": {

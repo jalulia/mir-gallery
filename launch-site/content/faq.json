@@ -5,6 +5,37 @@
       "title": "Question slips",
       "items": [
         {
+          "slug": "what-is-mindgut",
+          "question": "What is Mindgut?",
+          "answer": [
+            {
+              "type": "paragraph",
+              "text": "Mindgut gives you a continuous AI partner who remembers everything and knows what matters right now. It keeps your history, files, and decisions in a private memory structure you own—proactively surfacing the exact details you need, cutting token use dramatically, and working right inside your computer and apps so you never start from zero again."
+            }
+          ]
+        },
+        {
+          "slug": "your-favorite-model",
+          "question": "How does it work with your favorite model?",
+          "answer": [
+            {
+              "type": "paragraph",
+              "text": "Mindgut separates your memory from any single AI provider. You can run Claude, GPT, Gemini, or Grok underneath your work and switch between them at any time—even mid-thought—while every model reads and writes to the exact same shared memory."
+            }
+          ]
+        },
+        {
+          "slug": "why-longmemeval",
+          "question": "Why does #1 on LongMemEval matter?",
+          "archived": true,
+          "answer": [
+            {
+              "type": "paragraph",
+              "text": "LongMemEval is the gold-standard benchmark for testing whether an AI can track changing facts, timelines, and decisions across months of real work without hallucinating or blowing up your token bill. Ranking #1 (at {{lme_s.qa}} accuracy) proves that Mindgut’s geometric memory solves both—pinpointing exact verbatim moments in milliseconds on a standard CPU, with zero lossy summaries, no vector-database overhead, and {{reader.tokens.reduction}} less token waste."
+            }
+          ]
+        },
+        {
           "slug": "access",
           "question": "How do I get access to the lab right now?",
           "answer": [
