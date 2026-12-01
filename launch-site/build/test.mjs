@@ -61,7 +61,9 @@ if (!ONLY || ONLY === 'nav') {
       if (Math.abs(st.floorTop) > 2) miss(`What It Is from ${s}: Floor top at ${st.floorTop}`);
       await go(); await page.waitForTimeout(150);
       st = await state(); if (!st.skipShown && s !== 'space:1') miss(`Skip Intro hidden at ${s}`);
-      await page.click('.skip-intro'); await page.waitForTimeout(350); st = await state();
+      await page.click('.skip-intro'); await page.waitForTimeout(350);
+      await page.waitForFunction(() => getComputedStyle(document.querySelector('.skip-intro')).visibility === 'hidden', null, { timeout: 1500 }).catch(() => {});   /* the pill fades over .3s; a busy frame can stretch that */
+      st = await state();
       if (Math.abs(st.floorTop) > 2) miss(`Skip Intro from ${s}: Floor top at ${st.floorTop}`);
       if (st.skipShown) miss(`Skip Intro still showing on the Floor (from ${s})`);
       await go(); await page.click('.hud-cta'); await page.waitForTimeout(350); st = await state();

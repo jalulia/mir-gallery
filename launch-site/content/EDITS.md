@@ -57,14 +57,15 @@ Applied as marked in the doc (struck lines out, new lines in):
 | Where | Was | Now | Note |
 |---|---|---|---|
 | 02 | And it scared us. | And once we noticed, we couldn’t unnotice. | Set on four lines in the story (And once / we noticed, / we couldn’t / unnotice.) and one step smaller, so no word is stranded. |
-| 02 | Stakes create sanity. · Balancing the known, unknown, and unknown unknown keeps us grounded. | removed | Both lines are struck in the doc with nothing in their place. The second three of discs now stands without a caption. The disc word “Sanity” stays, as the doc lists it. |
+| 02 | Stakes create sanity. | Stakes demand sanity. | The doc has no closing period; the period is kept to match “Memories create stakes.” beside it. |
+| 02 | Balancing the known, unknown, and unknown unknown keeps us grounded. | Discerning the known, unknown, and unknown unknown keeps us grounded. | |
 | 05 | Our body does. | Our experience does. | The doc has no closing period; the story's bar “does.” keeps its period. “Our experience” is set smaller than “Our body” was so it holds the bar. |
 | 09 | A mind without a gut remembers nothing. | A mind without a gut has no intuition. | |
 | 09 | A gut without a mind has nothing to remember. | A gut without a mind has nothing to go on. | Lettered in chrome; checked at three widths. |
 
 Added to the Floor's questions, word for word:
 
-- **What is Mindgut?**
+- **What is Mindgut?** (its first sentence as revised in the doc later on December 1: “Mindgut is an AI partner that remembers everything and knows what matters most at every moment.”)
 - **How does it work with your favorite model?**
 - **Why does #1 on LongMemEval matter?** — in the Workroom but **archived, so not on the site**: “Ranking #1” is a comparison the confirmed paper does not make and the Figures registry cannot back. Its two numbers are wired to the registry (98.1% and 96–99%) for when the ranking has a source.
 
