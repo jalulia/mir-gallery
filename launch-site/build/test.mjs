@@ -134,6 +134,7 @@ if (!ONLY || ONLY === 'cookies') {
       const r = await route.fetch(); const body = (await r.text()).replace('"analytics":""', `"analytics":${JSON.stringify(ANALYTICS)}`);
       await route.fulfill({ response: r, body });
     });
+    await ctx.addInitScript(() => { window.MG_FORCE_ANALYTICS = true; });   /* a local address is otherwise not counted as a visit */
     ctx.on('request', (r) => { if (r.url() === ANALYTICS) beacons++; });   /* sent; from a local address the function answers 403, and its gateway still offers its cookie */
   }
   for (const p of PAGES) {

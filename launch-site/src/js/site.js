@@ -13,8 +13,10 @@
     ['utm_source', 'utm_medium', 'utm_campaign'].forEach(function (k) { var v = q.get(k); if (v) o[k.slice(4)] = v.slice(0, 80); });
     return o;
   }
+  /* The Workroom's preview (?edit, or the page inside a frame) and a local address are not visits. */
+  var quiet = !window.MG_FORCE_ANALYTICS && (/[?&]edit\b/.test(location.search) || window.top !== window || /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname));
   function track(type) {
-    if (sent[type] || !CFG.analytics) return;
+    if (sent[type] || !CFG.analytics || quiet) return;
     sent[type] = 1;
     var body = JSON.stringify({ type: type, path: CFG.path || '', utm: utm() });
     /* Sent without credentials, so the browser neither sends nor keeps any cookie the receiving host's gateway may
