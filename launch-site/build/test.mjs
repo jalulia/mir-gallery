@@ -97,6 +97,24 @@ if (!ONLY || ONLY === 'nav') {
   }
 }
 
+if (!ONLY || ONLY === 'load') {
+  /* while the story's scripts are still on their way, the Floor and footer must be far below the first screen */
+  for (const [w, h] of SIZES) {
+    const ctx = await browser.newContext({ viewport: { width: w, height: h } });
+    const page = await ctx.newPage();
+    await page.route('**/*.js', async (route) => { await new Promise((r) => setTimeout(r, 2000)); route.continue(); });
+    page.goto(BASE + '/', { waitUntil: 'commit' }).catch(() => {});
+    await page.waitForSelector('#floor', { state: 'attached', timeout: 15000 }); await page.waitForTimeout(600);
+    const early = await page.evaluate(() => ({ top: Math.round(document.getElementById('floor').getBoundingClientRect().top), vh: innerHeight, ready: document.body.classList.contains('ready') }));
+    await ready(page); await page.waitForTimeout(300);
+    const late = await page.evaluate(() => ({ top: Math.round(document.getElementById('floor').getBoundingClientRect().top), y: Math.round(scrollY) }));
+    if (early.ready) fail('load', `@${w}: the scripts had already run, so the first paint was not measured`);
+    else if (early.top < early.vh * 10 || Math.abs(early.top - late.top) > early.vh) fail('load', `@${w}: before the scripts run the Floor is ${early.top}px from the top (after: ${late.top}px)`);
+    else pass('load', `@${w}: before the story's scripts run, the Floor is ${early.top}px down, where it stays (${late.top}px after)`);
+    await ctx.close();
+  }
+}
+
 if (!ONLY || ONLY === 'nojs') {
   const ctx = await browser.newContext({ javaScriptEnabled: false, viewport: { width: 1440, height: 900 } });
   let ok = true;
