@@ -1,5 +1,5 @@
 /* The site's pages: research, whitepaper, Field Notes, essay, legal. Pure: (content, ctx) → HTML string. */
-import { esc, href, inline, figure, figureRef, longDate, monthYear, ARROW, BRAND } from './util.js';
+import { esc, href, inline, figure, figureRef, longDate, monthYear, ARROW, BRAND, MARK_ONLY } from './util.js';
 import { blocks, block, faqItem, downloadCard, figureTable } from './blocks.js';
 
 /* ---------- the frame every page shares ---------- */
@@ -40,7 +40,9 @@ export function header(ctx) {
   const cta = ctx.settings.nav.find((n) => n.cta);
   return `<a class="skip" href="#main">Skip to content</a>
 <header class="hd${ctx.emboss ? ' knob-ink' : ''}">
-  <a class="hd-logo" href="${r || './'}"><picture><source media="(max-width: 439px)" srcset="${r}${BRAND.isotype}" width="34" height="33"><img src="${r}${BRAND.lockup}" alt="Mindgut" width="140" height="${Math.round(140 / BRAND.lockupRatio)}"></picture></a>
+  ${MARK_ONLY
+    ? `<a class="hd-logo is-iso" href="${r || './'}"><img src="${r}${BRAND.isotype}" alt="Mindgut" width="34" height="33"></a>`
+    : `<a class="hd-logo" href="${r || './'}"><picture><source media="(max-width: 439px)" srcset="${r}${BRAND.isotype}" width="34" height="33"><img src="${r}${BRAND.lockup}" alt="Mindgut" width="140" height="${Math.round(140 / BRAND.lockupRatio)}"></picture></a>`}
   <nav class="hd-nav" aria-label="Site">${navLinks(ctx)}</nav>
   <div class="hd-right">
     <details class="hd-menu"><summary><span>Menu</span></summary><nav aria-label="Site menu">${navLinks(ctx)}</nav></details>
@@ -58,7 +60,9 @@ export function footer(ctx) {
     <div class="ft-bar" aria-hidden="true"><p class="lab">${esc(s.footer_field.caption)}</p><canvas class="ft-cb"></canvas><div class="ft-ax"><span class="ft-mk"></span></div><div class="ft-tk"><span>0</span><span>.2</span><span>.4</span><span>.6</span><span>.8</span><span>1</span></div></div>
   </div>
   <div class="ft-in">
-    <a class="ft-logo" href="${r || './'}"><img src="${r}${BRAND.lockupOnBlack}" alt="Mindgut" width="168" height="${Math.round(168 / BRAND.lockupRatio)}" loading="lazy"></a>
+    ${MARK_ONLY
+      ? `<a class="ft-logo is-iso" href="${r || './'}"><img src="${r}${BRAND.isotypeOnBlack}" alt="Mindgut" width="44" height="${Math.round(44 / BRAND.isotypeRatio)}" loading="lazy"></a>`
+      : `<a class="ft-logo" href="${r || './'}"><img src="${r}${BRAND.lockupOnBlack}" alt="Mindgut" width="168" height="${Math.round(168 / BRAND.lockupRatio)}" loading="lazy"></a>`}
     <nav class="ft-nav" aria-label="Footer">${s.footer_links.map((l) => `<a href="${esc(href(l.target, ctx))}">${esc(l.label)}</a>`).join('')}<a href="mailto:${esc(s.contact_email)}">${esc(s.contact_email)}</a></nav>
     <details class="trust">
       <summary><span>${esc(s.data_trust.label)}</span></summary>

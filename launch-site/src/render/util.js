@@ -66,6 +66,11 @@ export const ARROW = '<svg class="arr" viewBox="0 0 16 12" aria-hidden="true" fo
 
 /* The marks. The wordmark and lockups in staging-r/ carry a registered mark inside the artwork and are for staging
    only; the launch check fails while any public page points at that folder. */
+/* Until Antares' ™ wordmark and lockups arrive, no page carries ® (Julia, 2026-12-01): headers, footers and the
+   Workroom show the isotype alone, and the story's last frame keeps its own lettering. When the ™ files replace the
+   ones in staging-r/, point the paths below at them and set this to false. */
+export const MARK_ONLY = true;
+
 export const BRAND = {
   lockup: 'assets/brand/staging-r/mindgut-lockup-horizontal-positive.svg',
   lockupOnBlack: 'assets/brand/staging-r/mindgut-lockup-horizontal-on-black.svg',
@@ -74,4 +79,5 @@ export const BRAND = {
   isotypeOnBlack: 'assets/brand/mindgut-isotype-on-black.svg',
   lockupRatio: 10423 / 1962,
   wordmarkRatio: 8122 / 1679,
+  isotypeRatio: 1094 / 1060,
 };

@@ -208,7 +208,7 @@ const ERRORS = { domain: `Use your ${CFG.domain || 'impossibleoutcomes.co'} Goog
 function gate(error) {
   const app = $('#app'); app.replaceChildren();
   app.append(h('div', { class: 'gate' }, h('div', { class: 'gate-in' },
-    h('img', { src: '../assets/brand/staging-r/mindgut-lockup-horizontal-positive.svg', alt: 'Mindgut', width: 140 }),
+    h('img', { src: '../assets/brand/mindgut-isotype-positive.svg', alt: 'Mindgut', width: 48, height: 47 }),
     TEAM ? h('button', { class: 'b solid', onclick: signIn }, 'Sign in with Google')
          : h('button', { class: 'b solid', onclick: () => start({ email: 'this device', name: 'This device', role: 'owner' }) }, 'Open on this device'),
     error ? h('p', { class: 'err', role: 'alert' }, ERRORS[error]) : null,

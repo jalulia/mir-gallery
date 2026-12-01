@@ -13,6 +13,7 @@
 .ft-in { --ft-gut: clamp(20px, 4.2vw, 60px); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 28px var(--ft-gut); align-items: start; padding: clamp(40px, 5vw, 72px) var(--ft-gut) 32px; }
 .ft-logo { display: block; width: 168px; }
 .ft-logo img { display: block; width: 100%; height: auto; }
+.ft-logo.is-iso { width: 44px; } /* the isotype alone until the ™ files arrive */
 .ft-nav { display: flex; flex-wrap: wrap; gap: 10px 28px; justify-content: flex-end; font-weight: 500; font-size: 16px; }
 .ft-nav a { text-decoration: none; padding: 4px 0; background: linear-gradient(currentColor, currentColor) 0 100% / 0 1.5px no-repeat; transition: background-size .45s cubic-bezier(.2, .8, .2, 1); }
 .ft-nav a:hover, .ft-nav a:focus-visible { background-size: 100% 1.5px; }

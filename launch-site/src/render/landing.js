@@ -1,7 +1,7 @@
 /* The landing story. The source page (src/landing/index.html) is the template: each editable line is found by the
    exact markup it shipped with and set again from content, so shipped content gives the source page back, changed
    only where LANDING_CHANGES says. Pure: (source HTML, content, ctx) → HTML string. */
-import { esc, href, figure, citation, ARROW, BRAND } from './util.js';
+import { esc, href, figure, citation, ARROW, BRAND, MARK_ONLY } from './util.js';
 import { blocks, faqItem } from './blocks.js';
 import { footer, navLinks } from './site.js';
 
@@ -10,7 +10,7 @@ export const LANDING_CHANGES = [
   'head: description, robots, favicon (the isotype), added stylesheet',
   'runtime files are read from src/landing/; js/main.js is the generated story/main.js',
   'top bar: the site nav beside the wordmark; the button reads the nav label and goes to the Floor form',
-  'the wordmark: both images are Antares’ white wordmark',
+  'the wordmark: until the ™ files arrive (MARK_ONLY in util.js), the top-left image is Antares’ isotype and the last frame keeps the story’s own lettering; then both are his white wordmark',
   'the one-field form on the last frame is replaced by the Floor’s two-field form',
   'after the film: the Floor, the footer, and the Skip Intro pill',
   'the four counts and the chart link come from the Figures registry',
@@ -285,10 +285,15 @@ export function landingPage(source, c, ctx) {
     </div>`, hudRight(c, ctx), 'the top bar’s right side');
 
   /* the wordmark */
-  const wm = (w) => `src="${BRAND.wordmarkWhite}" alt="Mindgut" width="${w}" height="${Math.round(w / BRAND.wordmarkRatio)}"`;
-  html = once(html, 'src="assets/mindgut-type-white.webp" alt="Mindgut" width="1002" height="221"', wm(1002), 'the top-left wordmark');
-  html = once(html, '<img class="word" src="assets/mindgut-wordmark.webp" alt="Mindgut" width="1766" height="218" loading="lazy">', `<img class="word" ${wm(1766)} loading="lazy">`, 'the reading copy’s wordmark');
-  html = once(html, '<img class="fin-word" src="assets/mindgut-wordmark.webp" alt="Mindgut" width="1766" height="218">', `<img class="fin-word" ${wm(1766)}>`, 'the last frame’s wordmark');
+  const wm = (w) => MARK_ONLY
+    ? `src="${BRAND.isotypeOnBlack}" alt="Mindgut" width="${Math.round(w / BRAND.wordmarkRatio * BRAND.isotypeRatio)}" height="${Math.round(w / BRAND.wordmarkRatio)}"`
+    : `src="${BRAND.wordmarkWhite}" alt="Mindgut" width="${w}" height="${Math.round(w / BRAND.wordmarkRatio)}"`;
+  const iso = MARK_ONLY ? ' is-iso' : '';
+  /* the story's own lettering for the last frame; it carries no ® (the top-left lettering does, so that place takes the isotype) */
+  const own = 'src="src/landing/assets/mindgut-wordmark.webp" alt="Mindgut" width="1766" height="218"';
+  html = once(html, '<span class="hud-type"><img src="assets/mindgut-type-white.webp" alt="Mindgut" width="1002" height="221">', `<span class="hud-type${iso}"><img ${wm(1002)}>`, 'the top-left wordmark');
+  html = once(html, '<img class="word" src="assets/mindgut-wordmark.webp" alt="Mindgut" width="1766" height="218" loading="lazy">', MARK_ONLY ? `<img class="word is-source" ${own} loading="lazy">` : `<img class="word" ${wm(1766)} loading="lazy">`, 'the reading copy’s wordmark');
+  html = once(html, '<img class="fin-word" src="assets/mindgut-wordmark.webp" alt="Mindgut" width="1766" height="218">', MARK_ONLY ? `<img class="fin-word is-source" ${own}>` : `<img class="fin-word" ${wm(1766)}>`, 'the last frame’s wordmark');
 
   /* the one-field form leaves; the Floor carries the waitlist */
   const a = html.indexOf('        <!-- the waitlist. With the field running'), b = html.indexOf('        </form>\n', a);

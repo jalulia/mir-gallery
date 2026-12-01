@@ -26,6 +26,7 @@ a { color: inherit; text-decoration-thickness: 1.5px; text-underline-offset: 3px
 .hd-logo { display: block; flex: none; width: 140px; }
 .hd-logo img { display: block; width: 100%; height: auto; }
 @media (max-width: 439px) { .hd-logo { width: 34px; } .hd { gap: 12px; } }
+.hd-logo.is-iso { width: 34px; } /* the isotype alone until the ™ files arrive (MARK_ONLY in src/render/util.js) */
 .hd-nav { margin-left: auto; display: flex; gap: clamp(16px, 2.2vw, 30px); font-size: 14.5px; font-weight: 500; letter-spacing: -.005em; }
 .hd-nav a, .hd-menu nav a { text-decoration: none; padding: 6px 0; background: linear-gradient(currentColor, currentColor) 0 100% / 0 1.5px no-repeat; transition: background-size .45s var(--ez); }
 .hd-nav a:hover, .hd-nav a:focus-visible, .hd-nav a[aria-current] { background-size: 100% 1.5px; }

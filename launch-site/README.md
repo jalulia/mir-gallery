@@ -37,4 +37,5 @@ LAUNCH_SUPABASE_URL=… LAUNCH_PUBLISHABLE_KEY=… node live.test.mjs   # the de
 - Every link opens in the same tab. Every page reads without JavaScript.
 - An image needs alt text and a reviewed mark before it can publish.
 - The wordmark and lockups in `assets/brand/staging-r/` are for staging. `node check.mjs --launch` fails while a page uses them.
+- Until Antares' ™ wordmark and lockups arrive, `MARK_ONLY` in `src/render/util.js` puts the isotype in the headers, footers, Workroom and the story's top left, and keeps the story's own lettering on its last frame, so no page carries ®. When the ™ files arrive, point `BRAND` at them and set `MARK_ONLY` to false.
 - Pages carry `noindex` until `indexing` is turned on in `content/settings.json`.
