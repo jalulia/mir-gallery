@@ -50,6 +50,26 @@ Copy on the site comes from three places, word for word unless a row below says 
 - v12's six other question slips: not in MASTER. One of them quotes figures that are not in the registry.
 - Playbook lines proposed for the opener, the pivot and the Floor statement: they are seeded when confirmed.
 
+## Copy edits of December 1, 2026 (*Mindgut — Landing Page Copy — RB-V02 preview 7*)
+
+Applied as marked in the doc (struck lines out, new lines in):
+
+| Where | Was | Now | Note |
+|---|---|---|---|
+| 02 | And it scared us. | And once we noticed, we couldn’t unnotice. | Set on four lines in the story (And once / we noticed, / we couldn’t / unnotice.) and one step smaller, so no word is stranded. |
+| 02 | Stakes create sanity. · Balancing the known, unknown, and unknown unknown keeps us grounded. | removed | Both lines are struck in the doc with nothing in their place. The second three of discs now stands without a caption. The disc word “Sanity” stays, as the doc lists it. |
+| 05 | Our body does. | Our experience does. | The doc has no closing period; the story's bar “does.” keeps its period. “Our experience” is set smaller than “Our body” was so it holds the bar. |
+| 09 | A mind without a gut remembers nothing. | A mind without a gut has no intuition. | |
+| 09 | A gut without a mind has nothing to remember. | A gut without a mind has nothing to go on. | Lettered in chrome; checked at three widths. |
+
+Added to the Floor's questions, word for word:
+
+- **What is Mindgut?**
+- **How does it work with your favorite model?**
+- **Why does #1 on LongMemEval matter?** — in the Workroom but **archived, so not on the site**: “Ranking #1” is a comparison the confirmed paper does not make and the Figures registry cannot back. Its two numbers are wired to the registry (98.1% and 96–99%) for when the ranking has a source.
+
+Not acted on: Sam's comment on 08 (“could we show the industry norms somewhere”). Competitor figures need a source before they can go in the registry.
+
 ## Interface labels written for the build
 
 Skip to content · Menu · Copy · Copy full · Copied · Cite this · Contents · All versions · Updated · Link to this question · SHA-256 · Name · Add your name. · Company (a hidden field that catches bots) · "This is version N. It was superseded by version M." · "A thermal field: the Helix." (the footer field's text alternative) · "Mir · Face, embossed on green paper." and "Mir · Circuits, embossed on green paper." (image text alternatives) · "Confirmed <date>." and "Methods detail to follow." (figure citations) · page titles and descriptions for Research, Field Notes, Terms and Privacy.

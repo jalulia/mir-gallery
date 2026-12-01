@@ -162,10 +162,11 @@ check('drafts', /^Publish \d+ pages?$/.test(kept), `after a reload the drafts ar
   check('undo', /^Undo: Landing and Floor · Form · line under the form/.test(undoTitle) && !u1.endsWith('three.') && u2 === typed && r1 === typed + ' One.' && r2.endsWith(' Two three.'), `Undo names what it will undo (“${undoTitle}”), steps back through both edits, and Redo brings them back` + (process.env.DEBUG ? ' ' + JSON.stringify({ u1: u1.slice(-30), u2: u2.slice(-30), typed: typed.slice(-30), r1: r1.slice(-30), r2: r2.slice(-30) }) : ''));
   await page.waitForTimeout(1300); await ready();
 
+  const coveLead = await value('cove.title', 0), coveEm = await value('cove.title', 1);
   await page.locator('.field[data-field="cove.title"] button:has-text("Show in story")').click(); await page.waitForTimeout(900);
   await f.locator('.cove-title h2 em').click({ force: true }); await page.keyboard.press(LINE_END);   /* the plane lets the pointer through; the Workroom finds the line under the press */ await page.keyboard.type('!'); await page.keyboard.press('Enter');
   const lead = await value('cove.title', 0), em = await value('cove.title', 1);
-  check('typing', lead === 'A mind without a gut' && em === 'remembers nothing.!', `a two-part story line keeps its parts when typed on the page (lead “${lead}”, emphasis “${em}”)`);
+  check('typing', lead === coveLead && em === coveEm + '!', `a two-part story line keeps its parts when typed on the page (lead “${lead}”, emphasis “${em}”)`);
 
   await page.waitForTimeout(1200);
   await page.click('.col .list button:has-text("Field Notes")');

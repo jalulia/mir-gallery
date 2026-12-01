@@ -2,6 +2,7 @@
    exact markup it shipped with and set again from content, so shipped content gives the source page back, changed
    only where LANDING_CHANGES says. Pure: (source HTML, content, ctx) → HTML string. */
 import { esc, href, figure, citation, ARROW, BRAND, MARK_ONLY } from './util.js';
+import { ADVANCE } from './story-metrics.js';
 import { blocks, faqItem } from './blocks.js';
 import { footer, navLinks } from './site.js';
 
@@ -96,7 +97,36 @@ export const LANDING_FIELDS = [
 
 const flat = (s) => esc(s.replace(/ ?\| ?/g, ' ').replace(/\s+/g, ' '));
 const tb = (s) => esc(s).replace('|', '<br class="tb">');
-const br = (s) => esc(s).replace('|', '<br>');
+const br = (s) => esc(s).replace(/ ?\| ?/g, '<br>');
+
+/* ---------- lines that must fit ----------
+   The story sets its large lines to a measure: a column's heading holds about 4.75 em, a large bar in the eye
+   about 4.6. A line longer than its measure would break wherever the browser chose, stranding a word. So an editor
+   can mark the breaks with "|", and a line that is then longer than its measure is set a little smaller, in steps
+   of 5%, so that it holds. Widths are estimated from the letters; shipped lines are never touched. */
+function emWidth(text, weight) {
+  const table = ADVANCE[weight] || ADVANCE.lead;
+  let w = 0; for (const ch of text) w += table[ch] ?? table.n;
+  return w;
+}
+function fitStep(lines, measure) {
+  const longest = Math.max(...lines.map(([t, weight]) => emWidth(t, weight)));
+  return longest <= measure ? 100 : Math.max(40, Math.floor((measure * 0.98 / longest) * 20) * 5);
+}
+/* a two-part heading on the stage: as shipped unless it carries breaks */
+function stageParts(p, measure, joiner = ' ') {
+  const has = /\|/.test(p.lead + p.em);
+  if (!has) return `${esc(p.lead)}${joiner}<em>${esc(p.em)}</em>`;
+  const lines = [...p.lead.split('|').map((t) => [t.trim(), 'lead']), ...p.em.split('|').map((t) => [t.trim(), 'em'])].filter(([t]) => t);
+  return `<span class="fit" data-k="${fitStep(lines, measure)}">${br(p.lead)}${/^\s*\|/.test(p.em) || joiner !== ' ' ? '' : ' '}<em>${br(p.em).replace(/^<br>/, '')}</em></span>`.replace('</span>', '</span>').replace(/(<span class="fit"[^>]*>[\s\S]*?)<em>/, (m, head) => (/^\s*\|/.test(p.em) ? `${head}<br><em>` : `${head}<em>`));
+}
+/* one bar of the eye: as shipped unless it is longer than the bar's measure */
+function eyeLine(text, shipped, big) {
+  if (text === shipped) return tb(text);
+  const k = fitStep([[text.replace(/ ?\| ?/g, ' '), 'bar']], big ? 4.6 : 8.45);
+  return k === 100 ? tb(text) : `<span class="fit" data-k="${k}">${tb(text)}</span>`;
+}
+const present = (p) => !!(p && (String(p.lead || '').trim() || String(p.em || '').trim()));
 const lower = (s) => s.charAt(0).toLowerCase() + s.slice(1);
 
 /* Every target of every field: [times it appears in the source, markup as a function of the content]. */
@@ -106,19 +136,19 @@ const TARGETS = [
   [1, (c) => `data-out=".06"><span>${esc(c.hero.lead)}</span></p>`],
   [1, (c) => `<span class="word w1" data-split="${esc(c.hero.title[0])}"></span>`],
   [1, (c) => `<span class="word w2" data-split="${esc(c.hero.title[1])}"></span>`],
-  [1, (c) => `<h2>${esc(c.rel.hadnt.lead)} ${esc(c.rel.hadnt.em)}</h2>`],
-  [1, (c) => `<h2 class="display">${esc(c.rel.hadnt.lead)} <em>${esc(c.rel.hadnt.em)}</em></h2>`],
-  [1, (c) => `<p>${esc(c.rel.scared.lead)} ${esc(c.rel.scared.em)}</p>`],
-  [1, (c) => `<h2 class="display">${esc(c.rel.scared.lead)} <em>${esc(c.rel.scared.em)}</em></h2>`],
-  [1, (c) => `<p class="say">${esc(c.rel.stakes.lead)} ${esc(c.rel.stakes.em)}</p>`],
-  [1, (c) => `<h2 class="display">${esc(c.rel.stakes.lead)} <em>${esc(c.rel.stakes.em)}</em></h2>`],
+  [1, (c) => `<h2>${flat(c.rel.hadnt.lead)} ${flat(c.rel.hadnt.em)}</h2>`],
+  [1, (c) => `<h2 class="display">${stageParts(c.rel.hadnt, 4.75)}</h2>`],
+  [1, (c) => `<p>${flat(c.rel.scared.lead)} ${flat(c.rel.scared.em)}</p>`],
+  [1, (c) => `<h2 class="display">${stageParts(c.rel.scared, 4.75)}</h2>`],
+  [1, (c) => `<p class="say">${flat(c.rel.stakes.lead)} ${flat(c.rel.stakes.em)}</p>`],
+  [1, (c) => `<h2 class="display">${stageParts(c.rel.stakes, 4.75)}</h2>`],
   [1, (c) => `<p class="say display">${esc(c.rel.stakes.lead)} <em>${esc(c.rel.stakes.em)}</em></p>`],
   [2, (c) => `<p>${esc(c.rel.stakes.sub)}</p>`],
   [1, (c) => `<p class="sub">${esc(c.rel.stakes.sub)}</p>`],
-  [1, (c) => `<p class="say">${esc(c.rel.sanity.lead)} ${esc(c.rel.sanity.em)}</p>`],
-  [1, (c) => `<p class="say display">${esc(c.rel.sanity.lead)} <em>${esc(c.rel.sanity.em)}</em></p>`],
-  [1, (c) => `<p>${esc(c.rel.sanity.sub)}</p>`],
-  [1, (c) => `<p class="sub">${esc(c.rel.sanity.sub)}</p>`],
+  [1, (c) => (present(c.rel.sanity) ? `<p class="say">${flat(c.rel.sanity.lead)} ${flat(c.rel.sanity.em)}</p>` : '')],
+  [1, (c) => (present(c.rel.sanity) ? `<p class="say display">${esc(c.rel.sanity.lead)} <em>${esc(c.rel.sanity.em)}</em></p>` : '')],
+  [1, (c) => (String(c.rel.sanity.sub || '').trim() ? `<p>${esc(c.rel.sanity.sub)}</p>` : '')],
+  [1, (c) => (String(c.rel.sanity.sub || '').trim() ? `<p class="sub">${esc(c.rel.sanity.sub)}</p>` : '')],
   [1, (c) => `<p class="say">${esc(c.rel.reliable.lead)} ${esc(c.rel.reliable.em)}</p>`],
   [1, (c) => `<p class="say display">${esc(c.rel.reliable.lead)} <em>${esc(c.rel.reliable.em)}</em></p>`],
   [1, (c) => `<p class="say">${esc(c.rel.related.kick)} ${esc(lower(c.rel.related.lead))} ${esc(c.rel.related.em)}</p>`],
@@ -130,7 +160,7 @@ const TARGETS = [
   [2, (c) => `<p class="code">${esc(c.land.code)}</p>`],
   [1, (c) => `<p class="say">${flat(c.eye.lines[0])} ${flat(c.eye.lines[1])}</p>`],
   [1, (c) => `<p class="say">${flat(c.eye.lines[2])} ${flat(c.eye.lines[3])}</p>`],
-  ...[0, 1, 2, 3].map((i) => [1, (c) => `data-in=".06" data-out=".06">${tb(c.eye.lines[i])}</p>`]),
+  ...[0, 1, 2, 3].map((i) => [1, (c) => `data-in=".06" data-out=".06">${eyeLine(c.eye.lines[i], SHIPPED.eye.lines[i], i > 1)}</p>`]),
   [1, (c) => `<h2>${esc(c.paper.title.lead)} ${esc(c.paper.title.em)}</h2>`],
   [1, (c) => `<h2 class="display">${esc(c.paper.title.lead)} <em>${esc(c.paper.title.em)}</em></h2>`],
   [2, (c) => `<p>${esc(c.paper.sub)}</p>`],

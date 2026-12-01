@@ -549,7 +549,7 @@ function fieldInput(doc, f, value, limit) {
   const put = (path, v) => { set(doc.draft, path, v); touch(doc); };
   if (f.kind === 'text') return text(value, (v) => put(f.id, v), limit);
   if (f.kind === 'words' || f.kind === 'list') return h('div', { style: 'display:grid;gap:6px' }, (value || []).map((v, i) => text(v, (nv) => { const a = [...get(doc.draft, f.id)]; a[i] = nv; put(f.id, a); }, limit)), f.kind === 'list' ? h('span', { class: 'state' }, 'A “|” marks where a line may break on a narrow screen.') : null);
-  if (f.kind === 'parts') return h('div', { style: 'display:grid;gap:6px' }, Object.keys(value || {}).map((k) => text(value[k], (nv) => put(`${f.id}.${k}`, nv), k === 'sub' ? null : null, { kick: 'Opening word', a: 'First plane', lead: 'Lead', em: 'Emphasis', sub: 'Supporting line' }[k] || k)));
+  if (f.kind === 'parts') return h('div', { style: 'display:grid;gap:6px' }, Object.keys(value || {}).map((k) => text(value[k], (nv) => put(`${f.id}.${k}`, nv), k === 'sub' ? null : null, { kick: 'Opening word', a: 'First plane', lead: 'Lead', em: 'Emphasis', sub: 'Supporting line' }[k] || k)), h('span', { class: 'state' }, 'A “|” starts a new line in the story. Put one at the start of the emphasis to begin it on its own line.'));
   if (f.kind === 'image') return h('p', { class: 'state' }, value ? `Image ${value}` : 'No image yet. An image needs alt text and a reviewed mark from an owner or reviewer before it can publish.');
   return form(value, f.id, doc);
 }
