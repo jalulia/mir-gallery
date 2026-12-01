@@ -38,11 +38,11 @@ Deno.serve(async (request: Request) => {
     const body = await request.json();
     const ids: string[] = Array.isArray(body.document_ids) ? [...new Set(body.document_ids.filter((x: unknown) => typeof x === 'string' && /^[a-z0-9.-]+$/.test(x as string)))] as string[] : [];
     const note = typeof body.note === 'string' ? body.note.trim().slice(0, 300) : '';
-    if (!ids.length) return reply(request, 400, { error: 'Nothing to publish.' });
+    if (!ids.length && body.registry !== true) return reply(request, 400, { error: 'Nothing to publish.' });
     if (!note) return reply(request, 400, { error: 'Add a one-line note saying what changed.' });
 
     const [docsR, figsR, mediaR, dlR] = await Promise.all([
-      db(`documents?id=in.(${ids.map((i) => `"${i}"`).join(',')})&select=*`), db('figures?select=*&order=key'), db('media?select=*&archived=eq.false'), db('downloads?select=*&archived=eq.false&order=slug'),
+      ids.length ? db(`documents?id=in.(${ids.map((i) => `"${i}"`).join(',')})&select=*`) : Promise.resolve({ ok: true, status: 200, data: [] }), db('figures?select=*&order=key'), db('media?select=*&archived=eq.false'), db('downloads?select=*&archived=eq.false&order=slug'),
     ]);
     const docs = (docsR.data || []) as any[], figures = (figsR.data || []) as any[], media = (mediaR.data || []) as any[], downloads = (dlR.data || []) as any[];
     const errors: string[] = [];
@@ -74,11 +74,12 @@ Deno.serve(async (request: Request) => {
     const shas: Record<string, string> = {};
     for (const d of docs) { const text = fileBytes(d.draft); shas[d.id] = await sha256hex(text); files.push({ path: `${SITE_DIR}/content/${d.id}.json`, content: text }); }
     const publicFigure = ({ updated_at: _u, verified_by: _v, ...f }: any) => ({ ...f, verified_by: null });
-    files.push({ path: `${SITE_DIR}/content/figures.json`, content: fileBytes({ figures: figures.map(publicFigure) }) });
+    const put = async (name: string, data: unknown) => { const text = fileBytes(data); shas[name] = await sha256hex(text); files.push({ path: `${SITE_DIR}/content/${name}.json`, content: text }); };
+    await put('figures', { figures: figures.map(publicFigure) });
     const repoVariant = (m: any, v: string) => `media/${String(m.sha256 || m.id).slice(0, 16)}-${v}.webp`;
     const publicMedia = media.filter((m) => m.reviewed && m.alt).map((m) => ({ id: m.id, alt: m.alt, caption: m.caption, credit: m.credit, focal: m.focal, width: m.width, height: m.height, reviewed: true,
       variants: Object.fromEntries(Object.keys(m.variants || {}).filter((v) => v !== 'original').map((v) => [v, repoVariant(m, v)])) }));
-    files.push({ path: `${SITE_DIR}/content/media.json`, content: fileBytes({ items: publicMedia }) });
+    await put('media', { items: publicMedia });
     for (const id of usedMedia) { const m = mediaById.get(id)!; for (const [v, p] of Object.entries(m.variants || {})) if (v !== 'original') files.push({ path: `${SITE_DIR}/${repoVariant(m, v)}`, base64: await storageBase64('media-drafts', String(p)) }); }
     const publicDownloads = [];
     for (const d of downloads) {
@@ -89,9 +90,9 @@ Deno.serve(async (request: Request) => {
         publicDownloads.push({ ...rest, file: `downloads/${d.slug}/${name}` });
       } else publicDownloads.push(rest);
     }
-    files.push({ path: `${SITE_DIR}/content/downloads.json`, content: fileBytes({ items: publicDownloads }) });
+    await put('downloads', { items: publicDownloads });
 
-    const commit = await commitFiles(files, `Publish: ${note}\n\n${docs.map((d) => d.id).join(', ')}\nPublished from the Workroom by ${me.name || me.email}.`);
+    const commit = await commitFiles(files, `Publish: ${note}\n\n${[...docs.map((d) => d.id), 'figures registry'].join(', ')}\nPublished from the Workroom by ${me.name || me.email}.`);
 
     const now = new Date().toISOString();
     for (const d of docs) {
@@ -99,7 +100,7 @@ Deno.serve(async (request: Request) => {
       await db('revisions', { method: 'POST', prefer: 'return=minimal', body: JSON.stringify({ document_id: d.id, n, data: d.draft, sha256: shas[d.id], note, published_by: me.email, published_at: now, commit_sha: commit }) });
       await db(`documents?id=eq.${encodeURIComponent(d.id)}`, { method: 'PATCH', prefer: 'return=minimal', body: JSON.stringify({ published: d.draft, published_revision: n, published_at: now, published_by: me.email, status: 'published' }) });
     }
-    const job = await db('publish_jobs', { method: 'POST', prefer: 'return=representation', body: JSON.stringify({ document_ids: docs.map((d) => d.id), note, status: 'committed', commit_sha: commit, actor: me.email }) });
+    const job = await db('publish_jobs', { method: 'POST', prefer: 'return=representation', body: JSON.stringify({ document_ids: docs.map((d) => d.id), note, status: 'committed', commit_sha: commit, actor: me.email, detail: { hashes: shas } }) });
     await log(me.email, 'publish', null, { documents: docs.map((d) => d.id), note, commit });
     return reply(request, 200, { job_id: Array.isArray(job.data) ? (job.data[0] as any).id : null, commit_sha: commit });
   } catch (e) {

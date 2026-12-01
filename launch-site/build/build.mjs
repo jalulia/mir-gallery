@@ -2,7 +2,7 @@
    node build.mjs [--out DIR] [--overlay DIR]
    --out      write the built pages somewhere else (a preview); src/ and assets/ are linked into it
    --overlay  read extra or replacement content files from DIR (unpublished drafts, kept out of the repo) */
-import { readFileSync, writeFileSync, mkdirSync, readdirSync, existsSync, symlinkSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdirSync, readdirSync, existsSync, symlinkSync, rmSync, rmdirSync } from 'node:fs';
 import { resolve, dirname, join } from 'node:path';
 import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
@@ -39,6 +39,19 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     const file = join(OUT, path);
     mkdirSync(dirname(file), { recursive: true });
     writeFileSync(file, html);
+  }
+  /* A page that is no longer built is taken away: an unpublished essay, an archived whitepaper version. Only the
+     two folders of per-item pages are swept, and only their generated index.html files. */
+  for (const dir of ['essays', 'research/whitepaper']) {
+    const root = join(OUT, dir); if (!existsSync(root)) continue;
+    for (const e of readdirSync(root, { withFileTypes: true })) {
+      if (!e.isDirectory()) continue;
+      const page = `${dir}/${e.name}/index.html`;
+      if (built.has(page) || !existsSync(join(OUT, page))) continue;
+      rmSync(join(OUT, page));
+      try { rmdirSync(join(root, e.name)); } catch { /* the folder holds something else; it stays */ }
+      console.log('  removed ' + page);
+    }
   }
   console.log(`Built ${built.size} files into ${OUT}`);
   for (const p of built.keys()) console.log('  ' + p);
