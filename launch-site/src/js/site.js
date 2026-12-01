@@ -17,9 +17,10 @@
     if (sent[type] || !CFG.analytics) return;
     sent[type] = 1;
     var body = JSON.stringify({ type: type, path: CFG.path || '', utm: utm() });
+    /* Sent without credentials, so the browser neither sends nor keeps any cookie the receiving host's gateway may
+       set (sendBeacon always includes credentials, which is why it is not used). keepalive lets it outlive the page. */
     try {
-      if (navigator.sendBeacon) navigator.sendBeacon(CFG.analytics, new Blob([body], { type: 'text/plain' }));
-      else fetch(CFG.analytics, { method: 'POST', body: body, keepalive: true, credentials: 'omit' });
+      fetch(CFG.analytics, { method: 'POST', body: body, headers: { 'Content-Type': 'text/plain' }, keepalive: true, credentials: 'omit', mode: 'cors' }).catch(function () {});
     } catch (e) { /* analytics never gets in the reader's way */ }
   }
   window.MG_TRACK = track;

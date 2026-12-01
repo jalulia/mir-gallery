@@ -11,7 +11,8 @@ import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const here = dirname(fileURLToPath(import.meta.url));
-const migration = readFileSync(resolve(here, '../../supabase/migrations/202612010001_launch_site.sql'), 'utf8');
+const MIGRATIONS = ['202612010001_launch_site.sql', '202612010002_launch_site_trigger_grants.sql'];
+const migration = MIGRATIONS.map((f) => readFileSync(resolve(here, '../../supabase/migrations', f), 'utf8')).join('\n');
 const db = new PGlite({ extensions: { citext } });
 
 await db.exec(`

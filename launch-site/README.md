@@ -27,6 +27,7 @@ node shots.mjs --base http://localhost:4174  # screenshots at 1440 / 820 / 390; 
 node rls.test.mjs                            # the migration's access rules, in an in-process Postgres
 node workroom.test.mjs --base http://localhost:4174   # the Workroom on a device with no database
 node functions.test.mjs                      # the waitlist, event and health functions, run under Deno against a stand-in database
+LAUNCH_SUPABASE_URL=… LAUNCH_PUBLISHABLE_KEY=… node live.test.mjs   # the deployed project from the outside, with the publishable key only
 ```
 
 ## Rules the build holds

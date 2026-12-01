@@ -14,7 +14,7 @@ on:
     paths:
       - 'launch-site/**'
       - 'tools/protect.mjs'
-      - 'supabase/migrations/202612010001_launch_site.sql'
+      - 'supabase/migrations/2026120100*_launch_site*.sql'
       - 'supabase/functions/**'
       - '.github/workflows/launch-site-build.yml'
   workflow_dispatch:

@@ -13,6 +13,7 @@ const arg = (n, d) => { const i = process.argv.indexOf(n); return i > 0 ? proces
 const BASE = arg('--base', 'http://localhost:4173').replace(/\/$/, '');
 const ONLY = arg('--only', '');
 const EXTRA = (arg('--pages', '') || '').split(',').filter(Boolean);
+const ANALYTICS = arg('--analytics', '');   /* a real event endpoint: the pages are served with it set, to prove no cookie is kept */
 const CHROME = process.env.CHROME_BIN || ['/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', '/usr/bin/google-chrome', '/usr/bin/chromium', '/usr/bin/chromium-browser'].find((p) => existsSync(p));
 const GL = process.platform === 'darwin' ? ['--use-angle=metal'] : ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'];
 const PAGES = ['', 'research/', 'essays/', 'terms/', 'privacy/', ...EXTRA];
@@ -126,15 +127,26 @@ if (!ONLY || ONLY === 'nojs') {
 if (!ONLY || ONLY === 'cookies') {
   const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
   let ok = true;
+  let beacons = 0;
+  if (ANALYTICS) {
+    /* serve each page with the analytics endpoint filled in, as it will be once Settings names it */
+    await ctx.route((u) => u.origin === new URL(BASE).origin && (u.pathname.endsWith('/') || u.pathname.endsWith('.html')), async (route) => {
+      const r = await route.fetch(); const body = (await r.text()).replace('"analytics":""', `"analytics":${JSON.stringify(ANALYTICS)}`);
+      await route.fulfill({ response: r, body });
+    });
+    ctx.on('request', (r) => { if (r.url() === ANALYTICS) beacons++; });   /* sent; from a local address the function answers 403, and its gateway still offers its cookie */
+  }
   for (const p of PAGES) {
     const page = await ctx.newPage();
-    await page.goto(`${BASE}/${p}?utm_source=test`, { waitUntil: 'load' }); await page.waitForTimeout(600);
+    await page.goto(`${BASE}/${p}?utm_source=test`, { waitUntil: 'load' }); await page.waitForTimeout(ANALYTICS ? 2500 : 600);
     const store = await page.evaluate(() => ({ cookie: document.cookie, local: localStorage.length, session: sessionStorage.length }));
     if (store.cookie || store.local || store.session) { ok = false; fail('A-19', `${p || '/'}: cookie "${store.cookie}", localStorage ${store.local}, sessionStorage ${store.session}`); }
     await page.close();
   }
-  if ((await ctx.cookies()).length) { ok = false; fail('A-19', 'the browser context holds cookies'); }
-  if (ok) pass('A-19', 'no page sets a cookie or writes to storage');
+  const kept = await ctx.cookies();
+  if (kept.length) { ok = false; fail('A-19', `the browser kept cookies: ${kept.map((c) => `${c.name} (${c.domain})`).join(', ')}`); }
+  if (ANALYTICS && !beacons) { ok = false; fail('A-19', 'no event request reached the analytics endpoint'); }
+  if (ok) pass('A-19', ANALYTICS ? `no page sets a cookie or writes to storage; ${beacons} event requests went to the endpoint and the browser kept no cookie from it` : 'no page sets a cookie or writes to storage');
   await ctx.close();
 }
 

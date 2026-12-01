@@ -4,6 +4,14 @@ Until these steps are done the Workroom opens "on this device": drafts stay in t
 
 Command names were checked against the Supabase CLI reference on 2026-12-01 ([link](https://supabase.com/docs/reference/cli/supabase-link), [migration repair](https://supabase.com/docs/reference/cli/supabase-migration-repair)); read the current page before running one.
 
+## Status on 2026-12-01
+
+Done on the `Mindgut` project (`qrrqlvxpglqwzydhdyth`, Mindgut Free organization): the project was resumed from a pause, both launch migrations are applied, the six functions are deployed, `LAUNCH_HASH_SALT` is set, and `config.js` carries the project address and publishable key. `node launch-site/build/live.test.mjs` passes against it.
+
+Still to do: seed the owner (end of step 1), Google sign-in (step 2), the `GITHUB_TOKEN` and email secrets (step 3), and opening the waitlist (step 4).
+
+Supabase's gateway sets a Cloudflare cookie (`__cf_bm`) on every response. The site calls the functions without credentials, so a browser does not keep it; `node test.mjs --only cookies --analytics <event function address>` proves that.
+
 ## 1 · Database (owner, with the Supabase CLI under your own login)
 
 The backend goes in the **Mindgut Free** organization: a new free project `mindgut-launch` if a free slot is open, otherwise the existing `Mindgut` project. The migration adds new tables only and does not touch the review inbox (`gallery_proposals`, `gallery_review_history`, the `gallery-review` bucket, the `gallery-feedback` function).
@@ -64,8 +72,8 @@ Secrets (set in the dashboard, or with `npx supabase secrets set NAME=value`; ne
 ## 4 · Point the site at the project
 
 - `launch-site/workroom/config.js`: the project URL and its **publishable** key. Never the secret or service key.
-- In the Workroom → Settings: the waitlist endpoint (`https://<project ref>.supabase.co/functions/v1/waitlist`, then turn it on) and the analytics endpoint (`…/functions/v1/event`). Publish.
-- Repository → Settings → Actions → Variables: `LAUNCH_HEALTH_URL` = `https://<project ref>.supabase.co/functions/v1/health`, for the daily keep-alive.
+- In the Workroom → Settings: the waitlist and analytics endpoints are filled in. The waitlist stays closed ("Sign-up opens soon.") until `waitlist.open` is turned on and published.
+- The daily keep-alive reads the health function's address from the workflow; the repository variable `LAUNCH_HEALTH_URL` overrides it.
 
 ## 5 · Check it once on the real project
 
