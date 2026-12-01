@@ -1,0 +1,55 @@
+# Copy sources and edits
+
+Copy on the site comes from three places, word for word unless a row below says otherwise:
+
+- **Story**: the landing story as shipped (RB-V02 preview 7). No line of the story was changed.
+- **MASTER**: *Mindgut.io | MASTER Microsite IA + Copy* (read 2026-12-01).
+- **v12**: the "Mindgut landing page v12" overview, for the drawer's four index rows.
+
+## Edits to MASTER wording
+
+| Where | MASTER | Site | Why |
+|---|---|---|---|
+| What you get · Geometric Memory | "Standard charts replay a full scroll" | "Standard chats replay a full scroll" | typo |
+| What you get · Separating the Mind from the Model | "decouples them : **Mir**, your continuous  working partner" | "decouples them: **Mir**, your continuous working partner" | spacing |
+| What you get · Hot-Swappable Engines | "and Grok,is completely interchangeable.   Swap" | "and Grok, is completely interchangeable. Swap" | spacing |
+| What you get · A Private Digital Interior | "It never trains our platform or anyone else's" | "It never trains our platform or anyone else’s." | closing period, typographic apostrophe |
+| What you get · titles | "#1 · PERSIST - Separating the Mind from the Model" (and #2 to #7) | "Separating the Mind from the Model" (and so on) | number and verb label left out; the drawer numbers its own rows |
+| Field books · lead | "we built Minddgut to hold" | "we built Mindgut to hold" | typo |
+| Field books · R&D | "remember it’s name" | "remember its name" | typo |
+| Field books · Operations | "Even on top-tier pro plan" | "Even on a top-tier pro plan" | missing article |
+| Field books · Studios | "taste and judgement" | "taste and judgment" | US spelling |
+| Question slips · access | "Fill out the intake card on the right—or write to us" | "Fill out the intake card on this page—or write to us" | the form is not on the right in this layout |
+| Field Notes · deks | "(Why isolated minds stall—and what happens when they share a medium)" and the other two | the same words without the parentheses | set as a line of its own |
+| Throughout | straight quotes, double spaces | typographic quotes, single spaces | typesetting |
+
+## Used from MASTER, unedited
+
+- Floor statement: the Block 1 subhead ("An enduring second mind …").
+- Page description: the Block 1 headline ("The same partner every day, who remembers yesterday.").
+- Line under the waitlist form, and the Privacy page's one paragraph: "We read every note personally and never share your email or use it for marketing spam."
+- Footer legal line, and the Terms page's one paragraph: Legal, Option B.
+- Field Notes: the three note titles.
+
+## From v12 (not in MASTER)
+
+- Drawer row titles and summaries: "What you get", "Three field books", "The lab receipt", "Question slips", and their one-line summaries.
+- "Question slips" summary: v12 has "Seven questions we hear most, answered."; the site has "Questions we hear most, answered." because only one question is in MASTER.
+- "Read the whitepaper" (the chart's link on the receipts scene).
+
+## From the benchmark whitepaper of November 30, 2026
+
+- Research lead: the paper's first-page sentence beginning "Evaluated on LongMemEval", with its three values drawn from the Figures registry. "(temperature=0)" reads "temperature 0" because the registry's display string is used.
+- The lab receipt table: the paper's table, row and column labels as printed, every value from the registry.
+
+## Left out
+
+- MASTER's Bench section (97.86%, the comparison table, "only architecture published on _M", 213.49 seconds, 97.45%, ~25,000-token context): none of these are in the Figures registry.
+- MASTER's benchmark footer sentence about 100,826 live API calls: not in the registry.
+- v12's lab-receipt sheet and its results table: superseded figures.
+- v12's six other question slips: not in MASTER. One of them quotes figures that are not in the registry.
+- Playbook lines proposed for the opener, the pivot and the Floor statement: they are seeded when confirmed.
+
+## Interface labels written for the build
+
+Skip to content · Menu · Copy · Copy full · Copied · Cite this · Contents · All versions · Updated · Link to this question · SHA-256 · Name · Add your name. · Company (a hidden field that catches bots) · "This is version N. It was superseded by version M." · "A thermal field: the Helix." (the footer field's text alternative) · "Mir · Face, embossed on green paper." and "Mir · Circuits, embossed on green paper." (image text alternatives) · "Confirmed <date>." and "Methods detail to follow." (figure citations) · page titles and descriptions for Research, Field Notes, Terms and Privacy.

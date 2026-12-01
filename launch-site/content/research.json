@@ -1,0 +1,85 @@
+{
+  "title": "Research",
+  "seo": {
+    "title": "Research · Mindgut",
+    "description": "Mir on the LongMemEval benchmark: the results, the protocol, and what it takes to check them."
+  },
+  "lead": [
+    {
+      "type": "paragraph",
+      "text": "Evaluated on LongMemEval—the standard 500-question stress test for long-term conversational memory across single-session recall, multi-session synthesis, temporal reasoning, knowledge updates, user preferences, and abstention—Mir achieves {{lme_s.qa}} QA accuracy at ~115,000 tokens (LongMemEval_S) and {{lme_m.qa}} QA accuracy at ~1.5 million tokens (LongMemEval_M), graded by the unmodified official {{judge}} judge."
+    }
+  ],
+  "receipt": {
+    "title": "The lab receipt",
+    "columns": [
+      "Metric / System Property",
+      "LongMemEval_S",
+      "LongMemEval_M"
+    ],
+    "column_notes": [
+      "",
+      "~115K Tokens / ~48 Sessions",
+      "~1.5M Tokens / ~500 Sessions"
+    ],
+    "rows": [
+      {
+        "label": "End-to-End QA Accuracy",
+        "cells": [
+          "lme_s.qa",
+          "lme_m.qa"
+        ],
+        "best": true
+      },
+      {
+        "label": "Session Recall",
+        "cells": [
+          "lme_s.recall",
+          "lme_m.recall"
+        ]
+      },
+      {
+        "label": "Official Judge",
+        "cells": [
+          "judge",
+          "judge"
+        ],
+        "text": true
+      },
+      {
+        "label": "Embeddings / GPUs / Ingest LLMs",
+        "cells": [
+          "ingest.compute",
+          "ingest.compute"
+        ],
+        "text": true
+      },
+      {
+        "label": "Cold Haystack Build + Disk I/O",
+        "cells": [
+          "lme_s.time.cold_build",
+          "lme_m.time.cold_build"
+        ]
+      },
+      {
+        "label": "Warm In-Memory Query Latency",
+        "cells": [
+          "query.warm",
+          "query.warm"
+        ],
+        "text": true
+      }
+    ]
+  },
+  "whitepaper": {
+    "current": null,
+    "versions": []
+  },
+  "downloads": [],
+  "sections": {
+    "whitepaper": "Whitepaper",
+    "downloads": "Downloads",
+    "kit": "Verification kit",
+    "faq": "Benchmark questions"
+  }
+}

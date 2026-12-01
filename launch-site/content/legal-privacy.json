@@ -1,0 +1,15 @@
+{
+  "slug": "privacy",
+  "title": "Privacy Policy",
+  "updated": "2026-12-01",
+  "seo": {
+    "title": "Privacy Policy · Mindgut",
+    "description": "Privacy Policy for Mindgut."
+  },
+  "body": [
+    {
+      "type": "paragraph",
+      "text": "We read every note personally and never share your email or use it for marketing spam."
+    }
+  ]
+}

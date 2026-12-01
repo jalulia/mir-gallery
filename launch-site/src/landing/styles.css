@@ -1,0 +1,702 @@
+@font-face { font-family: "Archivo"; src: url("assets/fonts/Archivo.woff2") format("woff2"); font-weight: 100 900; font-stretch: 62% 125%; font-display: block; }
+@font-face { font-family: "JetBrains Mono"; src: url("assets/fonts/JetBrainsMono-latin-wght.woff2") format("woff2"); font-weight: 100 800; font-display: block; }
+:root {
+  /* one ink and one white; lime is the waitlist's label, yellow an accent */
+  --ink: #0b0a12;
+  --white: #fafaf7;
+  --lime: #b6e654;
+  --yel: #f6ef22;
+  --serif: "Archivo", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  /* every control is a pill, as the mark's ears are */
+  --btn-r: 999px;
+  /* side gutter and screen-edge insets: nothing readable sits closer to an edge than this */
+  --gl: max(16px, env(safe-area-inset-left, 0px));
+  --gr: max(16px, env(safe-area-inset-right, 0px));
+  --st: env(safe-area-inset-top, 0px);
+  --sb: env(safe-area-inset-bottom, 0px);
+  /* U: the length the field draws every subject in, min(screen height, width / 1.15); --U is a hundredth of it
+     (main.js sets it to the field's own). Type is sized in it, so it keeps its size beside its subject on every
+     screen, and placed in it from the middle, so it keeps its place beside its subject. */
+  --U: min(1vh, .86957vw);
+  /* the band under the top bar that no words enter (main.js measures it) */
+  --band: calc(2.4vh + var(--st) + 56px);
+  /* the gutter at the right that no line of words enters: the rail's column and its margin on both sides of it
+     (main.js measures it; on a narrow screen the rail runs across the top and the gutter is the page's own) */
+  --rg: calc(2 * max(2.4vw, var(--gr)) + 24px);
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+img { max-width: 100%; }
+html { background: var(--ink); }
+body {
+  background: var(--ink);
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  font-family: var(--serif);
+  font-size: 16px;
+  color: var(--white);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  overflow-x: hidden;
+}
+
+/* the field comes in over the ink as soon as it is built */
+#gl, #net { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+#gl { opacity: 0; transition: opacity .35s ease; }
+body.ready #gl { opacity: 1; }
+#net { z-index: 1; pointer-events: none; }
+#track { width: 1px; }
+
+/* ---------- stages ---------- */
+.stage { position: fixed; inset: 0; z-index: 2; pointer-events: none; overflow: hidden; }
+#stageX { z-index: 3; }
+.pl { position: absolute; visibility: hidden; transform-origin: 50% 50%; }
+
+/* JetBrains Mono only where the machine reports: the count, its source, the chart's labels */
+.mono { font-family: var(--mono); font-weight: 400; font-size: clamp(12px, .9vw, 14px); line-height: 1.45; }
+.display { font-weight: 300; letter-spacing: -.025em; line-height: .94; }
+/* emphasis is weight, never an italic */
+.display em, .say em, .night em, .card h2 em, .side em { font-style: normal; font-weight: 620; letter-spacing: -.012em; }
+.center { left: 50%; top: 50%; translate: -50% -50%; text-align: center; white-space: nowrap; }
+.giant { font-size: clamp(60px, min(13vw, 25.2 * var(--U)), 280px); font-weight: 250; color: var(--ink); }
+/* on a tall screen the line has the width to stand as large against the eclipse as at 16:9 */
+.tall .giant { font-size: clamp(60px, min(19.5vw, 25.2 * var(--U), (100vw - 2 * var(--rg)) / 4.55), 280px); }
+/* the eclipse line in two inks: each copy is cut to its ground (main.js, splitAt) */
+.split { position: absolute; inset: 0; mask-repeat: no-repeat; }
+/* "Because" leads "Everything is related." (Julia, 30 Nov 21:53 and 22:06: "more anchored to the headline animation"):
+   set tight over "Everything", flush with its E, in the headline's own type at a fifth of its size, and printed with
+   it from the head down (data-wipe="down") so it reads first. An equal space under the lines keeps them centered. */
+.giant { padding-bottom: max(14px, .2em); }
+.giant .kick { display: block; text-align: left; padding-left: .3em; font-size: max(14px, .2em); font-weight: 460; letter-spacing: -.012em; line-height: 1; margin-bottom: -.02em; }
+.giant .gl { display: block; }
+.split.lit .giant { color: var(--white); }
+
+/* ---------- I ---------- */
+.hero-title {
+  position: absolute; inset: 0;
+  font-size: clamp(76px, min(19.5vw, 37.7 * var(--U)), 415px); font-weight: 200; line-height: .8; letter-spacing: -.055em;
+  color: var(--white);
+  /* The title is printed by the first disc's light and set in one ink per ground. White over the night: inside the
+     circle the light has reached (--fx, --fy, --fr0, --fr1), outside the disc and its hot ring (--dx, --dy, --dr), less the mark,
+     which stands in front of it (--sil, placed by --mx, --my, --mw, --mh). main.js sets them; with no script the
+     title is simply there. */
+  -webkit-mask-image: radial-gradient(circle at var(--fx, 50%) var(--fy, 50%), #000 var(--fr0, 300vmax), #0000 var(--fr1, 300vmax)),
+    radial-gradient(circle var(--dr, 0px) at var(--dx, 50%) var(--dy, 50%), #0000 calc(100% - .5px), #000 calc(100% + .5px)), var(--sil, none);
+  mask-image: radial-gradient(circle at var(--fx, 50%) var(--fy, 50%), #000 var(--fr0, 300vmax), #0000 var(--fr1, 300vmax)),
+    radial-gradient(circle var(--dr, 0px) at var(--dx, 50%) var(--dy, 50%), #0000 calc(100% - .5px), #000 calc(100% + .5px)), var(--sil, none);
+  -webkit-mask-position: 0 0, 0 0, var(--mx, 0) var(--my, 0); mask-position: 0 0, 0 0, var(--mx, 0) var(--my, 0);
+  -webkit-mask-size: auto, auto, var(--mw, 0px) var(--mh, 0px); mask-size: auto, auto, var(--mw, 0px) var(--mh, 0px);
+  -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat;
+  -webkit-mask-composite: source-in, source-out, source-over; mask-composite: intersect, subtract, add;
+}
+/* ink over the disc and the hot ring of its light: inside the light's front and that circle, less the mark */
+.hero-title.on-disc {
+  color: var(--ink);
+  -webkit-mask-image: radial-gradient(circle at var(--fx, 50%) var(--fy, 50%), #000 var(--fr0, 300vmax), #0000 var(--fr1, 300vmax)),
+    radial-gradient(circle var(--dr, 0px) at var(--dx, 50%) var(--dy, 50%), #000 calc(100% - .5px), #0000 calc(100% + .5px)), var(--sil, none);
+  mask-image: radial-gradient(circle at var(--fx, 50%) var(--fy, 50%), #000 var(--fr0, 300vmax), #0000 var(--fr1, 300vmax)),
+    radial-gradient(circle var(--dr, 0px) at var(--dx, 50%) var(--dy, 50%), #000 calc(100% - .5px), #0000 calc(100% + .5px)), var(--sil, none);
+}
+.hero-title .word { position: absolute; display: flex; white-space: nowrap; }
+.hero-title .w1 { left: max(3vw, var(--gl)); top: 17.4vh; }
+.hero-title .w2 { right: max(5.2vw, var(--gr)); bottom: 10vh; font-weight: 640; font-stretch: 108%; letter-spacing: -.06em; }
+.pl.ch { position: relative; display: inline-block; }
+.ch i { display: inline-block; font-style: inherit; }
+/* the opening line is simply there */
+.hero-lead {
+  left: max(3.3vw, var(--gl)); top: 10.4vh; white-space: nowrap; color: var(--white);
+  font-size: clamp(19px, min(5.6 * var(--U), 4.6vw), 62px); font-weight: 330; letter-spacing: -.02em; line-height: 1;
+}
+.hero-lead span { display: inline-block; }
+
+/* ---------- II ---------- */
+.blk { width: min(34vw, 470px); color: var(--ink); }
+.blk h2 { font-size: clamp(40px, min(12.39 * var(--U), var(--col, 36vw) / 4.75), 136px); margin-bottom: calc(3.2 * var(--U)); }
+.blk p { font-size: clamp(15px, 1.28vw, 20px); line-height: 1.5; font-weight: 400; letter-spacing: -.005em; max-width: 31ch; }
+.blk.right { right: 7vw; top: 50%; translate: 0 -50%; }
+.blk.bottom { left: 50%; bottom: 6vh; translate: -50% 0; width: max-content; text-align: center; }
+
+/* a statement set large, where a block has no heading */
+.blk .say, .cap .say { font-size: clamp(21px, min(2.5vw, 4.84 * var(--U)), 48px); line-height: 1.13; max-width: none; font-weight: 320; letter-spacing: -.012em; }
+.blk.bottom.wide { width: min(76vw, 100vw - 2 * var(--rg), 113.5 * var(--U)); bottom: max(9vh, 58px); }
+.blk.bottom.wide .say { font-size: clamp(18px, min(2.5vw, 3.6 * var(--U)), 44px); }
+/* the words beside the figure: a wide column and a large paragraph, both in U from the middle, so on a wide
+   screen they stay beside the figure as they stand at 16:9 */
+.t-copy .blk.right { --col: min(36vw, 69.7 * var(--U)); right: max(var(--rg), calc(50vw - 82.3 * var(--U))); width: var(--col); }
+.t-copy .blk p:not(.say) { font-size: clamp(16px, 2.9 * var(--U), 28px); max-width: 30ch; }
+
+/* a line of words set under one of the two threes; main.js gives the place as --duo0 (left) and --duo1 (right) */
+.cap { color: var(--ink); text-align: center; width: var(--duo-w, 32vw); translate: -50% 0; }
+.cap .say { font-size: clamp(20px, min(var(--duo-w, 32vw) / 12, 4 * var(--U)), 46px); }
+.cap .sub { font-size: clamp(14px, min(var(--duo-w, 32vw) / 22, 2.52 * var(--U)), 22px); line-height: 1.42; font-weight: 400; letter-spacing: -.005em; margin: calc(1.4 * var(--U)) auto 0; max-width: 33ch; }
+.cap.a { left: calc(50% + var(--duo0-x, -25vw)); top: calc(50% + var(--duo0-y, 18vh) + max(4vh, 22px)); }
+.cap.b { left: calc(50% + var(--duo1-x, 25vw)); top: calc(50% + var(--duo1-y, 18vh) + max(4vh, 22px)); }
+/* On a tall screen each figure of II and its words are one group in the middle of the screen (main.js, layTall,
+   which reads the words' heights from these rules): the words in one column under the figure, as wide as a three
+   of the largest size, and clear of the rail's labels at the side. */
+.stack3 .cap { width: min(88vw, 100vw - 2 * var(--rg)); }
+.stack3 .cap.a { top: calc(50% + var(--duo0-y, 0px) + 12px); }
+.stack3 .cap.b { top: calc(50% + var(--duo1-y, 30vh) + 12px); }
+.stack3 .cap .say { font-size: clamp(20px, 4.6 * var(--U), 44px); line-height: 1.13; }
+.stack3 .cap .sub { font-size: clamp(14px, 2.6 * var(--U), 22px); line-height: 1.36; margin-top: calc(.8 * var(--U) + 2px); max-width: 34ch; }
+.tall .t-copy .blk.right { --col: min(84vw, 90 * var(--U)); left: var(--act1-x, 8vw); right: auto; top: var(--act1-y, auto); bottom: auto; translate: none; width: min(var(--col), 100vw - var(--act1-x, 8vw) - var(--rg)); }
+.tall .t-copy .blk.bottom.wide { left: 50%; top: var(--act4-y, auto); bottom: auto; translate: -50% 0; width: min(88vw, 100vw - 2 * var(--rg), 113.5 * var(--U)); }
+.tall .t-copy .blk.bottom.wide .say { font-size: clamp(19px, 3.9 * var(--U), 44px); }
+
+/* words that ride the discs: main.js sets each one's place, scale and strength every frame */
+.vl {
+  position: absolute; left: 0; top: 0; visibility: hidden; white-space: nowrap; text-align: center;
+  font-weight: 300; letter-spacing: -.02em; line-height: 1.04;
+}
+#stage .vl { color: var(--ink); }
+#stage .vl.lt { color: var(--white); }   /* for a word on a dark disc */
+/* the word where a three overlaps itself, where three inks multiply to a dark */
+.vl.vm { font-weight: 360; color: var(--white); }
+/* the mark, where the page sets it among the discs */
+#stage .vl.vg { color: var(--white); }
+.vl.vg svg { display: block; width: 3.5em; height: auto; }
+/* a small white label between the discs */
+#stage .vl.vt {
+  font-size: clamp(11px, 1.66 * var(--U), 15px); font-weight: 520; line-height: 1.3;
+  background: #fff; color: var(--ink); padding: .34em .6em .32em;
+}
+
+/* ---------- III ---------- */
+.tw {
+  left: calc(50% + var(--x, 0vw)); top: calc(50% + var(--y, 0vh)); translate: -50% -50%;
+  white-space: nowrap; font-size: clamp(44px, 8.6vw, 170px); font-weight: 300; line-height: 1; letter-spacing: -.035em;
+  color: var(--white);
+}
+.tw.it { font-weight: 600; }
+
+/* ---------- V ---------- */
+.ew { top: calc(50% + var(--y, 0vh)); font-size: clamp(54px, 12.5vw, 250px); font-weight: 700; line-height: 1; letter-spacing: -.03em; }
+
+/* ---------- IV: the clearing ---------- */
+.land-title { left: max(6vw, var(--gl), calc(50vw - 85.2 * var(--U))); top: 13vh; color: var(--ink); }
+.land-title h2 { font-size: clamp(44px, 7.6vw, 136px); margin-bottom: calc(1.8 * var(--U)); white-space: nowrap; }
+.t-copy .land-title p.code { font-weight: 500; font-size: clamp(15px, 2.61 * var(--U), 27px); color: var(--ink); letter-spacing: -.01em; }
+/* with the field up, the words are printed on the park's boards (main.js, BOARD); these stay as laid-out text, unseen */
+.boards .t-copy .land-title, .boards .t-copy .land-title h2, .boards .t-copy .land-title p.code { color: transparent; }
+
+/* ---------- VI ---------- */
+.card, .card .tilt { transform-style: preserve-3d; }
+.card { --cw: min(33vw, 58 * var(--U)); right: max(var(--rg), calc(50vw - 82.3 * var(--U))); top: 47%; translate: 0 -50%; width: var(--cw); }
+/* a plain white sheet: no cast shadow */
+/* everything on the card is measured from the card's width (--cw) */
+.card .tilt { rotate: 2.4deg; background: #fff; color: var(--ink); padding: calc(var(--cw) * .0767) calc(var(--cw) * .0767) calc(var(--cw) * .0633); }
+.card h2 { font-size: clamp(34px, 4.4vw, 76px); margin-bottom: calc(var(--cw) * .031); }
+.card p { font-size: clamp(13px, 1.02vw, 16px); line-height: 1.5; font-weight: 400; letter-spacing: -.005em; margin-bottom: calc(var(--cw) * .038); }
+.levels { display: grid; grid-template-columns: repeat(9, 1fr); list-style: none; margin-bottom: 2vh; border: 1px solid var(--ink); }
+.levels li {
+  aspect-ratio: 1; display: grid; place-items: center;
+  font-size: clamp(10px, var(--cw, 450px) * .0273, 14px); font-weight: 520; border-right: 1px solid var(--ink);
+}
+.levels li:last-child { border-right: 0; }
+/* VII: the two halves of the line on either side of the mark, in U from the middle, as large beside it as at 16:9 */
+.side { color: var(--ink); font-size: clamp(30px, min(10.84 * var(--U), (100vw - var(--gl) - var(--rg)) / 6.7), 128px); white-space: nowrap; }
+.side.sl { left: max(4.5vw, var(--gl), calc(50vw - 88.1 * var(--U))); top: 13vh; }
+.side.sr { right: max(var(--rg), calc(50vw - 88.1 * var(--U))); bottom: max(24px, calc(50% - 41 * var(--U))); text-align: right; }
+
+/* ---------- VIII: the count ---------- */
+.st-big {
+  left: max(4vw, var(--gl)); top: 9vh; color: var(--ink); white-space: nowrap;
+  font-family: var(--mono); font-size: min(40vh, 31vw); font-weight: 300; line-height: .85; letter-spacing: -.07em;
+  font-variant-numeric: tabular-nums; min-width: 1em; min-height: .85em;
+}
+.st-big b { display: inline-block; font-weight: inherit; transform-origin: 0 100%; }
+.st-big b.hit { animation: arrive .26s linear; }
+/* the figure is printed at its size as the last row of its bar lands: in from its foot up, never moved or scaled */
+@keyframes arrive {
+  from { clip-path: inset(100% 0 -10% 0); }
+  to { clip-path: inset(-10% 0 -10% 0); }
+}
+.st-head { right: max(5vw, var(--gr)); top: 12vh; text-align: right; color: var(--ink); }
+.st-head h2 { font-size: clamp(30px, min(10.06 * var(--U), (100vw - 9vw) / 7.9), 124px); margin: calc(1.4 * var(--U)) 0; white-space: nowrap; }
+
+/* ---------- IX: the cove ---------- */
+.cove-title { right: max(var(--rg), calc(50vw - 83.2 * var(--U))); top: 11vh; text-align: right; color: var(--ink); }
+.cove-title h2 { font-size: clamp(44px, 7.6vw, 136px); white-space: nowrap; }
+
+/* ---------- the same slots, sized for sentences ---------- */
+.t-copy .tw { font-size: clamp(30px, min(7.4vw, 14.3 * var(--U)), 170px); }
+/* III: each phrase as large beside the corridor as at 16:9, as wide as the screen between the gutters allows; on a
+   tall screen the two long ones break after a word (br.tb) and the phrases stand a little further from the middle */
+.t-copy .tw.morph { font-size: clamp(30px, min(14.3 * var(--U), (100vw - 2 * var(--rg)) / 8.9), 170px); }
+br.tb { display: none; }
+.tall br.tb { display: inline; }
+.tall .t-copy .tw.morph { top: calc(50% + var(--y, 0vh) * 1.25); font-size: clamp(30px, min(14.3 * var(--U), (100vw - 2 * var(--rg)) / 5.1), 170px); }
+/* V: the lines as large over the mark as at 16:9, as wide as the screen between the gutters allows; on a tall
+   screen the long one breaks after a word (br.tb) */
+.t-copy .ew { font-size: clamp(26px, min(13.9 * var(--U), (100vw - 2 * var(--rg)) / 10.5), 160px); }
+.t-copy .ew.big { font-size: clamp(40px, min(24 * var(--U), (100vw - 2 * var(--rg)) / 4.6), 260px); }
+.tall .t-copy .ew:not(.big) { font-size: clamp(26px, min(13.9 * var(--U), (100vw - 2 * var(--rg)) / 8.45), 160px); }
+/* words that cross strong color (the eye, the cloud, the night): a light fill with a dark edge reads on anything,
+   where an inverting word goes muddy on a mid-tone */
+.t-copy .stk { color: #ffffff; -webkit-text-stroke: .05em var(--ink); paint-order: stroke fill; }
+.t-copy .ew.stk { -webkit-text-stroke-width: .06em; }
+.t-copy .night.stk { -webkit-text-stroke-width: .07em; }
+.t-copy .land-title h2 { font-size: clamp(30px, min(10.06 * var(--U), 13.8vw, (50vw - 15 * var(--U) - max(6vw, var(--gl), 50vw - 85.2 * var(--U))) / 6.25), 124px); line-height: .96; }
+/* on a tall screen the title stands over the head, in the sky above it (the head's top is 0.295 U over the middle) */
+.tall .t-copy .land-title { top: var(--band); }
+.tall .t-copy .land-title h2 { font-size: clamp(30px, min(10.06 * var(--U), 13.8vw, (50vh - 29.5 * var(--U) - var(--band) - 63px) / 1.92), 124px); }
+/* VI: the rocket car stands left of the card */
+.car { left: max(3.4vw, calc(50vw - 90.2 * var(--U))); top: 50%; translate: 0 -50%; width: min(52vw, 100.6 * var(--U)); }
+/* VI on a tall screen: the car above, the card under it, each as large as the width and the field's unit allow */
+.tall .car { left: 50%; top: 31%; translate: -50% -50%; width: min(96vw, 100.6 * var(--U)); }
+.tall .card { --cw: min(78vw, max(70 * var(--U), 300px)); right: auto; left: 50%; top: 69%; translate: -50% -50%; }
+.tall .card .tilt { padding: calc(var(--cw) * .0767); }
+.car img { display: block; width: 100%; height: auto; }
+/* titles set on dotted sky: a little more weight */
+.t-copy .land-title h2, .t-copy .cove-title h2 { font-weight: 300; }
+.t-copy .card h2 { font-size: clamp(22px, var(--cw) * .1167, 66px); }
+.t-copy .card p { font-size: clamp(14px, var(--cw) * .0517, 26px); line-height: 1.3; }
+.t-copy .cove-title h2 { font-size: clamp(28px, min(8.9 * var(--U), (100vw - var(--rg) - var(--gl)) / 9.3), 108px); line-height: .98; }
+/* the count: the heading on the left, the figure on the right, the source under the heading */
+.t-copy .st-head { left: max(4.5vw, var(--gl), calc(50vw - 88 * var(--U))); right: auto; text-align: left; top: max(var(--band), calc(50% - 39 * var(--U))); }
+.t-copy .st-big { left: auto; right: max(var(--rg), calc(50vw - 88 * var(--U))); top: max(var(--band), calc(50% - 40 * var(--U))); text-align: right; font-size: min(24.4 * var(--U), 27vh, (100vw - 4.5vw - var(--rg) - 30px) * .1568); }
+/* side by side at the top, the heading and the figure share the width left between the gutters, as at 16:9 */
+.t-copy .st-head h2 { font-size: clamp(30px, min(10.06 * var(--U), (100vw - 4.5vw - var(--rg) - 30px) * .0648), 124px); }
+/* VIII on a tall screen: the heading, the figure under it, then the rows of results on a phone, and the bars,
+   which grow up to them (main.js, layStats) */
+.tall .t-copy .st-head { top: var(--band); }
+.tall .t-copy .st-head h2 { font-size: clamp(30px, min(10.06 * var(--U), (100vw - 9vw) / 7.9), 124px); }
+.tall .t-copy .st-big { left: max(4.5vw, var(--gl)); right: auto; top: var(--st-fig-y, 27vh); text-align: left; font-size: min(24.4 * var(--U), (100vw - 4.5vw - var(--rg)) / 3.3); }
+.tall .t-copy .st-big b { transform-origin: 0 100%; }
+.tall .chart > .ch-rows { top: var(--st-rows-y, calc(27vh + 19vw + 14px)); }
+.t-copy .st-big b { transform-origin: 100% 100%; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+/* two lines said in the dark */
+.night { --night: clamp(22px, min(7.16 * var(--U), 3.8vw), 80px); top: 27%; font-size: var(--night); font-weight: 300; letter-spacing: -.02em; line-height: 1.06; }
+/* the aside under it: small, set a little below the two lines whatever their size */
+.night.kid {
+  top: calc(27% + var(--night) * 2.1 + 8px); font-size: clamp(15px, 2.84 * var(--U), 26px); font-weight: 380; letter-spacing: 0; line-height: 1.2;
+  font-variation-settings: "opsz" 14, "SOFT" 60, "WONK" 0;
+}
+/* the last frame: the wordmark large across the foot of the screen, as wide as the screen allows without
+   climbing far up the mark's disc (whose foot is at 78.8vh); a small "Introducing" at its top left, clear of
+   the disc; under it a small line with an arrow that starts the page again */
+.fin { left: 50%; bottom: 3.4vh; translate: -50% 0; width: max-content; max-width: 94vw; text-align: center; color: #ffffff; }
+.fin-lock { position: relative; display: inline-block; vertical-align: top; }
+.fin-intro { position: absolute; left: .5em; bottom: 100%; margin-bottom: .8em; line-height: 1; white-space: nowrap; opacity: .85; }
+.fin-word { display: block; width: min(84vw, 142vh); height: auto; }
+.fin-small {
+  margin-top: 1.4vh; font-size: clamp(14px, min(1.25vw, 2.2vh), 19px); line-height: 1.35; font-weight: 380;
+  font-variation-settings: "opsz" 14, "SOFT" 60, "WONK" 0; text-wrap: balance;
+}
+/* on a tall screen there is room under the disc (measured from the width there), so the block hangs below it */
+.tall .fin { bottom: auto; top: calc(50vh + 25vw + 38px); }
+.tall .fin-word { width: min(88vw, 760px); }
+.tall .fin-small { margin-top: 16px; font-size: clamp(15px, 2vw, 18px); max-width: 86vw; }
+.replay {
+  color: inherit; pointer-events: auto; position: relative; display: inline-block; width: 1.02em; height: 1.02em;
+  margin-left: .42em; vertical-align: -.17em; transition: transform .5s cubic-bezier(.2, .7, .1, 1);
+}
+.replay::before { content: ""; position: absolute; inset: -.55em; }   /* a larger place to press */
+.replay svg { display: block; width: 100%; height: 100%; overflow: visible; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.replay .e { stroke: var(--ink); stroke-width: 5.6; }
+.replay .f { stroke: currentColor; stroke-width: 2.3; transition: stroke .25s; }
+.replay:hover { transform: rotate(-70deg); }
+.replay:hover .f { stroke: var(--lime); }
+@media (max-width: 760px) {
+  .t-copy .st-big { left: max(4.5vw, var(--gl)); right: auto; text-align: left; top: 27vh; font-size: 21vw; }
+  .t-copy .st-big b { transform-origin: 0 100%; }
+  /* the long cloud lines keep to the middle, clear of both edges */
+  .t-copy .tw.sky { --x: 0vw !important; font-size: 7.8vw; }
+  .t-copy .blk.bottom.wide { bottom: 10vh; }
+}
+
+/* ---------- instruments ---------- */
+/* The top bar and the rail sit over every scene in their own inks: the mark white, the waitlist on its lime
+   label, the rail in an ink read from the ground under it. */
+.hud-over { position: fixed; inset: 0; z-index: 7; pointer-events: none; }
+.hud-over a, .hud-over button { pointer-events: auto; text-decoration: none; }
+.hud-top { position: absolute; top: calc(2.4vh + var(--st)); left: max(2.4vw, var(--gl)); right: max(2.4vw, var(--gr)); display: flex; align-items: center; justify-content: space-between; }
+/* top left: the name on arrival, the mark from section II on. --type and --mark are their strengths, set from the scroll */
+.hud-id { position: relative; display: flex; align-items: center; }
+.hud-type {
+  /* anchored in the mark's small box but as wide as its own image: without a width of its own it shrinks to that box */
+  position: absolute; left: 0; top: 50%; width: max-content; pointer-events: none;
+  opacity: var(--type, 1); transform: translateY(calc(-50% - (1 - var(--type, 1)) * 12px));
+}
+.hud-type img { display: block; height: auto; max-width: none; width: clamp(78px, max(12.5vw, min(150px, 100vw - 255px)), 200px); }
+.hud-mark { display: block; color: var(--white); }
+.hud-mark svg { display: block; width: clamp(34px, 3vw, 46px); height: auto; }
+.hud-id .hud-mark {
+  opacity: var(--mark, 0); pointer-events: none; transform-origin: 0 50%;
+  transform: translateY(calc((1 - var(--mark, 0)) * -14px)) scale(calc(.82 + .18 * var(--mark, 0)));
+}
+.hud-id.is-mark .hud-mark { pointer-events: auto; }
+.hud-right { display: flex; align-items: center; gap: 8px; }
+/* the waitlist buttons: an ink pill, its label on the left and a round lime knob with an arrow on the right. Under
+   the knob a grain ramp (js/btn.js, painted once per size); on hover and focus it floods the pill from the knob and
+   the label turns ink. On the last frame, where the last line points up at it, the button at the top stands flooded.
+   A hairline keeps the pill's edge on the night; the focus ring follows the pill, lime keyed in ink for any ground */
+.btn {
+  --ez: cubic-bezier(.2, .8, .2, 1);
+  position: relative; display: inline-flex; align-items: center; flex: none; gap: 14px; height: 52px; padding: 0 6px 0 24px;
+  border: 0; border-radius: 999px; background: var(--ink); color: var(--white); font: 500 16px/1 var(--serif); letter-spacing: -.01em;
+  white-space: nowrap; text-decoration: none; cursor: pointer; isolation: isolate; overflow: hidden; appearance: none;
+  box-shadow: inset 0 0 0 1px rgba(250, 250, 247, .16); transition: color .3s var(--ez) .05s, transform .3s var(--ez);
+}
+.btn canvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; clip-path: circle(20px at calc(100% - 26px) 50%); transition: clip-path .6s var(--ez); }
+.btn .knob { display: grid; place-items: center; flex: none; width: 40px; height: 40px; border-radius: 50%; background: var(--lime); color: var(--ink); transition: transform .45s var(--ez); }
+.btn.has-cv .knob { background: none; }
+.btn .arr { display: block; width: 16px; height: 12px; }
+.btn .arr path { fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+.btn:is(:hover, :focus-visible), body.at-end .hud-cta { color: var(--ink); }
+.btn:is(:hover, :focus-visible) canvas, body.at-end .hud-cta canvas { clip-path: circle(150% at calc(100% - 26px) 50%); }
+.btn:is(:hover, :focus-visible) .knob, body.at-end .hud-cta .knob { transform: translateX(3px); }
+.btn:active { transform: scale(.98); }
+.btn.sm, .tall .join-go { height: 42px; padding: 0 5px 0 18px; gap: 10px; font-size: 14.5px; }
+.btn.sm .knob, .tall .join-go .knob { width: 32px; height: 32px; }
+.btn.sm canvas, .tall .join-go canvas { clip-path: circle(16px at calc(100% - 21px) 50%); }
+.btn.sm:is(:hover, :focus-visible) canvas, body.at-end .hud-cta.sm canvas, .tall .join-go:is(:hover, :focus-visible) canvas { clip-path: circle(150% at calc(100% - 21px) 50%); }
+.btn:focus-visible { outline: 2px solid var(--lime); outline-offset: 2px; box-shadow: inset 0 0 0 1px rgba(250, 250, 247, .16), 0 0 0 6px var(--ink); }
+
+/* the form: an address and the button, on the night: the field an ink well with a light 1.5 px rim, a 10 px radius */
+.join { font-family: var(--serif); display: flex; flex-direction: column; gap: 8px; }
+.join-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.join-row { display: flex; align-items: stretch; gap: 8px; height: 52px; }
+.join-field {
+  flex: 1 1 0px; min-width: 0; appearance: none; margin: 0; height: 100%; padding: 0 16px; border-radius: 10px;
+  border: 1.5px solid rgba(250, 250, 247, .72); background: var(--ink); color: var(--white); font: 400 16px/1.35 var(--serif); letter-spacing: -.005em;
+  transition: box-shadow .2s;
+}
+.join-field::placeholder { color: #a3a6ab; opacity: 1; }
+.join-field:focus { outline: none; }
+.join-field:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--lime), 0 0 0 4.5px var(--ink); }
+.join-field[aria-invalid="true"] { border-color: #ff7a8a; }
+.join-field:read-only { color: rgba(250, 250, 247, .7); }
+.join-go:disabled { cursor: default; color: rgba(250, 250, 247, .66); }
+.join-go:disabled canvas { clip-path: circle(20px at calc(100% - 26px) 50%); }
+.tall .join-go:disabled canvas { clip-path: circle(16px at calc(100% - 21px) 50%); }
+.join-go:disabled .knob { transform: none; }
+.join-go:disabled:is(:hover, :focus-visible) { color: rgba(250, 250, 247, .66); }
+.join-go[aria-busy="true"] { cursor: progress; }
+/* what the form has to say: over the row, at its right */
+.join-note { order: -1; margin: 0; text-align: right; color: rgba(250, 250, 247, .9); font: 500 13px/1.3 var(--serif); }
+.join-note:empty { display: none; }
+.join[data-state="done"] .join-row { display: none; }
+.join[data-state="done"] .join-note {
+  order: 0; height: 52px; display: flex; align-items: center; justify-content: center; border-radius: 10px;
+  border: 1px solid rgba(182, 230, 84, .5); background: rgba(11, 10, 18, .66); color: var(--white); font-size: 14px;
+}
+
+/* With the field running, the form waits for the last frame and prints with the wordmark (--fa): over its right end,
+   level with "Introducing", or under it on a tall screen (main.js, placeJoin). It shows only once the film has drawn
+   that frame (never while the button's run is still on its way: body.running), and it leaves with the frame as the
+   reader goes back up, even with the caret in it. A key that reaches it from elsewhere runs the film there first */
+.js:not(.static) .read #end { clip-path: none; overflow: visible; }
+.js:not(.static) .read #end > :not(.join) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.js:not(.static) .join {
+  position: fixed; z-index: 8; left: var(--jx, auto); right: auto; top: var(--jy, auto); bottom: var(--jb, auto); width: var(--jw, 460px);
+  opacity: 0; pointer-events: none;
+}
+.js:not(.static) body.at-end:not(.running) .join { opacity: var(--fa, 1); pointer-events: auto; }
+.tall .join-note { order: 0; text-align: center; }
+.tall .join-row, .tall .join[data-state="done"] .join-note { height: 44px; }
+.tall .join-field { font-size: 16px; padding: 0 14px; }
+/* on a tall screen the last line makes room under the wordmark for the form */
+.js:not(.static).tall .fin-small { margin-top: calc(32px + var(--join-h, 46px)); }
+/* on a phone the field takes the row's whole width, so the address shows whole at 16 px; the button under it */
+@media (max-width: 520px) {
+  .tall .join-row { flex-direction: column; height: auto; }
+  .tall .join-row > * { flex: none; height: 44px; }
+  .tall .join-go { justify-content: space-between; }
+}
+/* on the pages without WebGL it stands under the last line */
+:is(html:not(.js), .static) .join { width: min(440px, 100%); margin-top: 18px; text-align: left; }
+:is(html:not(.js), .static) .read .join-note { font-size: 13px; line-height: 1.2; font-weight: 500; }
+:is(html:not(.js), .static) .read .join[data-state="done"] .join-note { font-size: 14px; font-weight: 560; }
+
+/* the film runs dark while the button carries the reader to the end, so its scenes never flash past */
+.run-veil { position: fixed; inset: 0; z-index: 5; pointer-events: none; background: var(--ink); opacity: var(--veil, 0); }
+.run-veil:not([style]) { display: none; }
+/* while the run holds the film dark it is not drawn, and its words wait with it */
+.film-held .stage, .film-held .chart { opacity: 0; }
+
+/* the side: one dot for each section, in that scene's own key color (main.js, RAIL), no names on screen; each link's
+   name is its section's first words, for screen readers. The dot of the section you are in is larger, with a ring
+   around it that fills as the journey comes through the section, in ink on a light ground and white on a dark one.
+   Where a dot's own color reads under 3:1 on the ground under it, it is keyed by one device pixel in the other ink:
+   ink on light, white on dark, both where the ground is both (main.js sets which, dot by dot, along the journey).
+   Each dot is a 24 px target, 44 on a touch screen; the focus ring goes round the dot. */
+.hud { position: fixed; inset: 0; z-index: 6; pointer-events: none; --rail: var(--white); --rail-key: transparent; }
+.hud.on-light { --rail: var(--ink); }
+.hud.on-mixed { --rail-key: var(--ink); }
+.hud.on-light.on-mixed { --rail-key: var(--white); }
+.static .hud { --rail-key: var(--ink); }
+.rail {
+  position: absolute; right: max(2.4vw, var(--gr)); top: 50%; translate: 0 -50%;
+  display: flex; flex-direction: column; align-items: center;
+}
+.rail a {
+  pointer-events: auto; position: relative; display: grid; place-items: center; width: 24px; height: 24px;
+  border-radius: 50%; text-decoration: none; -webkit-tap-highlight-color: transparent;
+}
+.rail a i {
+  display: block; width: 6px; height: 6px; border-radius: 50%; background: var(--dot, var(--rail));
+  transition: width .35s cubic-bezier(.2, .7, .1, 1), height .35s cubic-bezier(.2, .7, .1, 1);
+}
+.rail a.k-i i { box-shadow: 0 0 0 var(--dpx, .5px) var(--ink); }
+.rail a.k-w i { box-shadow: 0 0 0 var(--dpx, .5px) var(--white); }
+.rail a.k-b i { box-shadow: 0 0 0 var(--dpx, .5px) var(--ink), 0 0 0 calc(2 * var(--dpx, .5px)) var(--white); }
+.rail a:hover i { width: 8px; height: 8px; }
+.rail a.on i { width: 10px; height: 10px; }
+/* the place within the section: the ring drawn as far as the journey has come through it, the rest at half strength
+   (still 3:1 on a plain ground, so the ring reads before any of it is drawn) */
+.rail a.on::before {
+  content: ""; position: absolute; left: 50%; top: 50%; width: 19px; height: 19px; margin: -9.5px 0 0 -9.5px; border-radius: 50%;
+  background: conic-gradient(var(--rail) calc(var(--pr, 1) * 1turn), color-mix(in srgb, var(--rail) 50%, transparent) 0);
+  -webkit-mask: radial-gradient(circle closest-side, transparent calc(100% - 1.75px), #000 calc(100% - 1.5px));
+  mask: radial-gradient(circle closest-side, transparent calc(100% - 1.75px), #000 calc(100% - 1.5px));
+  filter: drop-shadow(var(--dpx, .5px) 0 0 var(--rail-key)) drop-shadow(calc(-1 * var(--dpx, .5px)) 0 0 var(--rail-key))
+          drop-shadow(0 var(--dpx, .5px) 0 var(--rail-key)) drop-shadow(0 calc(-1 * var(--dpx, .5px)) 0 var(--rail-key));
+}
+/* where the field is not running there is no ground to read: every dot is keyed both ways */
+.static .rail a i { box-shadow: 0 0 0 var(--dpx, .5px) var(--ink), 0 0 0 calc(2 * var(--dpx, .5px)) var(--white); }
+/* where the field is not running the rail lights the page in view */
+html:not(.js) .hud { display: none; }
+
+
+/* focus: a white ring inside an ink one, so it shows on every ground */
+:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; box-shadow: 0 0 0 2px var(--white); }
+
+/* blocks at the head stay under the top bar */
+.t-copy .land-title { top: max(var(--band), calc(50% - 37 * var(--U))); }
+.t-copy .side.sl { top: max(var(--band), calc(50% - 37 * var(--U))); }
+/* on a tall screen there is no room beside the mark: the first half stands over it, the second under it (the mark is
+   0.31 U tall each side of the middle, its ears a little more) */
+.tall .t-copy .side.sl { top: max(var(--band), calc(50% - 36 * var(--U) - 1.08em)); }
+.tall .t-copy .side.sr { bottom: auto; top: calc(50% + 34 * var(--U)); }
+.t-copy .cove-title { top: max(var(--band), calc(50% - 39 * var(--U))); }
+/* on a tall screen the horizon stands higher (the chart's height, layStats): the title keeps to the sky, under the band */
+.tall .t-copy .cove-title { top: var(--band); }
+@media (max-height: 520px) {
+  .t-copy .vl.vt { display: none; }
+  .cap .say { font-size: 18px; }
+  .cap .sub { font-size: 13px; margin-top: 4px; max-width: none; }
+  .t-copy .st-head { top: 54px; }
+  .t-copy .st-head .num { display: none; }
+  .t-copy .st-head h2 { font-size: 30px; margin: 0 0 4px; }
+  .t-copy .st-big { top: 58px; font-size: 20vh; }
+  .fin { bottom: 10px; }
+  .fin-intro { font-size: 9px; }
+  .fin-small { margin-top: 4px; font-size: 13px; line-height: 1.15; }
+}
+@media (max-width: 760px) {
+  .blk { width: 80vw; }
+  .blk.right { left: 10vw; right: auto; top: auto; bottom: 9vh; translate: none; }
+  .blk.bottom.wide { width: 86vw; }
+  .blk .say { font-size: 20px; }
+  .vl.vt { display: none; }
+  .st-head { top: 8vh; }
+  .st-big { top: 21vh; font-size: 36vw; }
+  /* the rail runs across the foot of the top bar: the nine dots side by side, the one you are in larger and ringed.
+     It is the section list and the place on the journey at once; each dot is a target the width of its ninth. */
+  /* the dots' line at 52 px under the top of the bar, where the rules ran, over the first line of words */
+  .rail {
+    top: calc(2.4vh + var(--st) + 40px); left: max(2.4vw, var(--gl)); right: max(2.4vw, var(--gr)); translate: none;
+    flex-direction: row; justify-content: space-between; align-items: center;
+  }
+  .rail a { flex: 1; width: auto; height: 24px; border-radius: 12px; }
+}
+/* a phone on its side has no room for the rail's strip over its headings */
+@media (max-width: 760px) and (max-height: 520px) { .rail { display: none; } }
+/* the count's heading keeps below the rail's strip on a tall narrow screen */
+@media (max-width: 760px) and (min-height: 521px) { .t-copy .st-head { top: max(8vh, 92px); } }
+/* a finger needs 44 px */
+@media (pointer: coarse) {
+  .hud-cta, .join-row { min-height: 44px; }
+  .rail a { width: 44px; height: 44px; border-radius: 22px; }
+  @media (max-width: 760px) { .rail { top: calc(2.4vh + var(--st) + 30px); } }
+  .hud-id .hud-mark { min-width: 44px; min-height: 44px; display: flex; align-items: center; }
+  .replay::before { inset: min(-.55em, calc((1.02em - 44px) / 2)); }
+}
+.fin-small, .night.kid { font-weight: 400; font-variation-settings: normal; letter-spacing: -.005em; }
+
+/* ---------- the reading copy ---------- */
+/* With the field running it is out of sight: each page is one screen tall and stands at its place on the journey
+   (main.js sets --y and --h), so a link to it, a screen reader moving through it and the browser all land there. */
+.read { position: absolute; left: 0; top: 0; width: 1px; height: 0; }
+.read .pg { position: absolute; left: 0; top: var(--y, 0px); width: 1px; height: var(--h, 100vh); overflow: hidden; clip-path: inset(50%); white-space: normal; }
+.read .fig { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+/* Without WebGL, or without script, it is the page: each page a screen of its scene's still, the words on ink. */
+html:not(.js) :is(#gl, #net, .stage, #track, .hud-mark, .chart), .static :is(#gl, #net, .stage, #track, .hud-mark, .chart) { display: none; }
+html:not(.js) .read, .static .read { position: static; width: auto; height: auto; }
+html:not(.js) .read .pg, .static .read .pg {
+  position: relative; top: auto; width: auto; height: auto; min-height: 100vh; min-height: 100svh; overflow: visible; clip-path: none;
+  margin: 0 calc(-1 * max(16px, env(safe-area-inset-right, 0px))) 0 calc(-1 * max(16px, env(safe-area-inset-left, 0px)));
+  display: flex; flex-direction: column; justify-content: flex-end; align-items: flex-start;
+  /* clear of the top bar, and on the right of the rail */
+  padding: max(110px, 16vh) calc(max(2.4vw, var(--gr)) + 58px) max(56px, 9vh) max(2.4vw, var(--gl));
+  background: var(--ink) var(--still, none) 50% 50% / cover no-repeat;
+}
+/* the name on its own ink, as every page here has a different ground */
+:is(html:not(.js), .static) .hud-type { background: var(--ink); padding: 8px 13px 9px; margin-left: -13px; border-radius: var(--btn-r); }
+html:not(.js) .read #hero, .static .read #hero { justify-content: flex-start; }
+:is(html:not(.js), .static) .read .pg > :is(h1, h2, p, ul) {
+  background: var(--ink); color: var(--white); padding: .24em .5em .3em; max-width: min(36em, 100%);
+}
+:is(html:not(.js), .static) .read h1 { font-weight: 200; letter-spacing: -.045em; line-height: .9; padding-bottom: .12em; }
+:is(html:not(.js), .static) .read h1 .lead { display: block; font-size: clamp(19px, 2.4vw, 34px); font-weight: 330; letter-spacing: -.02em; margin: .2em 0 .4em; }
+:is(html:not(.js), .static) .read h1 .ttl { display: block; font-size: clamp(52px, 9vw, 150px); }
+:is(html:not(.js), .static) .read h2 { font-size: clamp(30px, 4.4vw, 72px); font-weight: 300; letter-spacing: -.025em; line-height: 1; }
+:is(html:not(.js), .static) .read p { font-size: clamp(16px, 1.4vw, 21px); line-height: 1.4; font-weight: 400; }
+:is(html:not(.js), .static) .read .say { font-size: clamp(21px, 2.6vw, 40px); font-weight: 320; line-height: 1.13; letter-spacing: -.012em; }
+:is(html:not(.js), .static) .read .code { font-weight: 500; }
+:is(html:not(.js), .static) .read .src { font-family: var(--mono); font-size: clamp(12px, .9vw, 14px); line-height: 1.45; }
+:is(html:not(.js), .static) .read .res { list-style: none; font-size: clamp(14px, 1.15vw, 18px); line-height: 1.5; }
+:is(html:not(.js), .static) .read .res li { font-variant-numeric: tabular-nums; }
+/* the count's words keep above its bars */
+:is(html:not(.js), .static) .read #stats h2 { font-size: clamp(28px, 3.4vw, 54px); }
+:is(html:not(.js), .static) .read #stats .res { font-size: clamp(13px, .95vw, 15px); line-height: 1.4; max-width: min(48em, 100%); }
+:is(html:not(.js), .static) .read .car { width: min(46vw, 640px); order: -1; margin-bottom: 3vh; }
+:is(html:not(.js), .static) .read .intro { font-size: clamp(13px, 1vw, 16px); font-weight: 560; }
+:is(html:not(.js), .static) .read .word { display: block; width: min(84vw, 142vh); height: auto; margin: 10px 0; }
+:is(html:not(.js), .static) .read #end { align-items: center; text-align: center; }
+/* each page's words stand where they stand on the live page, clear of the figure */
+:is(html:not(.js), .static) .read :is(#land, #stats) { justify-content: flex-start; }
+:is(html:not(.js), .static) .read :is(#rel, #paper) { justify-content: center; align-items: flex-end; }
+:is(html:not(.js), .static) .read #cove { justify-content: flex-start; align-items: flex-end; }
+/* the prints of the stills, landscape and portrait; made from the page (tools/stills.js) */
+.pg[data-print="hero"] { --still: url("assets/stills/hero_l.webp"); }
+.pg[data-print="rel-a"] { --still: url("assets/stills/rel-a_l.webp"); }
+.pg[data-print="rel-b"] { --still: url("assets/stills/rel-b_l.webp"); }
+.pg[data-print="rel-c"] { --still: url("assets/stills/rel-c_l.webp"); }
+.pg[data-print="tunnel"] { --still: url("assets/stills/tunnel_l.webp"); }
+.pg[data-print="land"] { --still: url("assets/stills/land_l.webp"); }
+.pg[data-print="eye"] { --still: url("assets/stills/eye_l.webp"); }
+.pg[data-print="paper"] { --still: url("assets/stills/paper_l.webp"); }
+.pg[data-print="picture"] { --still: url("assets/stills/picture_l.webp"); }
+.pg[data-print="stats"] { --still: url("assets/stills/stats_l.webp"); }
+.pg[data-print="cove"] { --still: url("assets/stills/cove_l.webp"); }
+.pg[data-print="sky"] { --still: url("assets/stills/sky_l.webp"); }
+.pg[data-print="night"] { --still: url("assets/stills/night_l.webp"); }
+.pg[data-print="end"] { --still: url("assets/stills/end_l.webp"); }
+@media (max-aspect-ratio: 4/5) {
+  .pg[data-print="hero"] { --still: url("assets/stills/hero_p.webp"); }
+  .pg[data-print="rel-a"] { --still: url("assets/stills/rel-a_p.webp"); }
+  .pg[data-print="rel-b"] { --still: url("assets/stills/rel-b_p.webp"); }
+  .pg[data-print="rel-c"] { --still: url("assets/stills/rel-c_p.webp"); }
+  .pg[data-print="tunnel"] { --still: url("assets/stills/tunnel_p.webp"); }
+  .pg[data-print="land"] { --still: url("assets/stills/land_p.webp"); }
+  .pg[data-print="eye"] { --still: url("assets/stills/eye_p.webp"); }
+  .pg[data-print="paper"] { --still: url("assets/stills/paper_p.webp"); }
+  .pg[data-print="picture"] { --still: url("assets/stills/picture_p.webp"); }
+  .pg[data-print="stats"] { --still: url("assets/stills/stats_p.webp"); }
+  .pg[data-print="cove"] { --still: url("assets/stills/cove_p.webp"); }
+  .pg[data-print="sky"] { --still: url("assets/stills/sky_p.webp"); }
+  .pg[data-print="night"] { --still: url("assets/stills/night_p.webp"); }
+  .pg[data-print="end"] { --still: url("assets/stills/end_p.webp"); }
+}
+
+/* reduced motion: the page cuts between stills (main.js); nothing here slides, wipes or springs either */
+@media (prefers-reduced-motion: reduce) {
+  .st-big b.hit { animation: none; }
+  .rail a i, .js .join-field, .btn, .btn canvas, .btn .knob { transition: none; }
+}
+/* lines that cross strong color: solid white on an ink bar, no outline */
+.ew, .t-copy .stk { -webkit-text-stroke: 0; paint-order: normal; font-style: normal; font-variation-settings: normal; }
+.t-copy .ew, .t-copy .tw.sky {
+  color: #fff; background: var(--ink); padding: .02em .22em .08em; line-height: 1.04;
+  font-weight: 560; letter-spacing: -.008em; -webkit-box-decoration-break: clone; box-decoration-break: clone;
+}
+.t-copy .tw.sky.it { font-weight: 640; }
+/* the sky lines lettered in chrome: the words stay in place for screen readers, unseen, and keep the box they had;
+   the picture is drawn on canvases inside the plane, centered on that box */
+.t-copy .tw.sky.chr { color: transparent; background: none; }
+.chr > canvas { position: absolute; display: none; max-width: none; pointer-events: none; }
+/* At 720px wide and narrower a sky line on one row would letter its caps under 22px (12px at 390), so each is set
+   on two rows (data-break), the longest row of the pair filling the measure between the top bar's gutters. The
+   words stay one sentence in the page; the box only gives the picture its measure. */
+@media (max-width: 720px) {
+  .t-copy .tw.sky.chr { --chr-rows: 2; width: calc(100% - 2 * max(2.4vw, var(--gl), var(--gr))); padding-left: 0; padding-right: 0; white-space: normal; }
+}
+/* On a screen no wider than 3:2 (a tablet, a portrait desktop, a 4:3 window) one row would letter the caps small
+   beside the sky, so each is set on two rows as on a phone, flush left on the logo's edge, on a measure in U, so the
+   caps stand as tall against the sky as at 16:9, and short of the rail's gutter (chrome.js keeps the letters clear
+   of the rail's label as well) */
+@media (min-width: 721px) and (max-aspect-ratio: 3/2) {
+  .t-copy .tw.sky.chr {
+    --chr-rows: 2; --x: 0vw !important; left: max(2.4vw, var(--gl)); translate: 0 -50%;
+    width: min(96 * var(--U), 100vw - max(2.4vw, var(--gl)) - var(--rg)); padding-left: 0; padding-right: 0; white-space: normal;
+  }
+}
+.t-copy .night, .t-copy .night.kid { color: #fff; }
+.t-copy .night.kid em { font-weight: 400; }
+.fin-intro { font-family: var(--serif); font-size: clamp(13px, 1vw, 16px); font-weight: 560; letter-spacing: -.005em; text-transform: none; opacity: 1; }
+/* ---------- VI to VIII ---------- */
+/* VI: the card is a plain white sheet, square to the page; it tilts with the pointer, and its shadow is ST-34's
+   hard offset (4 px, no blur, tone .35) cast away from the pointer, the scene's one light */
+.card .tilt { rotate: none; background: #fff; box-shadow: var(--sx, 4px) var(--sy, 4px) 0 rgba(11, 10, 18, .35); }
+.levels { border: 1px solid var(--ink); margin-bottom: calc(var(--cw, 450px) * .019); }
+.levels li { background: #fff; color: var(--ink); aspect-ratio: auto; padding: .55em 0 .5em; }
+.key { display: grid; grid-template-columns: repeat(9, 1fr); list-style: none; margin-bottom: calc(var(--cw, 450px) * .017); }
+.key li { display: grid; place-items: center; aspect-ratio: 1; font-family: var(--mono); font-size: clamp(10px, var(--cw, 450px) * .0273, 15px); font-weight: 500; }
+/* VI: the car, cut from its baked ground shadow, takes the same hard offset from the same light */
+.car img { filter: drop-shadow(var(--sx, 4px) var(--sy, 4px) 0 rgba(11, 10, 18, .35)); }
+/* V: each line's slab takes its ink from the level it crosses (main.js) */
+.t-copy .ew[data-at^="eye:"] { background-color: var(--ink); }
+/* VIII: the chart's words, as type over the bars */
+.chart { position: fixed; inset: 0; z-index: 2; pointer-events: none; display: none; color: var(--ink); font-family: var(--mono); }
+.chart > div { position: absolute; left: 0; top: 0; }
+.ch-lab, .ch-val, .ch-tick, .ch-meta, .ch-row { pointer-events: auto; user-select: text; -webkit-user-select: text; }
+.ch-val { font-weight: 500; line-height: 1; white-space: nowrap; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.ch-lab { text-align: center; line-height: 1.3; }
+.ch-top { font-size: 12px; font-weight: 500; }
+.ch-sub { font-size: 11px; font-weight: 400; }
+.ch-short { display: none; font-size: 11px; font-weight: 500; }
+.chart.narrow .ch-top, .chart.narrow .ch-sub { display: none; }
+.chart.narrow .ch-short { display: block; }
+.ch-tick { font-size: 11px; line-height: 1; opacity: .7; font-variant-numeric: tabular-nums; }
+.ch-meta { display: flex; gap: 1.4em; align-items: center; font-size: 11px; white-space: nowrap; }
+.ch-meta:empty { display: none; }
+.ch-key::before { content: ""; display: inline-block; width: 8px; height: 8px; margin-right: .5em; background: #0b3b2c; }
+.ch-key[data-ink="recall"]::before { background: #12a587; }
+.ch-link { color: inherit; pointer-events: auto; }
+.ch-rows { display: none; }
+.t-copy .st-head p.mono { opacity: 1; }
+.st-head { pointer-events: auto; user-select: text; -webkit-user-select: text; }
+@media (max-width: 760px) {
+  /* on a phone the four results stand as rows with their full wording; the bars keep their short names */
+  .chart > .ch-rows { display: block; left: max(4.5vw, var(--gl)); right: max(4.5vw, var(--gr)); top: calc(27vh + 19vw + 14px); }
+  .ch-row { display: flex; justify-content: space-between; gap: 1em; align-items: baseline; font-size: 12px; line-height: 1.3; padding: .42em 0; border-top: 1px solid rgba(11, 10, 18, .18); }
+  .ch-rl { font-family: var(--serif); font-size: 13px; }
+  .ch-rv { font-weight: 500; font-variant-numeric: tabular-nums; }
+  .ch-val, .ch-tick, .ch-meta { display: none; }
+  .chart .ch-top, .chart .ch-sub { display: none; }
+  .chart .ch-short { display: block; font-size: 10px; }
+}
+/* a short, narrow window (a phone on its side): the figure stays right of the heading */
+@media (max-width: 760px) and (max-height: 520px) {
+  .t-copy .st-big { left: auto; right: max(4.5vw, var(--gr)); top: 58px; text-align: right; font-size: 20vh; }
+  .t-copy .st-big b { transform-origin: 100% 100%; }
+  /* no room for the rows: each figure rides its bar, as on a wide screen */
+  .chart > .ch-rows { display: none; }
+  .chart .ch-val { display: block; }
+}
+/* II in a short, narrow window (a phone on its side): the figure keeps the left half and the words take the right */
+@media (max-width: 760px) and (max-height: 520px) {
+  .t-copy .blk.right { left: auto; right: max(4vw, var(--gr)); top: 50%; bottom: auto; translate: 0 -50%; width: 44vw; }
+  .t-copy .blk.right h2 { font-size: clamp(28px, 6vw, 44px); margin-bottom: 2vh; }
+  .t-copy .blk.right p { font-size: 15px; }
+}
+/* the end: the night's line above the first disc; the aside under the mark inside it, in ink on the disc's heat */
+.t-copy .night { top: max(calc(var(--band) + var(--night)), calc(50% - 34 * var(--U))); }
+/* the aside reads on any heat: set on a chip of the page's ink, in page white, the same chip the rail's names use */
+.t-copy .night.kid { top: calc(50% + min(100vh, 86.957vw) * .355 + 12px); color: #fafaf7; font-size: clamp(17px, 3.3 * var(--U), 32px); }
+.t-copy .night.kid em { display: inline-block; font-weight: 500; background: var(--ink); padding: .16em .55em .22em; border-radius: var(--btn-r); }
+/* once the pull back has settled the wordmark prints from its foot (--fa), then the line under it shows (--fb) */
+.fin-intro { opacity: min(1, calc(var(--fa, 1) * 3)); }
+.fin-word { clip-path: inset(calc((1 - var(--fa, 1)) * 100%) 0 0 0); }
+.fin-small { opacity: var(--fb, 1); }
+
+/* No widows (Julia, 30 Nov 21:53: "Nooooo widows please"): headings and set lines balance their lines; running text
+   avoids a last line of one word where the browser can. Zero specificity (:where), so any rule that keeps a line
+   on one line (white-space: nowrap, as on "Everything is related.") still wins the wrap mode */
+:where(p, li, figcaption, .sub, .note) { text-wrap: pretty; }
+:where(h1, h2, h3, .say, .display, .cap .sub, .intro, .night) { text-wrap: balance; }

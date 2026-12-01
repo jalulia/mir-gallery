@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Research · Mindgut</title>
+<meta name="description" content="Mir on the LongMemEval benchmark: the results, the protocol, and what it takes to check them.">
+<meta name="robots" content="noindex">
+<meta property="og:title" content="Research · Mindgut">
+<meta property="og:description" content="Mir on the LongMemEval benchmark: the results, the protocol, and what it takes to check them.">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../assets/brand/mindgut-isotype-positive.svg" type="image/svg+xml">
+<link rel="preload" href="../assets/fonts/montserrat-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../src/styles/site.css">
+<link rel="stylesheet" href="../src/styles/footer.css">
+<script>document.documentElement.classList.add('js');</script>
+</head>
+<body class="p-research">
+<a class="skip" href="#main">Skip to content</a>
+<header class="hd knob-ink">
+  <a class="hd-logo" href="../"><picture><source media="(max-width: 439px)" srcset="../assets/brand/mindgut-isotype-positive.svg" width="34" height="33"><img src="../assets/brand/staging-r/mindgut-lockup-horizontal-positive.svg" alt="Mindgut" width="140" height="26"></picture></a>
+  <nav class="hd-nav" aria-label="Site"><a href="../#hero">Story</a><a href="../#floor">What It Is</a><a href="../research/" aria-current="page">Research</a><a href="../essays/">Field Notes</a><a href="https://mindgut.io/login">Sign In</a></nav>
+  <div class="hd-right">
+    <details class="hd-menu"><summary><span>Menu</span></summary><nav aria-label="Site menu"><a href="../#hero">Story</a><a href="../#floor">What It Is</a><a href="../research/" aria-current="page">Research</a><a href="../essays/">Field Notes</a><a href="https://mindgut.io/login">Sign In</a></nav></details>
+    <a class="btn sm" href="../#floor-form" data-ev="nav"><span>Join Waitlist</span><span class="knob"><svg class="arr" viewBox="0 0 16 12" aria-hidden="true" focusable="false"><path d="M1 6h13M9.5 1.5 14 6l-4.5 4.5"/></svg></span></a>
+  </div>
+</header>
+<main id="main">
+<div class="emboss"><img src="../assets/brand/emboss/mir-face-wide.jpg" alt="Mir · Face, embossed on green paper." width="2200" height="1237" fetchpriority="high"></div>
+<div class="wrap">
+  <h1 class="h1">Research</h1>
+  <div class="lead"><p>Evaluated on LongMemEval—the standard 500-question stress test for long-term conversational memory across single-session recall, multi-session synthesis, temporal reasoning, knowledge updates, user preferences, and abstention—Mir achieves <span class="fig" tabindex="0" data-figure="lme_s.qa">98.1%<span class="fig-cite" role="note">Mir LongMemEval Benchmark Whitepaper, November 30, 2026, p.2 table; p.1 text. Confirmed December 1, 2026. Methods detail to follow.</span></span> QA accuracy at ~115,000 tokens (LongMemEval_S) and <span class="fig" tabindex="0" data-figure="lme_m.qa">89.6%<span class="fig-cite" role="note">Mir LongMemEval Benchmark Whitepaper, November 30, 2026, p.2 table; p.1 text. Confirmed December 1, 2026. Methods detail to follow.</span></span> QA accuracy at ~1.5 million tokens (LongMemEval_M), graded by the unmodified official <span class="fig" tabindex="0" data-figure="judge">gpt-4o-2024-08-06, temperature 0<span class="fig-cite" role="note">Mir LongMemEval Benchmark Whitepaper, November 30, 2026, p.2 table. Confirmed December 1, 2026.</span></span> judge.</p></div>
+  <section class="sec" aria-labelledby="h-receipt">
+  <h2 class="sec-h" id="h-receipt">The lab receipt</h2>
+  <div class="ftab-wrap" tabindex="0" role="region" aria-label="The lab receipt">
+  <table class="ftab">
+    
+    <thead><tr><th scope="col">Metric / System Property</th><th scope="col">LongMemEval_S<span>~115K Tokens / ~48 Sessions</span></th><th scope="col">LongMemEval_M<span>~1.5M Tokens / ~500 Sessions</span></th></tr></thead>
+    <tbody>
+      <tr><th scope="row">End-to-End QA Accuracy</th><td class="num best"><span class="fig" tabindex="0" data-figure="lme_s.qa">98.1%<span class="fig-cite" role="note">Mir LongMemEval Benchmark Whitepaper, November 30, 2026, p.2 table; p.1 text. Confirmed December 1, 2026. Methods detail to follow.</span></span></td><td class="num best"><span class="fig" tabindex="0" data-figure="lme_m.qa">89.6%<span class="fig-cite" role="note">Mir LongMemEval Benchmark Whitepaper, November 30, 2026, p.2 table; p.1 text. Confirmed December 1, 2026. Methods detail to follow.</span></span></td></tr>
+      <tr><th scope="row">Session Recall</th><td class="num"><span class="fig" tabindex="0" data-figure="lme_s.recall">94.9%<span class="fig-cite" role="note">Mir LongMemEval Benchmark Whitepaper, November 30, 2026, p.2 table. Confirmed December 1, 2026. Methods detail to follow.</span></span></td><td class="num"><span class="fig" tabindex="0" data-figure="lme_m.recall">83.0%<span class="fig-cite" role="note">Mir LongMemEval Benchmark Whitepaper, November 30, 2026, p.2 table. Confirmed December 1, 2026. Methods detail to follow.</span></span></td></tr>
+      <tr><th scope="row">Official Judge</th><td class="txt"><span class="fig" tabindex="0" data-figure="judge">gpt-4o-2024-08-06, temperature 0<span class="fig-cite" role="note">Mir LongMemEval Benchmark Whitepaper, November 30, 2026, p.2 table. Confirmed December 1, 2026.</span></span></td><td class="txt"><span class="fig" tabindex="0" data-figure="judge">gpt-4o-2024-08-06, temperature 0<span class="fig-cite" role="note">Mir LongMemEval Benchmark Whitepaper, November 30, 2026, p.2 table. Confirmed December 1, 2026.</span></span></td></tr>
+      <tr><th scope="row">Embeddings / GPUs / Ingest LLMs</th><td class="txt"><span class="fig" tabindex="0" data-figure="ingest.compute">0 / 0 / 0<span class="fig-cite" role="note">Mir LongMemEval Benchmark Whitepaper, November 30, 2026, p.2 table. Confirmed December 1, 2026.</span></span></td><td class="txt"><span class="fig" tabindex="0" data-figure="ingest.compute">0 / 0 / 0<span class="fig-cite" role="note">Mir LongMemEval Benchmark Whitepaper, November 30, 2026, p.2 table. Confirmed December 1, 2026.</span></span></td></tr>
+      <tr><th scope="row">Cold Haystack Build + Disk I/O</th><td class="num"><span class="fig" tabindex="0" data-figure="lme_s.time.cold_build">~1.2 s<span class="fig-cite" role="note">Mir LongMemEval Benchmark Whitepaper, November 30, 2026, p.2 table. Confirmed December 1, 2026. Methods detail to follow.</span></span></td><td class="num"><span class="fig" tabindex="0" data-figure="lme_m.time.cold_build">~11.7 s<span class="fig-cite" role="note">Mir LongMemEval Benchmark Whitepaper, November 30, 2026, p.2 table; p.2 text. Confirmed December 1, 2026. Methods detail to follow.</span></span></td></tr>
+      <tr><th scope="row">Warm In-Memory Query Latency</th><td class="txt"><span class="fig" tabindex="0" data-figure="query.warm">single-digit milliseconds<span class="fig-cite" role="note">Mir LongMemEval Benchmark Whitepaper, November 30, 2026, p.2 table. Confirmed December 1, 2026. Methods detail to follow.</span></span></td><td class="txt"><span class="fig" tabindex="0" data-figure="query.warm">single-digit milliseconds<span class="fig-cite" role="note">Mir LongMemEval Benchmark Whitepaper, November 30, 2026, p.2 table. Confirmed December 1, 2026. Methods detail to follow.</span></span></td></tr>
+    </tbody>
+  </table>
+</div>
+</section>
+</div>
+</main>
+<footer class="ft" id="footer">
+  <div class="ft-field">
+    <canvas class="ft-cv" data-seed="7" role="img" aria-label="A thermal field: the Helix."></canvas>
+    <div class="ft-bar" aria-hidden="true"><p class="lab">Mindgut · the Helix</p><canvas class="ft-cb"></canvas><div class="ft-ax"><span class="ft-mk"></span></div><div class="ft-tk"><span>0</span><span>.2</span><span>.4</span><span>.6</span><span>.8</span><span>1</span></div></div>
+  </div>
+  <div class="ft-in">
+    <a class="ft-logo" href="../"><img src="../assets/brand/staging-r/mindgut-lockup-horizontal-on-black.svg" alt="Mindgut" width="168" height="32" loading="lazy"></a>
+    <nav class="ft-nav" aria-label="Footer"><a href="../terms/">Terms</a><a href="../privacy/">Privacy</a><a href="mailto:hello@mindgut.io">hello@mindgut.io</a></nav>
+    <details class="trust">
+      <summary><span>Data Trust</span></summary>
+      <ul><li>100% user ownership</li><li>Zero model training</li><li>$0 deterministic CPU indexing</li><li>Strict isolation with one-click export and delete</li></ul>
+    </details>
+    <p class="ft-att">MINDGUT™ · An IMPØSSIBLE Company</p>
+    <p class="ft-legal">© 2026 The Impøssible Outcomes Company. All rights reserved. Mindgut™ and Mir™ are trademarks of The Impøssible Outcomes Company. All third-party model, software, and benchmark names are trademarks of their respective owners; Mindgut is an independent architecture and is not affiliated with or endorsed by them.</p>
+  </div>
+</footer>
+<script>window.MG_SITE = {"waitlist":{"endpoint":"","method":"POST","json":true,"open":false},"analytics":"","path":"research/"};</script>
+<script src="../src/js/thermal.js" defer></script>
+<script src="../src/js/site.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,6 @@
+{
+  "recurse": true,
+  "silent": true,
+  "skip": ["^https://mindgut\\.io/login", "^mailto:", "/src/landing/index\\.html", "/_quarantine/", "/workroom/", "/build/"],
+  "timeout": 15000
+}
