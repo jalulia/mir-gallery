@@ -4,7 +4,10 @@ import { landingPage, storyScript } from './landing.js';
 import { researchPage, whitepaperPage, essaysPage, essayPage, legalPage } from './site.js';
 
 export function assemble(docs) {
-  const whitepapers = Object.keys(docs).filter((k) => k.startsWith('whitepaper-')).map((k) => docs[k]).sort((a, b) => (a.date < b.date ? 1 : -1));
+  /* an archived essay, question or whitepaper version stays in the Workroom and is left out of every page */
+  const kept = (list) => (list || []).filter((x) => !x.archived);
+  docs = { ...docs, essays: { ...docs.essays, items: kept(docs.essays.items) }, faq: { ...docs.faq, groups: docs.faq.groups.map((g) => ({ ...g, items: kept(g.items) })) } };
+  const whitepapers = kept(Object.keys(docs).filter((k) => k.startsWith('whitepaper-')).map((k) => docs[k])).sort((a, b) => (a.date < b.date ? 1 : -1));
   const downloadsList = (docs.downloads?.items || []).filter((d) => !d.archived);
   const c = {
     landing: docs.landing, sheets: docs.sheets, faq: docs.faq, research: docs.research, essays: docs.essays,

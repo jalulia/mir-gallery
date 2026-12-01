@@ -123,7 +123,12 @@ function render(which) {
   const { c, ctx } = assemble(contentSet(which));
   return pages(c, ctx, S.sources);
 }
-const changed = () => [...S.docs.values()].filter((d) => d.live ? !same(d.draft, d.live) : Object.keys(d.draft).length > 0);
+/* The figures registry is published with everything else. It is compared by key, without the fields that only
+   record who and when, so a change to a figure shows up as waiting to be published like any other edit. */
+const FIG_FIELDS = ['label', 'value', 'display', 'unit', 'split', 'metric', 'reader_model', 'n_correct', 'n_total', 'source', 'locator', 'status', 'details_pending', 'notes'];
+const figShape = (list) => Object.fromEntries((list || []).map((f) => [f.key, Object.fromEntries(FIG_FIELDS.map((k) => [k, f[k] ?? null]))]));
+const registry = () => ({ id: 'figures', title: 'Figures', registry: true, draft: figShape(S.figures), live: figShape(S.liveFigures), status: 'published' });
+const changed = () => { const docs = [...S.docs.values()].filter((d) => d.live ? !same(d.draft, d.live) : Object.keys(d.draft).length > 0); const r = registry(); return same(r.draft, r.live) ? docs : [...docs, r]; };
 function flatten(v, path = '', out = {}) {
   if (v && typeof v === 'object') { for (const [k, x] of Object.entries(v)) flatten(x, path ? `${path}.${k}` : k, out); if (!Object.keys(v).length) out[path] = Array.isArray(v) ? '[]' : '{}'; }
   else out[path] = v === null || v === undefined ? '' : String(v);
@@ -150,6 +155,7 @@ function affectedPages() {
 function problems() {
   const out = [];
   for (const d of changed()) {
+    if (d.registry) continue;
     const schema = SCHEMAS[d.id] || (d.id.startsWith('legal-') ? SCHEMAS.legal : d.id.startsWith('whitepaper-') ? SCHEMAS.whitepaper : null);
     if (schema) for (const e of validate(d.draft, schema)) out.push({ level: 'error', text: `${d.title}: ${e.replace(/^\$\.?/, '')}` });
     if (d.id === 'landing') for (const f of tierB(d)) if (!S.looked.has(f.id)) out.push({ level: 'error', text: `${f.label}: this line is layout-sensitive. Look at it at 1440, 820 and 390, then tick “Looked at all three”.` });
@@ -504,7 +510,7 @@ function form(value, path, doc, skip = () => false) {
   const put = (p, v) => { set(doc.draft, p, v); touch(doc); };
   const at = (k) => (path ? `${path}.${k}` : String(k));
   if (Array.isArray(value) && (BLOCK_KEYS.includes(path.split('.').at(-1)) || (value.length && value.every((b) => b && BLOCK_TYPES.includes(b.type))))) return blockList(value, path, doc);
-  if (Array.isArray(value)) return h('div', { style: 'display:grid;gap:8px' }, value.map((v, i) => (v && typeof v === 'object' ? h('fieldset', null, h('legend', null, `${i + 1}`), form(v, at(i), doc, skip)) : text(v, (nv) => { const a = [...get(doc.draft, path)]; a[i] = nv; put(path, a); }))));
+  if (Array.isArray(value)) return h('div', { style: 'display:grid;gap:8px' }, value.map((v, i) => (v && typeof v === 'object' ? h('fieldset', { class: v.archived ? 'is-archived' : null }, h('legend', null, `${i + 1}${v.title || v.question ? ' · ' + (v.title || v.question) : ''}${v.archived ? ' · Archived' : ''}`), itemTools(v, at(i), doc), form(v, at(i), doc, (k) => skip(k) || k === 'archived')) : text(v, (nv) => { const a = [...get(doc.draft, path)]; a[i] = nv; put(path, a); }))));
   if (value && typeof value === 'object') return h('div', { style: 'display:grid;gap:8px' }, Object.entries(value).filter(([k]) => !skip(k)).map(([k, v]) => {
     if (typeof v === 'boolean') return h('label', { class: 'chk' }, h('input', { type: 'checkbox', checked: v, onchange: (e) => put(at(k), e.target.checked) }), k);
     if (v && typeof v === 'object') return h('fieldset', null, h('legend', null, k), form(v, at(k), doc, skip));
@@ -512,6 +518,68 @@ function form(value, path, doc, skip = () => false) {
   }));
   return text(value, (nv) => put(path, nv));
 }
+
+/* ---------- taking things off the site, and putting them back ----------
+   An essay, a question or a whitepaper version can leave the site without being lost. Each button says what it
+   will do. Like every other edit it changes the draft: the site changes at the next publish. */
+function itemTools(v, path, doc) {
+  if (!v || typeof v.slug !== 'string') return null;
+  const isEssay = 'status' in v, name = v.title || v.question || v.slug, where = isEssay ? `/essays/${v.slug}/` : `“${name}”`;
+  const change = (patch, ask) => { if (ask && !confirm(ask)) return; set(doc.draft, path, { ...get(doc.draft, path), ...patch }); touch(doc); paint(); };
+  const acts = [];
+  if (v.archived) acts.push(['Restore', `Puts ${where} back at the next publish.`, () => change({ archived: false })]);
+  else {
+    if (isEssay && v.status === 'published') acts.push(['Unpublish', `Removes ${where} from the site at the next publish. It stays listed as Forthcoming, and the draft stays.`, () => change({ status: 'forthcoming' }, `Unpublish “${name}”? Its page ${where} leaves the site at the next publish. It stays listed as Forthcoming, and the draft stays.`)]);
+    if (isEssay && v.status === 'forthcoming') acts.push(['List as published', `Adds ${where} to the site at the next publish.`, () => change({ status: 'published', date: v.date || new Date().toISOString().slice(0, 10) })]);
+    acts.push(['Archive', `Takes ${where} off the site at the next publish. It stays here in the Workroom.`, () => change({ archived: true }, `Archive “${name}”? It leaves the site at the next publish and stays here in the Workroom.`)]);
+  }
+  return h('div', { class: 'acts' }, acts.map(([label, consequence, run]) => h('div', { class: 'act' }, h('button', { class: 'b sm', onclick: run }, label), h('span', { class: 'state' }, consequence))));
+}
+
+/* ---------- pasting from Google Docs ----------
+   The pasted HTML is sanitized, then turned into this site's own blocks and marks and nothing else: paragraphs,
+   headings, quotes, code, dividers; bold, italic, links and code. Fonts, colors, sizes and scripts are dropped. */
+function pasteBlocks(html) {
+  const clean = window.DOMPurify.sanitize(html, { ALLOWED_TAGS: ['p', 'br', 'b', 'strong', 'i', 'em', 'a', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'ul', 'ol', 'li', 'blockquote', 'code', 'pre', 'hr', 'span', 'div'], ALLOWED_ATTR: ['href', 'style'], ALLOW_DATA_ATTR: false });
+  const box = document.createElement('template'); box.innerHTML = clean;
+  const BLOCK = /^(P|H[1-6]|LI|BLOCKQUOTE|PRE|HR|UL|OL|DIV)$/;
+  const link = (href) => { try { const u = new URL(href, 'https://x.invalid'); if (u.hostname === 'www.google.com' && u.pathname === '/url' && u.searchParams.get('q')) return link(u.searchParams.get('q')); return /^(https:|mailto:)/.test(u.protocol) ? u.href : ''; } catch { return ''; } };
+  const wrap = (t, mark) => { const m = t.match(/^(\s*)([\s\S]*?)(\s*)$/); return m[2] ? `${m[1]}${mark}${m[2]}${mark}${m[3]}` : t; };
+  const inline = (node, on = {}) => {
+    if (node.nodeType === 3) return node.nodeValue.replace(/[\u00a0\s]+/g, ' ');
+    if (node.nodeType !== 1) return '';
+    if (node.nodeName === 'BR') return ' ';
+    const st = (node.getAttribute('style') || '').toLowerCase(), weight = (st.match(/font-weight:\s*([a-z0-9]+)/) || [])[1];
+    const bold = !on.bold && ((/^(B|STRONG)$/.test(node.nodeName) && !/^(normal|400)$/.test(weight || '')) || /^(bold|[6-9]00)$/.test(weight || ''));
+    const ital = !on.ital && (/^(I|EM)$/.test(node.nodeName) || /font-style:\s*italic/.test(st));
+    let t = [...node.childNodes].map((n) => inline(n, { bold: on.bold || bold, ital: on.ital || ital })).join('');
+    if (node.nodeName === 'CODE') t = wrap(t, '`');
+    if (ital) t = wrap(t, '*');
+    if (bold) t = wrap(t, '**');
+    if (node.nodeName === 'A') { const h = link(node.getAttribute('href') || ''); if (h && t.trim()) t = `[${t.trim()}](${h})`; }
+    return t;
+  };
+  const out = []; let loose = '';
+  const flush = () => { const t = loose.replace(/\s+/g, ' ').trim(); if (t) out.push({ type: 'paragraph', text: t }); loose = ''; };
+  const walk = (node, list) => {
+    for (const n of node.childNodes) {
+      if (n.nodeType === 1 && (BLOCK.test(n.nodeName) || [...n.querySelectorAll('*')].some((c) => BLOCK.test(c.nodeName)))) {
+        flush();
+        const t = () => inline(n).replace(/\s+/g, ' ').trim();
+        if (/^H[1-6]$/.test(n.nodeName)) { if (t()) out.push({ type: 'heading', level: n.nodeName < 'H3' ? 2 : 3, text: t().replace(/\*\*/g, '') }); }
+        else if (n.nodeName === 'P') { if (t()) out.push({ type: 'paragraph', text: t() }); }
+        else if (n.nodeName === 'LI' && !n.querySelector('ul, ol')) {   /* Google Docs wraps each item's words in a paragraph */ if (t()) out.push({ type: 'paragraph', text: `${list === 'OL' ? `${++walk.n}.` : '•'} ${t()}` }); }
+        else if (n.nodeName === 'BLOCKQUOTE' && !n.querySelector('p')) { if (t()) out.push({ type: 'quote', text: t() }); }
+        else if (n.nodeName === 'PRE') { if (n.textContent.trim()) out.push({ type: 'code', text: n.textContent.replace(/\s+$/, '') }); }
+        else if (n.nodeName === 'HR') out.push({ type: 'divider' });
+        else { if (/^(UL|OL)$/.test(n.nodeName)) walk.n = 0; walk(n, /^(UL|OL)$/.test(n.nodeName) ? n.nodeName : list); flush(); }
+      } else loose += inline(n);
+    }
+  };
+  walk(box.content, null); flush();
+  return out;
+}
+window.WORKROOM_PASTE = pasteBlocks;
 
 /* ---------- long bodies: a list of blocks ---------- */
 const BLOCK_TYPES = ['paragraph', 'heading', 'quote', 'image', 'figure-ref', 'table', 'code', 'callout', 'download', 'divider'];
@@ -530,7 +598,15 @@ function blockList(value, path, doc) {
     if (b.type === 'image') body.push(pick('Image', [{ value: '', label: 'Choose an image' }, ...S.media.map((m) => ({ value: m.id, label: `${m.alt || m.path}${m.reviewed ? '' : ' (not reviewed)'}` }))], b.media || '', (v) => edit('media', v)), text(b.caption ?? '', (v) => edit('caption', v), null, 'Caption'));
     if (b.type === 'callout') body.push(pick('Tone', ['note', 'warning'], b.tone || 'note', (v) => edit('tone', v)));
     if (b.type === 'table') body.push(h('p', { class: 'state' }, 'Edit a table’s rows in Raw JSON. A cell that holds a figure key shows that figure.'));
-    return h('fieldset', { class: 'blk' }, h('legend', null, `${i + 1} · ${b.type}`), body,
+    const onPaste = (e) => {
+      const html = e.clipboardData && e.clipboardData.getData('text/html'); if (!html || !window.DOMPurify || !e.target.matches('input[type="text"], textarea')) return;
+      const got = pasteBlocks(html); if (!got.length) return;
+      e.preventDefault();
+      if (got.length === 1 && got[0].type === 'paragraph') { document.execCommand('insertText', false, got[0].text); return; }
+      const a = clone(get(doc.draft, path)), empty = !(a[i].text || '').trim() && ['paragraph', 'heading', 'quote'].includes(a[i].type);
+      a.splice(empty ? i : i + 1, empty ? 1 : 0, ...got); put(a);
+    };
+    return h('fieldset', { class: 'blk', onpaste: onPaste }, h('legend', null, `${i + 1} · ${b.type}`), body,
       h('div', { class: 'row2' },
         h('button', { class: 'b sm', disabled: i === 0, onclick: () => { const a = clone(value); [a[i - 1], a[i]] = [a[i], a[i - 1]]; put(a); } }, 'Move up'),
         h('button', { class: 'b sm', disabled: i === value.length - 1, onclick: () => { const a = clone(value); [a[i + 1], a[i]] = [a[i], a[i + 1]]; put(a); } }, 'Move down'),
@@ -650,6 +726,7 @@ function panel(docs) {
       page ? h('button', { class: 'b sm', onclick: () => { S.view = 'live'; S.page = page.path; paint(); } }, 'Preview in Live page') : null,
       h('button', { class: 'b sm', onclick: () => { S.raw = !S.raw; paint(); } }, S.raw ? 'Fields' : 'Raw JSON'),
       TEAM ? h('button', { class: 'b sm', onclick: () => history(doc) }, 'History') : null,
+      doc.id.startsWith('whitepaper-') ? h('button', { class: 'b sm', title: doc.draft.archived ? 'Puts this version back on the site at the next publish.' : `Removes /research/whitepaper/${doc.draft.version}/ from the site at the next publish. The draft stays.`, onclick: () => { if (!doc.draft.archived && !confirm(`Archive version ${doc.draft.version}? Its page leaves the site at the next publish and the draft stays here.`)) return; doc.draft.archived = !doc.draft.archived; touch(doc); paint(); } }, doc.draft.archived ? 'Restore' : 'Archive') : null,
       st.changed && doc.live ? h('button', { class: 'b sm', title: 'Puts the draft back to what is live. Your edits to this document are dropped.', onclick: () => { if (confirm(`Discard the unpublished changes to “${doc.title}”? The draft goes back to what is live.`)) { doc.draft = clone(doc.live); touch(doc); paint(); } } }, 'Discard changes') : null),
     S.raw ? raw : form(doc.draft, '', doc, (k) => k === 'limits')];
 }
@@ -672,14 +749,84 @@ async function exportAll(kind) {
   const blob = kind === 'csv' ? new Blob([csv(data.waitlist_entries)], { type: 'text/csv' }) : new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
   const a = h('a', { href: URL.createObjectURL(blob), download: `mindgut-${kind === 'csv' ? 'waitlist' : 'export'}-${new Date().toISOString().slice(0, 10)}.${kind}` }); a.click(); URL.revokeObjectURL(a.href);
 }
+/* where a figure is used across the drafts: {{key}} in running text, and key / figure / table-cell values */
+function figureUses(key) {
+  const uses = [];
+  for (const d of S.docs.values()) { let n = 0; const walk = (v, prop) => { if (typeof v === 'string') { if (v.includes(`{{${key}}}`) || (v === key && ['key', 'figure', 'cells'].includes(prop))) n++; } else if (Array.isArray(v)) v.forEach((x) => walk(x, prop)); else if (v && typeof v === 'object') for (const [k, x] of Object.entries(v)) walk(x, k); }; walk(d.draft, ''); if (n) uses.push({ doc: d, n }); }
+  return uses;
+}
+function swapFigure(from, to) {
+  for (const { doc } of figureUses(from)) {
+    const walk = (v, prop) => typeof v === 'string' ? (v === from && ['key', 'figure', 'cells'].includes(prop) ? to : v.split(`{{${from}}}`).join(`{{${to}}}`)) : Array.isArray(v) ? v.map((x) => walk(x, prop)) : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, walk(x, k)])) : v;
+    doc.draft = walk(doc.draft, ''); touch(doc);
+  }
+}
+async function saveFigure(f, isNew) {
+  if (TEAM) {
+    const { key, updated_at, verified_by, verified_at, ...rest } = f;
+    const r = isNew ? await sb.from('figures').insert({ key, ...rest }) : await sb.from('figures').update(rest).eq('key', key);
+    if (r.error) return r.error.message;
+    sb.rpc('launch_log', { action: isNew ? 'add_figure' : 'edit_figure', detail: { key } });
+    S.figures = (await sb.from('figures').select('*').order('key')).data || S.figures;
+  } else {
+    S.figures = isNew ? [...S.figures, f].sort((a, b) => (a.key < b.key ? -1 : 1)) : S.figures.map((x) => (x.key === f.key ? f : x));
+    local.write('figures', { figures: S.figures });
+  }
+  countCache.key = ''; return null;
+}
+function figureDialog(orig) {
+  const isNew = !orig, f = clone(orig || { key: '', label: '', value: null, display: '', unit: '%', split: '', metric: '', reader_model: null, n_correct: null, n_total: null, source: '', locator: '', status: 'unverified', details_pending: [], notes: null });
+  const err = h('p', { class: 'msg', role: 'alert', hidden: true });
+  const num = (v) => (v === '' || v === null || Number.isNaN(Number(v)) ? null : Number(v));
+  const row = (label, k, opts = {}) => text(opts.list ? (f[k] || []).join(', ') : f[k] ?? '', (v) => { f[k] = opts.list ? v.split(',').map((x) => x.trim()).filter(Boolean) : opts.num ? num(v) : v; }, null, label);
+  const key = text(f.key, (v) => { f.key = v.trim(); }, null, 'Key (lower case, dots between parts, for example lme_s.qa)'); if (!isNew) key.querySelector('input').disabled = true;
+  const save = async () => {
+    if (!/^[a-z0-9_]+(\.[a-z0-9_]+)*$/.test(f.key)) return fail('The key needs lower-case letters, digits and underscores, with dots between parts.');
+    if (isNew && S.figures.some((x) => x.key === f.key)) return fail(`A figure with the key “${f.key}” already exists.`);
+    if (!f.label || !f.display || !f.source || !f.locator) return fail('A figure needs a label, how it shows, its source and where in the source it is.');
+    const facts = ['value', 'display', 'source', 'locator'];
+    if (!isNew && orig.status === 'verified' && S.me.role !== 'owner' && facts.some((k) => !same(orig[k], f[k]))) { f.status = 'unverified'; f.verified_at = null; }
+    const e = await saveFigure(f, isNew); if (e) return fail(e);
+    dlg.close(); dlg.remove(); paint();
+  };
+  const fail = (m) => { err.hidden = false; err.textContent = m; };
+  const dlg = h('dialog', null, h('div', { class: 'dlg' },
+    h('div', { class: 'dlg-h' }, h('h2', null, isNew ? 'Add a figure' : `Edit ${f.key}`), !isNew && orig.status === 'verified' ? h('p', { class: 'mut' }, S.me.role === 'owner' ? 'This figure is verified. Your changes keep it verified.' : 'This figure is verified. Changing its value, how it shows, or its source sends it back to unverified until an owner verifies it again.') : null),
+    h('div', { class: 'dlg-b', style: 'display:grid;gap:10px;padding-top:14px' }, err, key, row('Label', 'label'), row('Shows as (exactly as it will read on the site)', 'display'), row('Value (a number, if it has one)', 'value', { num: true }), row('Unit', 'unit'), row('Split', 'split'), row('Metric', 'metric'), row('Reader model', 'reader_model'), row('Correct answers', 'n_correct', { num: true }), row('Out of', 'n_total', { num: true }), row('Source document', 'source'), row('Where in the source (page, table, section)', 'locator'), row('Methods detail still pending (separate with commas)', 'details_pending', { list: true }), row('Notes', 'notes')),
+    h('div', { class: 'dlg-f' }, h('span', { style: 'flex:1' }), h('button', { class: 'b', onclick: () => { dlg.close(); dlg.remove(); } }, 'Cancel'), h('button', { class: 'b solid', id: 'fig-save', onclick: save }, isNew ? 'Add figure' : 'Save figure'))));
+  document.body.append(dlg); dlg.showModal();
+}
+function retireDialog(f) {
+  const uses = figureUses(f.key), options = S.figures.filter((x) => x.status === 'verified' && x.key !== f.key);
+  let to = '';
+  const go = h('button', { class: 'b solid', id: 'fig-retire', disabled: uses.length > 0, onclick: async () => {
+    if (uses.length) swapFigure(f.key, to);
+    const e = await saveFigure({ ...f, status: 'retired' }, false); if (e) return alert(e);
+    dlg.close(); dlg.remove(); paint();
+  } }, 'Retire figure');
+  const dlg = h('dialog', null, h('div', { class: 'dlg' },
+    h('div', { class: 'dlg-h' }, h('h2', null, `Retire ${f.key}`), h('p', { class: 'mut' }, `“${f.display}” stops being available to pages. The figure and its history stay in the registry.`)),
+    h('div', { class: 'dlg-b', style: 'padding-top:14px' }, uses.length
+      ? [h('p', { class: 'msg' }, h('b', null, 'This figure is in use. '), `Pick the figure that replaces it in: ${uses.map((u) => `${u.doc.title} (${u.n})`).join(', ')}.`),
+         h('label', { class: 'f' }, h('span', null, 'Replace it with'), h('select', { id: 'fig-replacement', onchange: (e) => { to = e.target.value; go.disabled = !to; } }, h('option', { value: '' }, 'Choose a verified figure'), options.map((x) => h('option', { value: x.key }, `${x.display} · ${x.label} (${x.key})`))))]
+      : h('p', null, 'No page uses this figure.')),
+    h('div', { class: 'dlg-f' }, h('span', { style: 'flex:1' }), h('button', { class: 'b', onclick: () => { dlg.close(); dlg.remove(); } }, 'Cancel'), go)));
+  document.body.append(dlg); dlg.showModal();
+}
 function figuresPanel() {
   const owner = S.me.role === 'owner';
-  return [h('h1', null, 'Figures'), h('p', { class: 'mut' }, 'A number appears on the site only from a verified figure. Only an owner verifies.'),
+  const verify = async (f) => { const e = await saveFigure({ ...f, status: 'verified', verified_at: f.verified_at || new Date().toISOString() }, false); if (e) alert(e); else { if (TEAM) sb.rpc('launch_log', { action: 'verify_figure', detail: { key: f.key } }); paint(); } };
+  const status = (f) => f.status === 'verified' ? `Verified${f.verified_at ? ' ' + time(f.verified_at) : ''}` : f.status === 'retired' ? 'Retired' : 'Unverified';
+  return [h('h1', null, 'Figures'), h('p', { class: 'mut' }, 'A number appears on the site only from a verified figure. Only an owner verifies. Changes here go live at the next publish, like any other edit.'),
+    h('div', { class: 'tools' }, h('button', { class: 'b sm', id: 'fig-add', onclick: () => figureDialog(null) }, 'Add a figure')),
     h('table', { class: 't' }, h('thead', null, h('tr', null, ['Key', 'Shows as', 'Label', 'Source', 'Status', ''].map((c) => h('th', null, c)))),
-      h('tbody', null, S.figures.map((f) => h('tr', null, h('td', null, h('code', null, f.key)), h('td', null, f.display), h('td', null, f.label),
+      h('tbody', null, S.figures.map((f) => h('tr', { 'data-figure': f.key }, h('td', null, h('code', null, f.key)), h('td', null, f.display), h('td', null, f.label),
         h('td', null, `${f.source}, ${f.locator}`, f.details_pending?.length ? h('div', { class: 'state' }, `Pending: ${f.details_pending.join(', ')}`) : null),
-        h('td', null, f.status === 'verified' ? `Verified${f.verified_at ? ' ' + time(f.verified_at) : ''}` : f.status === 'retired' ? 'Retired' : 'Unverified'),
-        h('td', null, TEAM && owner && f.status !== 'verified' ? h('button', { class: 'b sm', onclick: async () => { const r = await sb.from('figures').update({ status: 'verified' }).eq('key', f.key); if (r.error) alert(r.error.message); else { sb.rpc('launch_log', { action: 'verify_figure', detail: { key: f.key } }); await store.load(); paint(); } } }, 'Verify') : null)))))];
+        h('td', { class: 'fig-status' }, status(f), figureUses(f.key).length ? h('div', { class: 'state' }, `Used in ${figureUses(f.key).map((u) => u.doc.title).join(', ')}`) : null),
+        h('td', null, h('div', { class: 'row2' },
+          h('button', { class: 'b sm', onclick: () => figureDialog(f) }, 'Edit'),
+          owner && f.status === 'unverified' ? h('button', { class: 'b sm', title: 'Says you have checked this figure against its source.', onclick: () => verify(f) }, 'Verify') : null,
+          f.status !== 'retired' ? h('button', { class: 'b sm', title: 'Stops pages from using this figure. If it is in use you pick its replacement first.', onclick: () => retireDialog(f) }, 'Retire…') : h('button', { class: 'b sm', title: 'Makes the figure available again, unverified until an owner verifies it.', onclick: async () => { const e = await saveFigure({ ...f, status: 'unverified' }, false); if (e) alert(e); else paint(); } }, 'Bring back'))))))) ];
 }
 function analyticsPanel() {
   const box = h('div', null, h('p', { class: 'empty' }, 'Loading…'));
@@ -752,7 +899,7 @@ function publishDialog() {
   async function run() {
     go.disabled = true; go.textContent = 'Publishing…';
     await saveNow();
-    const r = await sb.functions.invoke('publish', { body: { document_ids: docs.map((d) => d.id), note: note.value.trim() } });
+    const r = await sb.functions.invoke('publish', { body: { document_ids: docs.filter((d) => !d.registry).map((d) => d.id), registry: true, note: note.value.trim() } });
     let body = r.data;
     if (r.error) { try { body = await r.error.context.json(); } catch { body = { error: r.error.message }; } }
     if (!body?.job_id) {

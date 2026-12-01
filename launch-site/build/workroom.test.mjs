@@ -159,6 +159,65 @@ check('drafts', /^Publish \d+ pages?$/.test(kept), `after a reload the drafts ar
   check('typing', tag.h1 === 'essays:title' && tag.nav.startsWith('settings:nav.'), `on a site page the title edits the page’s own document and the same words in the nav edit Settings (${tag.h1}; ${tag.nav})`);
 }
 
+/* Unpublish, Archive and Restore: named buttons, a consequence in words, and the page follows */
+{
+  const rows = () => page.evaluate(() => document.querySelector('#page').contentDocument.querySelectorAll('.rows.notes > li').length);
+  const chips = () => page.evaluate(() => [...document.querySelector('#page').contentDocument.querySelectorAll('.rows.notes > li')].map((li) => (li.querySelector('a.row') ? 'link' : 'forthcoming')).join());
+  const notesReady = () => page.waitForFunction(() => document.querySelector('#page')?.contentDocument?.querySelector('.rows.notes'), null, { timeout: 30000 });
+  const toEssays = async () => { await page.click('#v-content'); await page.click('.col .list button:has-text("Essays")'); };
+  const toPreview = async () => { await page.click('#v-live'); await page.click('.col .list button:has-text("Field Notes")'); await page.waitForTimeout(1300); await notesReady(); };
+  await toEssays();
+  const item = () => page.locator('.editor fieldset:has(> .acts)').first();   /* the first essay in the list */
+  const first = item();
+  const offered = await first.locator('.act').allInnerTexts();
+  await first.locator('button:has-text("List as published")').click();
+  await toPreview(); const published = await chips();
+  await toEssays();
+  page.once('dialog', (d) => d.accept());
+  const unpub = await item().locator('.act:has(button:has-text("Unpublish"))').innerText();
+  await item().locator('button:has-text("Unpublish")').click();
+  await toPreview(); const unpublished = await chips();
+  await toEssays();
+  page.once('dialog', (d) => d.accept());
+  await item().locator('button:has-text("Archive")').click();
+  await toPreview(); const archived = await rows();
+  await toEssays();
+  await item().locator('button:has-text("Restore")').click();
+  await toPreview(); const restored = await rows();
+  check('unpublish', /List as published/.test(offered.join()) && /Archive/.test(offered.join()) && published.startsWith('link') && /Removes \/essays\/.+ from the site at the next publish/.test(unpub) && unpublished.startsWith('forthcoming') && archived === 2 && restored === 3,
+    `an essay can be listed as published, unpublished (“${unpub.split('\n').pop().slice(0, 58)}…”), archived (${archived} of 3 listed) and restored (${restored})`);
+}
+/* a paste from Google Docs becomes this site's blocks and marks, and nothing else */
+{
+  const html = `<meta charset='utf-8'><b style="font-weight:normal;" id="docs-internal-guid-1"><h2 dir="ltr" style="line-height:1.38"><span style="font-size:16pt;font-family:Arial;color:#000;font-weight:400">What we collect</span></h2><p dir="ltr"><span style="font-weight:400">We read </span><span style="font-weight:700">every note</span><span style="font-weight:400"> personally, see </span><a href="https://www.google.com/url?q=https://mindgut.io/privacy/&amp;sa=D"><span style="color:#1155cc;text-decoration:underline">the policy</span></a><span>.</span></p><ul><li dir="ltr"><p dir="ltr"><span style="font-style:italic">One</span><span> thing</span></p></li></ul><script>window.__pwned = 1</script><img src="x" onerror="window.__pwned = 1"><p><span style="font-size:30pt;color:red">Loud</span></p></b>`;
+  const out = await page.evaluate((h) => ({ blocks: window.WORKROOM_PASTE(h), pwned: !!window.__pwned }), html);
+  const want = [{ type: 'heading', level: 2, text: 'What we collect' }, { type: 'paragraph', text: 'We read **every note** personally, see [the policy](https://mindgut.io/privacy/).' }, { type: 'paragraph', text: '• *One* thing' }, { type: 'paragraph', text: 'Loud' }];
+  await page.click('#v-content'); await page.click('.col .list button:has-text("Pages")'); await page.click('.list button:has-text("Privacy")');
+  const before = await page.locator('fieldset.blk').count();
+  await page.locator('fieldset.blk').first().locator('input[type="text"], textarea').first().evaluate((el, h) => { el.focus(); const dt = new DataTransfer(); dt.setData('text/html', h); dt.setData('text/plain', 'x'); el.dispatchEvent(new ClipboardEvent('paste', { clipboardData: dt, bubbles: true, cancelable: true })); }, html);
+  await page.waitForTimeout(300);
+  const after = await page.locator('fieldset.blk').count();
+  check('paste', JSON.stringify(out.blocks) === JSON.stringify(want) && !out.pwned && after === before + 4, `Google Docs HTML becomes ${out.blocks.length} clean blocks (heading, bold, a real link, a list item); fonts, colors, the script and the image are dropped; pasting into a block adds them (${before} → ${after})`);
+}
+/* figures: edit one, see it waiting to be published, and retire one that is in use only with a replacement */
+{
+  await page.click('.col .list button:has-text("Figures")');
+  await page.locator('tr[data-figure="lme_s.recall"] button:has-text("Edit")').click();
+  await page.locator('dialog label:has-text("Shows as") input').fill('95.0%');
+  await page.click('#fig-save'); await page.waitForTimeout(300);
+  const shown = await page.locator('tr[data-figure="lme_s.recall"] td').nth(1).innerText();
+  await page.click('#publish');
+  const dlg = await page.evaluate(() => [...document.querySelectorAll('dialog .chg')].map((c) => c.innerText.replace(/\n+/g, ' ')).find((t) => t.startsWith('Figures')) || '');
+  await page.click('dialog .b:not(.publish)');
+  await page.locator('tr[data-figure="lme_m.qa"] button:has-text("Retire")').click();
+  const blocked = await page.locator('#fig-retire').isDisabled(), why = await page.locator('dialog .msg').innerText();
+  await page.selectOption('#fig-replacement', 'lme_s.qa'); await page.click('#fig-retire'); await page.waitForTimeout(400);
+  const status = await page.locator('tr[data-figure="lme_m.qa"] .fig-status').innerText();
+  const still = await page.evaluate(() => JSON.stringify(Object.keys(localStorage).filter((k) => k.startsWith('mg-workroom:')).map((k) => localStorage.getItem(k))).includes('lme_m.qa"') );
+  check('figures', shown === '95.0%' && /lme_s\.recall\.display.*94\.9%.*95\.0%/.test(dlg) && blocked && /in use/.test(why) && /^Retired/.test(status),
+    `an edited figure shows as waiting to be published (“${dlg.slice(0, 60)}…”); a figure in use cannot be retired until its replacement is picked, then reads “${status.split('\n')[0]}”`);
+}
+
 /* put the device back as it was */
 await page.evaluate(() => { Object.keys(localStorage).filter((k) => k.startsWith('mg-workroom:')).forEach((k) => localStorage.removeItem(k)); });
 

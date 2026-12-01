@@ -24,9 +24,10 @@ Deno.serve(async (request: Request) => {
       if (run.status === 'completed' && run.conclusion !== 'success') { status = 'failed'; error = `The site build failed (${run.conclusion}). Nothing new went live. ${run.html_url}`; }
       else if (run.status === 'completed') {
         /* the build passed: live once the public site serves what was committed */
-        const rev = await db(`revisions?commit_sha=eq.${job.commit_sha}&select=document_id,sha256`);
+        /* every file this publish committed, by name and SHA-256, against what the public site says it was built from */
+        const want = Object.entries((job.detail?.hashes || {}) as Record<string, string>);
         const live = await fetch(`${SITE_URL}/build.json?t=${Date.now()}`, { headers: { 'Cache-Control': 'no-cache' } }).then((r) => (r.ok ? r.json() : null), () => null);
-        const all = live && Array.isArray(rev.data) && rev.data.length > 0 && (rev.data as any[]).every((r) => live.documents?.[r.document_id] === r.sha256);
+        const all = live && want.length > 0 && want.every(([name, sha]) => live.documents?.[name] === sha);
         if (all) status = 'live';
       }
     }
