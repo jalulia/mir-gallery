@@ -14,7 +14,7 @@
     var open = el.closest('details:not([open])'); if (open) open.open = true;
     var y = (id === 'floor' ? floor : el).getBoundingClientRect().top + scrollY - (id === 'floor' ? 0 : 96);
     scrollTo(0, Math.max(0, y));
-    if (focus) { var f = d.querySelector('#floor-form[data-state="done"]') ? d.getElementById('wl-note') : first(); if (f) f.focus({ preventScroll: true }); }
+    if (focus && !/[?&]edit\b/.test(location.search)) { var f = d.querySelector('#floor-form[data-state="done"]') ? d.getElementById('wl-note') : first(); if (f) f.focus({ preventScroll: true }); }   /* inside the Workroom's preview the caret stays with the editor */
   }
 
   d.addEventListener('click', function (e) {
