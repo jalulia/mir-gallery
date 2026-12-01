@@ -1,6 +1,7 @@
 /* From content documents to the full set of built files. Pure: the build script, the checks and the Workroom's
    preview all call this, so a draft previews exactly as it will publish. */
-import { landingPage, storyScript } from './landing.js';
+import { landingPage, storyScript, storyScreens } from './landing.js';
+import { storyMark } from './mark.js';
 import { researchPage, whitepaperPage, essaysPage, essayPage, legalPage } from './site.js';
 
 export function assemble(docs) {
@@ -28,7 +29,8 @@ export function assemble(docs) {
 export function pages(c, ctx, sources) {
   const out = new Map();
   const at = (path, depth) => ({ ...ctx, path, root: '../'.repeat(depth) });
-  out.set('index.html', landingPage(sources.landing, c, ctx));
+  out.set('index.html', landingPage(sources.landing, c, { ...ctx, storyScreens: storyScreens(sources.main), storyMark: !!sources.isotype }));
+  if (sources.isotype) out.set('story/logo.js', storyMark(sources.isotype));   /* the story's mark, from Antares' isotype */
   out.set('story/main.js', storyScript(sources.main, c, ctx));
   out.set('research/index.html', researchPage(c, at('research/', 1)));
   for (const wp of c.whitepapers) out.set(`research/whitepaper/${wp.version}/index.html`, whitepaperPage(wp, c, at(`research/whitepaper/${wp.version}/`, 3)));

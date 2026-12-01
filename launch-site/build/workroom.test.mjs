@@ -144,6 +144,24 @@ check('drafts', /^Publish \d+ pages?$/.test(kept), `after a reload the drafts ar
   const shown = await page.evaluate(() => document.querySelector('#page').contentDocument.querySelector('.floor .statement').textContent);
   check('typing', typed === before + ' Typed on the page.' && afterEsc === typed && shown === typed, `a click on the Floor statement edits it in place; Enter saves (“…${typed.slice(-22)}”); Esc leaves it as it was`);
 
+  /* leaving one line and going straight into the next: the page must not be redrawn under the second edit */
+  await page.evaluate(() => { document.querySelector('#page').contentWindow.__samePage = true; });
+  await f.locator('.floor .statement').click(); await page.keyboard.press(TEXT_END); await page.keyboard.type(' One.'); await page.keyboard.press('Enter');
+  await f.locator('.wl-priv').click(); await page.keyboard.press(TEXT_END); await page.keyboard.type(' Two'); await page.waitForTimeout(1600); await page.keyboard.type(' three.');
+  const mid = await page.evaluate(() => { const w = document.querySelector('#page').contentWindow, e = w.document.querySelector('.wr-edit'); return { same: w.__samePage === true, editing: !!e, text: e ? e.textContent : '' }; });
+  await page.keyboard.press('Enter');
+  const priv = await value('join.privacy');
+  check('typing', mid.same && mid.editing && mid.text.endsWith(' Two three.') && priv.endsWith(' Two three.'), `going straight from one line to the next, the page is not redrawn under the second edit (still typing after 1.6 s: ${mid.editing}; saved “…${priv.slice(-11)}”)`);
+
+  /* undo and redo walk the steps back and forward */
+  const undoTitle = await page.locator('#undo').getAttribute('title');
+  await page.click('#undo'); await page.waitForTimeout(300); const u1 = await value('join.privacy');
+  await page.click('#undo'); await page.waitForTimeout(300); const u2 = await value('floor.statement');
+  await page.click('#redo'); await page.waitForTimeout(300); const r1 = await value('floor.statement');
+  await page.click('#redo'); await page.waitForTimeout(300); const r2 = await value('join.privacy');
+  check('undo', /^Undo: Landing and Floor · Form · line under the form/.test(undoTitle) && !u1.endsWith('three.') && u2 === typed && r1 === typed + ' One.' && r2.endsWith(' Two three.'), `Undo names what it will undo (“${undoTitle}”), steps back through both edits, and Redo brings them back` + (process.env.DEBUG ? ' ' + JSON.stringify({ u1: u1.slice(-30), u2: u2.slice(-30), typed: typed.slice(-30), r1: r1.slice(-30), r2: r2.slice(-30) }) : ''));
+  await page.waitForTimeout(1300); await ready();
+
   await page.locator('.field[data-field="cove.title"] button:has-text("Show in story")').click(); await page.waitForTimeout(900);
   await f.locator('.cove-title h2 em').click({ force: true }); await page.keyboard.press(LINE_END);   /* the plane lets the pointer through; the Workroom finds the line under the press */ await page.keyboard.type('!'); await page.keyboard.press('Enter');
   const lead = await value('cove.title', 0), em = await value('cove.title', 1);

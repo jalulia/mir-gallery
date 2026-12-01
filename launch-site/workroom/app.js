@@ -83,6 +83,7 @@ const store = {
       const kept = TEAM ? null : local.read(id);
       S.docs.set(id, { ...meta, title: row?.title || meta.title, draft: clone(row?.draft ?? kept?.draft ?? live[id] ?? {}), version: row?.draft_version ?? kept?.version ?? 1,
         live: live[id], liveAt: row?.published_at || null, liveBy: row?.published_by || null, status: row?.status || 'draft', savedBy: row?.draft_updated_by || null });
+      S.docs.get(id).snap = JSON.stringify(S.docs.get(id).draft);
     }
     const liveFigs = (await fetchJson('content/figures.json'))?.figures || [];
     S.liveFigures = liveFigs;
@@ -96,7 +97,7 @@ const store = {
       S.media = (await sb.from('media').select('*').eq('archived', false)).data || [];
       S.downloads = (await sb.from('downloads').select('*').eq('archived', false)).data || [];
     } else { S.figures = local.read('figures')?.figures || liveFigs; S.downloads = local.read('downloads')?.items || []; }
-    S.sources = { landing: await (await fetch(SITE + 'src/landing/index.html')).text(), main: await (await fetch(SITE + 'src/landing/js/main.js')).text() };
+    S.sources = { landing: await (await fetch(SITE + 'src/landing/index.html')).text(), main: await (await fetch(SITE + 'src/landing/js/main.js')).text(), isotype: await (await fetch(SITE + 'assets/brand/mindgut-isotype-positive.svg')).text() };
   },
   /* a save names the version it started from; if someone saved first, the database refuses it */
   async save(doc) {
@@ -172,10 +173,33 @@ function tierB(doc) {
 /* ---------- saving ---------- */
 let saveTimer = 0;
 const dirty = new Set();
-function touch(doc) {
+/* ---------- undo and redo ----------
+   Every change to a draft is kept as a step: the document as it was and as it became. Typing in one field within
+   a moment is one step. Undo and Redo walk those steps for this sitting; nothing is published by either. */
+const undone = [], redone = [];
+function step(doc, own) {
+  const now = JSON.stringify(doc.draft); if (doc.snap === undefined || now === doc.snap) { doc.snap = now; return; }
+  const a = flatten(JSON.parse(doc.snap)), b = flatten(doc.draft), path = Object.keys({ ...a, ...b }).find((k) => a[k] !== b[k]) || '';
+  const label = `${doc.title}${path ? ' · ' + fieldName(doc, path) : ''}`, last = undone.at(-1), t = Date.now();
+  if (!own && last && !last.own && last.id === doc.id && last.label === label && t - last.t < 1500) { last.after = now; last.t = t; }   /* a line typed on the page and saved with Enter is always a step of its own */
+  else { undone.push({ id: doc.id, before: doc.snap, after: now, label, t, own: !!own }); if (undone.length > 300) undone.shift(); }
+  redone.length = 0; doc.snap = now;
+}
+function travel(from, to, side) {
+  const e = from.pop(); if (!e) return;
+  const doc = S.docs.get(e.id); if (!doc) return;
+  doc.draft = JSON.parse(e[side]); doc.snap = e[side]; to.push(e);
+  dirty.add(doc.id); S.save = { state: 'saving' }; clearTimeout(saveTimer); saveTimer = setTimeout(saveNow, AUTOSAVE_MS);
+  paint();
+}
+const undo = () => travel(undone, redone, 'before'), redo = () => travel(redone, undone, 'after');
+
+/* opts.preview === false: the page already shows the change (it was typed there), so it is not drawn again */
+function touch(doc, opts = {}) {
+  step(doc, opts.own);
   dirty.add(doc.id); S.save = { state: 'saving' }; paintTop(); paintLists();
   clearTimeout(saveTimer); saveTimer = setTimeout(saveNow, AUTOSAVE_MS);
-  schedulePreview();
+  if (opts.preview !== false) schedulePreview();
 }
 async function saveNow() {
   clearTimeout(saveTimer);
@@ -255,6 +279,7 @@ function shell() {
     const mod = e.metaKey || e.ctrlKey;
     if (mod && e.key.toLowerCase() === 'k' && !e.shiftKey) { e.preventDefault(); palette(); }
     if (mod && e.key.toLowerCase() === 's') { e.preventDefault(); saveNow(); }
+    if (mod && e.key.toLowerCase() === 'z' && !e.target.closest('input, textarea, select, [contenteditable]')) { e.preventDefault(); if (e.shiftKey) redo(); else undo(); }
     if (mod && e.shiftKey && e.key.toLowerCase() === 'p') { e.preventDefault(); publishDialog(); }
   });
   addEventListener('beforeunload', (e) => { if (dirty.size) { saveNow(); e.preventDefault(); } });
@@ -269,6 +294,8 @@ function paintTop() {
       h('button', { id: 'v-live', onclick: () => { S.view = 'live'; paint(); } }, 'Live page'),
       h('button', { id: 'v-content', onclick: () => { S.view = 'content'; paint(); } }, 'Content')),
     h('button', { class: 'b sm', onclick: palette, title: 'Jump to a document (⌘K)' }, 'Jump to… ⌘K'),
+    h('button', { class: 'b sm', id: 'undo', onclick: undo }, 'Undo'),
+    h('button', { class: 'b sm', id: 'redo', onclick: redo }, 'Redo'),
     h('span', { class: 'grow' }),
     h('span', { class: 'save', id: 'save' }),
     h('span', { class: 'save', id: 'job' }),
@@ -279,6 +306,9 @@ function paintTop() {
   $('#v-live').setAttribute('aria-pressed', String(S.view === 'live')); $('#v-content').setAttribute('aria-pressed', String(S.view === 'content'));
   $('#save').textContent = S.save.state === 'saving' ? 'Saving…' : S.save.state === 'offline' ? 'Offline · kept on this device' : S.save.at ? `Saved ${clock(S.save.at)}` : 'Saved';
   $('#job').textContent = S.job ? S.job.text : '';
+  const u = $('#undo'), r = $('#redo');
+  u.disabled = !undone.length; u.title = undone.length ? `Undo: ${undone.at(-1).label} (⌘Z)` : 'Nothing to undo';
+  r.disabled = !redone.length; r.title = redone.length ? `Redo: ${redone.at(-1).label} (⇧⌘Z)` : 'Nothing to redo';
   const pub = $('#publish'); pub.disabled = n === 0; pub.textContent = n === 0 ? 'Nothing to publish' : `Publish ${n} ${n === 1 ? 'page' : 'pages'}`;
 }
 let countCache = { key: '', n: 0 };
@@ -287,7 +317,13 @@ function publishCount() {
   if (key !== countCache.key) countCache = { key, n: changed().length ? Math.max(1, affectedPages().count) : 0 };
   return countCache.n;
 }
-function paint() { paintTop(); const w = $('#work'); w.className = `work ${S.view}`; w.replaceChildren(...(S.view === 'live' ? liveView() : contentView())); if (S.view === 'live') loadFrame(); }
+function paint() {
+  const w = $('#work'), was = w.className, at = [...w.children].map((c) => c.scrollTop);
+  let place = false; try { if (S.view === 'live' && $('#page')?.dataset.at === S.page) place = { y: $('#page').contentWindow.scrollY }; } catch { /* a new page: start at its top */ }
+  paintTop(); w.className = `work ${S.view}`; w.replaceChildren(...(S.view === 'live' ? liveView() : contentView()));
+  if (was === w.className) [...w.children].forEach((c, i) => { c.scrollTop = at[i] || 0; });   /* each column stays where it was scrolled */
+  if (S.view === 'live') loadFrame(place);
+}
 function paintLists() { document.querySelectorAll('[data-state-for]').forEach((el) => { const st = stateOf(S.docs.get(el.dataset.stateFor)); el.textContent = st.text; el.classList.toggle('changed', st.changed); });
   document.querySelectorAll('[data-page-state]').forEach((el) => { const st = pageState(LIVE_PAGES.find((p) => (p.path || '/') === el.dataset.pageState)); el.textContent = st.text; el.classList.toggle('changed', st.changed); });
   const s = $('#strip'); if (s) s.replaceWith(strip()); }
@@ -317,15 +353,23 @@ function liveView() {
   return [pagesCol, stage, h('aside', { class: 'col', id: 'insp', 'aria-label': 'Fields' }, inspector())];
 }
 let previewTimer = 0;
-function schedulePreview() { clearTimeout(previewTimer); previewTimer = setTimeout(() => { if (S.view === 'live') loadFrame(true); }, 700); }
+let previewWaiting = false;
+const typingOnPage = () => { try { return !!$('#page')?.contentDocument?.querySelector('.wr-edit'); } catch { return false; } };
+/* The page is drawn again a moment after a change made in the inspector or in Content. It is never drawn again
+   under a line that is being typed on the page: that redraw waits until the line is left. */
+function schedulePreview() {
+  clearTimeout(previewTimer);
+  previewTimer = setTimeout(() => { if (S.view !== 'live') return; if (typingOnPage()) { previewWaiting = true; return; } previewWaiting = false; loadFrame(true); }, 700);
+}
 function loadFrame(keepPlace) {
   const frame = $('#page'), box = $('#frame'); if (!frame) return;
+  if (typingOnPage()) { previewWaiting = true; return; }
   frame.style.height = '100px';
   const room = box.getBoundingClientRect(), w = S.width || Math.max(320, room.width - 28), scale = Math.min(1, (room.width - 28) / w);
   frame.style.width = w + 'px'; frame.style.height = Math.max(400, (room.height - 28) / scale) + 'px'; frame.style.zoom = scale;
   let html;
   try { html = render('draft').get(S.page ? S.page + 'index.html' : 'index.html'); } catch (e) { frame.srcdoc = `<body style="font:15px system-ui;padding:32px"><b>This draft cannot be drawn yet.</b><p>${e.message.replace(/</g, '&lt;')}</p></body>`; return; }
-  const place = keepPlace && frame.contentWindow ? { y: frame.contentWindow.scrollY } : null;
+  const place = keepPlace && typeof keepPlace === 'object' ? keepPlace : keepPlace && frame.contentWindow ? { y: frame.contentWindow.scrollY } : null;
   /* The draft is written into the page from inside the page's own window, so it keeps the page's address and its
      relative links and files resolve as they do on the site. */
   const write = () => {
@@ -434,16 +478,21 @@ function editLayer(frame) {
     const done = () => {
       el.removeEventListener('keydown', key); el.removeEventListener('keyup', stop); el.removeEventListener('input', count); el.removeEventListener('paste', paste);
       el.contentEditable = 'false'; el.removeAttribute('contenteditable'); el.classList.remove('wr-edit'); badge.textContent = '';
-      if (cancelled) return;
+      const after = () => { if (previewWaiting) schedulePreview(); };
+      if (cancelled) return after();
       const next = read();
-      if (same(next, was)) { el.innerHTML = before; return; }
-      set(doc.draft, path, next); touch(doc);
-      const insp = $('#insp'); if (insp) insp.replaceChildren(inspector());
+      if (same(next, was)) { el.innerHTML = before; return after(); }
+      set(doc.draft, path, next); touch(doc, { preview: false, own: true });
+      /* the same line elsewhere on the page (the reading copy, a second plane) follows without a redraw */
+      if (!parts) d.querySelectorAll('[data-wr-path]').forEach((o) => { if (o !== el && o.dataset.wrPath === el.dataset.wrPath && !o.children.length) o.textContent = String(next).replace(/\|/g, ' '); });
+      const insp = $('#insp'); if (insp) { const y = insp.scrollTop; insp.replaceChildren(inspector()); insp.scrollTop = y; }
+      after();
     };
     const stop = (e) => e.stopPropagation();
     el.addEventListener('keydown', key); el.addEventListener('keyup', stop); el.addEventListener('input', count); el.addEventListener('paste', paste);
     el.addEventListener('blur', done, { once: true });
   };
+  d.addEventListener('keydown', (e) => { if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'z' && !e.target.closest('.wr-edit, input, textarea')) { e.preventDefault(); if (e.shiftKey) redo(); else undo(); } });
   d.addEventListener('click', (e) => {
     if (e.target.closest('.wr-edit')) { e.stopPropagation(); return; }
     const el = hit(e); if (!el) return;

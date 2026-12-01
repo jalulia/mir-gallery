@@ -12,7 +12,9 @@ export const LANDING_CHANGES = [
   'top bar: the site nav beside the wordmark; the button reads the nav label and goes to the Floor form',
   'the wordmark: until the ™ files arrive (MARK_ONLY in util.js), the top-left image is Antares’ isotype and the last frame keeps the story’s own lettering; then both are his white wordmark',
   'the one-field form on the last frame is replaced by the Floor’s two-field form',
+  'the mark: the story’s character, the small mark at its top left and the mark among the discs are drawn from Antares’ isotype (story/logo.js, generated from assets/brand/mindgut-isotype-positive.svg)',
   'after the film: the Floor, the footer, and the Skip Intro pill',
+  'head: the scroll track’s height is given in CSS from the first paint, so the Floor never stands at the top while the story loads',
   'the four counts and the chart link come from the Figures registry',
   'story/main.js: the address past the film is the Floor’s, and a Floor address opens on the last frame',
 ];
@@ -277,7 +279,11 @@ export function landingPage(source, c, ctx) {
 <meta property="og:description" content="${esc(c.landing.meta.description)}">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="${BRAND.isotype}" type="image/svg+xml">`, 'the icon link');
-  html = once(html, '<link rel="stylesheet" href="styles.css">', '<link rel="stylesheet" href="src/landing/styles.css">\n<link rel="stylesheet" href="src/styles/story-floor.css">', 'the stylesheet link');
+  /* The scroll track gets its height from the story's script. Until that script has run the track is 1 px tall, and
+     the Floor and footer, which follow it, would stand at the top of the page. So the track's height is also given
+     here, in CSS, from the first paint: the film's length in screens plus one. The script then sets the exact figure. */
+  if (!(ctx.storyScreens > 0)) throw new Error('Landing: the story’s length in screens is missing.');
+  html = once(html, '<link rel="stylesheet" href="styles.css">', `<link rel="stylesheet" href="src/landing/styles.css">\n<link rel="stylesheet" href="src/styles/story-floor.css">\n<style>.js #track { height: calc(${(ctx.storyScreens + 1).toFixed(2)} * 100vh); height: calc(${(ctx.storyScreens + 1).toFixed(2)} * 100svh); }</style>`, 'the stylesheet link');
 
   /* the top bar */
   html = once(html, `<div class="hud-right">
@@ -304,6 +310,7 @@ export function landingPage(source, c, ctx) {
   html = html.replace(/(src|srcset)="assets\/everyday-rocketcar/g, '$1="src/landing/assets/everyday-rocketcar').replace(/, assets\/everyday-rocketcar/g, ', src/landing/assets/everyday-rocketcar');
   html = html.replace(/<script src="(assets\/logo\.js|js\/(?:ramps|sdf|sprites|frag|field|chrome|btn)\.js)"><\/script>/g, '<script src="src/landing/$1"></script>');
   html = once(html, '<script src="js/main.js"></script>', '<script src="story/main.js"></script>', 'the main script');
+  if (ctx.storyMark) html = once(html, '<script src="src/landing/assets/logo.js"></script>', '<script src="story/logo.js"></script>', 'the mark’s script');
   if (/(?:src|href)="(?:assets|js)\//.test(html.replace(/="assets\/brand\//g, '="brand/'))) throw new Error('Landing source: a runtime path was left unprefixed.');
 
   /* after the film */
@@ -321,6 +328,15 @@ ${footer(ctx)}
 <script src="src/js/site.js" defer></script>
 <script src="src/js/story-floor.js" defer></script>`, 'the button script');
   return html;
+}
+
+/* How many screens the film runs, read from the story's own script (the sum of its scenes' lengths). */
+export function storyScreens(main) {
+  const stage = main.match(/const STAGE = \{\s*len: ([\d.]+)/), scenes = main.match(/const SCENES = \[([\s\S]*?)\];/);
+  if (!stage || !scenes) throw new Error('Story script: the scenes were not found.');
+  const lens = [...scenes[1].matchAll(/len: (STAGE\.len|[\d.]+)/g)].map((m) => (m[1] === 'STAGE.len' ? +stage[1] : +m[1]));
+  if (lens.length < 2 || lens.some((n) => !(n > 0))) throw new Error('Story script: the scenes’ lengths could not be read.');
+  return lens.reduce((a, b) => a + b, 0);
 }
 
 /* js/main.js, with the four counts set from the registry and the film told where the Floor begins. */

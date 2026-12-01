@@ -40,7 +40,7 @@ for (const f of readdirSync(join(SITE, 'content')).sort()) {
 /* 2 · the build runs, is reproducible, and the committed pages are current */
 let built = null, used = null;
 try {
-  const sources = { landing: read('src/landing/index.html'), main: read('src/landing/js/main.js'), hashes: load([join(SITE, 'content')]).hashes };
+  const sources = { landing: read('src/landing/index.html'), main: read('src/landing/js/main.js'), isotype: read('assets/brand/mindgut-isotype-positive.svg'), hashes: load([join(SITE, 'content')]).hashes };
   const run = () => { const { c, ctx } = assemble(docs); ctx.used = new Set(); return { map: pages(c, ctx, sources), used: ctx.used }; };
   const a = run(), b = run();
   built = a.map; used = a.used;
