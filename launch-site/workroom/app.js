@@ -47,6 +47,7 @@ const LIVE_PAGES = [
   { path: '', title: 'Landing and Floor', docs: ['landing', 'sheets', 'faq', 'settings'] },
   { path: 'research/', title: 'Research', docs: ['research', 'faq', 'settings'] },
   { path: 'essays/', title: 'Field Notes', docs: ['essays', 'settings'] },
+  { path: 'faq/', title: 'Questions', docs: ['faq', 'settings'] },
   { path: 'terms/', title: 'Terms', docs: ['legal-terms', 'settings'] },
   { path: 'privacy/', title: 'Privacy', docs: ['legal-privacy', 'settings'] },
 ];

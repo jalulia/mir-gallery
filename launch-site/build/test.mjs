@@ -16,7 +16,7 @@ const EXTRA = (arg('--pages', '') || '').split(',').filter(Boolean);
 const ANALYTICS = arg('--analytics', '');   /* a real event endpoint: the pages are served with it set, to prove no cookie is kept */
 const CHROME = process.env.CHROME_BIN || ['/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', '/usr/bin/google-chrome', '/usr/bin/chromium', '/usr/bin/chromium-browser'].find((p) => existsSync(p));
 const GL = process.platform === 'darwin' ? ['--use-angle=metal'] : ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'];
-const PAGES = ['', 'research/', 'essays/', 'terms/', 'privacy/', ...EXTRA];
+const PAGES = ['', 'research/', 'essays/', 'faq/', 'terms/', 'privacy/', ...EXTRA];
 const SIZES = [[390, 844], [820, 1180], [1440, 900]];
 const SCENES = ['hero:0', 'rel:+3.8', 'tunnel:0.3', 'land:0.30', 'eye:0.5', 'paper:+1.05', 'stats:0.62', 'cove:0.40', 'sky:0.34', 'space:1'];
 
@@ -61,7 +61,9 @@ if (!ONLY || ONLY === 'nav') {
       if (Math.abs(st.floorTop) > 2) miss(`What It Is from ${s}: Floor top at ${st.floorTop}`);
       await go(); await page.waitForTimeout(150);
       st = await state(); if (!st.skipShown && s !== 'space:1') miss(`Skip Intro hidden at ${s}`);
-      await page.click('.skip-intro'); await page.waitForTimeout(350); st = await state();
+      await page.click('.skip-intro'); await page.waitForTimeout(350);
+      await page.waitForFunction(() => getComputedStyle(document.querySelector('.skip-intro')).visibility === 'hidden', null, { timeout: 1500 }).catch(() => {});   /* the pill fades over .3s; a busy frame can stretch that */
+      st = await state();
       if (Math.abs(st.floorTop) > 2) miss(`Skip Intro from ${s}: Floor top at ${st.floorTop}`);
       if (st.skipShown) miss(`Skip Intro still showing on the Floor (from ${s})`);
       await go(); await page.click('.hud-cta'); await page.waitForTimeout(350); st = await state();

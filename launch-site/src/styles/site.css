@@ -147,6 +147,16 @@ a.row:focus-visible { outline-offset: -2px; }
 .slip-a p { margin: 0 0 12px; }
 .slip-l { font-size: 14px; color: var(--ink-64); }
 
+/* the questions page */
+.qa { margin-top: clamp(36px, 5vw, 72px); border-bottom: 1.5px solid var(--black); }
+.q { padding: clamp(24px, 3vw, 40px) 0; border-top: 1.5px solid var(--black); display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 12px var(--col-gap); scroll-margin-top: calc(var(--hd) + 8px); }
+.q h2 { margin: 0; font: 500 clamp(24px, 2.6vw, 38px)/1.08 var(--sans); letter-spacing: -.025em; }
+.q-a { max-width: 62ch; }
+.q-a p { margin: 0 0 .9em; }
+.q-a p:last-child { margin-bottom: 0; }
+.q:target h2 { text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 6px; }
+@media (max-width: 819px) { .q { grid-template-columns: minmax(0, 1fr); } }
+
 /* readers */
 .reader .rd-h { margin-top: 18px; font-size: clamp(36px, 4.6vw, 68px); line-height: 1; max-width: 18em; }
 .p-legal .reader .rd-h { margin-top: clamp(44px, 6vw, 92px); }
