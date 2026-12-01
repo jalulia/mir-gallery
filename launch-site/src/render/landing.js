@@ -246,7 +246,7 @@ function sheet(row, c, ctx) {
   const s = c.sheets[row.id];
   if (row.id === 'what-you-get') return s.caps.map((cap) => `<div class="cap"><h4>${esc(cap.title)}</h4>${blocks([{ type: 'paragraph', text: cap.body }], ctx)}</div>`).join('');
   if (row.id === 'field-books') return `<p class="sh-lead">${esc(s.lead)}</p>` + s.books.map((b) => `<article class="book"><h4>${esc(b.title)}</h4><p class="ph">${esc(b.headline)}</p><div class="wf"><div><span class="lab">${esc(b.broke_label)}</span><p>${esc(b.broke)}</p></div><div><span class="lab">${esc(b.inside_label)}</span><p>${esc(b.inside)}</p></div></div></article>`).join('');
-  if (row.id === 'questions') return (c.faq.groups.find((g) => g.id === 'product') || { items: [] }).items.map((q) => faqItem(q, ctx)).join('');
+  if (row.id === 'questions') return `<ul class="qlinks">${(c.faq.groups.find((g) => g.id === 'product') || { items: [] }).items.map((q) => `<li><a class="qlink" href="${esc(href(`faq/#q-${q.slug}`, ctx))}"><span>${esc(q.question)}</span><span class="go-k">${ARROW}</span></a></li>`).join('')}</ul>`;
   return '';
 }
 

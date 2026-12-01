@@ -1,4 +1,11 @@
 {
+  "page": {
+    "title": "Questions",
+    "seo": {
+      "title": "Questions · Mindgut",
+      "description": "Questions we hear most, answered."
+    }
+  },
   "groups": [
     {
       "id": "product",
@@ -41,7 +48,7 @@
           "answer": [
             {
               "type": "paragraph",
-              "text": "Because we are a working lab rather than a mass-market token utility, we invite new practitioners in deliberate cohorts. Fill out the intake card on this page—or write to us directly at [hello@mindgut.io](mailto:hello@mindgut.io)—and tell us about the living system, research question, or creative world you are holding across time."
+              "text": "Because we are a working lab rather than a mass-market token utility, we invite new practitioners in deliberate cohorts. Fill out the [intake card](#floor-form)—or write to us directly at [hello@mindgut.io](mailto:hello@mindgut.io)—and tell us about the living system, research question, or creative world you are holding across time."
             }
           ]
         }

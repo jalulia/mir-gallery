@@ -26,7 +26,7 @@ export const SCHEMAS = {
       skip: { type: 'object', required: ['enabled', 'label'], properties: { enabled: { type: 'boolean' }, label: str(16) } },
       floor: { type: 'object', required: ['statement', 'receipt', 'drawer'], properties: { statement: str(600) } },
     } },
-  faq: { type: 'object', required: ['groups'], properties: { groups: { type: 'array', items: { type: 'object', required: ['id', 'items'], properties: { id: { enum: ['product', 'benchmark'] },
+  faq: { type: 'object', required: ['groups', 'page'], properties: { page: { type: 'object', required: ['title', 'seo'], properties: { title: str(60), seo } }, groups: { type: 'array', items: { type: 'object', required: ['id', 'items'], properties: { id: { enum: ['product', 'benchmark'] },
     items: { type: 'array', items: { type: 'object', required: ['slug', 'question', 'answer'], properties: { slug: { type: 'string', pattern: '^[a-z0-9-]+$' }, question: str(90), answer: blocks } } } } } } } },
   research: { type: 'object', required: ['title', 'seo', 'lead', 'receipt'], properties: { seo, lead: blocks } },
   essays: { type: 'object', required: ['title', 'seo', 'items'], properties: { seo, items: { type: 'array', items: { type: 'object', required: ['slug', 'kicker', 'title', 'dek', 'status', 'body'],

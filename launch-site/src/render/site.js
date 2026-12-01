@@ -229,6 +229,22 @@ ${blocks(e.body, ctx)}
 </div>`);
 }
 
+/* The product questions, each with its answer and an address of its own (#q-…). The Floor links here. */
+export function faqPage(c, ctx) {
+  ctx = { ...ctx, section: 'faq/', bodyClass: 'p-faq' };
+  const items = (c.faq.groups.find((g) => g.id === 'product') || { items: [] }).items;
+  const jsonld = items.length ? { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: items.map((q) => ({ '@type': 'Question', name: q.question, acceptedAnswer: { '@type': 'Answer', text: q.answer.map((b) => (b.text || '').replace(/\{\{[^}]+\}\}/g, '').replace(/\[([^\]]+)\]\([^)]+\)/g, '$1')).join(' ') } })) } : null;
+  return page(ctx, { title: c.faq.page.seo.title, description: c.faq.page.seo.description, jsonld }, `<div class="wrap reader">
+  <h1 class="h1 rd-h">${esc(c.faq.page.title)}</h1>
+  <div class="qa">
+${items.map((q) => `    <section class="q" id="q-${esc(q.slug)}">
+      <h2>${esc(q.question)}</h2>
+      <div class="q-a">${blocks(q.answer, ctx)}</div>
+    </section>`).join('\n')}
+  </div>
+</div>`);
+}
+
 export function legalPage(l, c, ctx) {
   ctx = { ...ctx, section: `${l.slug}/`, bodyClass: 'p-legal' };
   return page(ctx, { title: l.seo.title, description: l.seo.description }, `<div class="wrap reader">
