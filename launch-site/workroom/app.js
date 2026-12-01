@@ -331,11 +331,120 @@ function loadFrame(keepPlace) {
   if (frame.dataset.at !== S.page) { frame.dataset.at = S.page; frame.onload = () => { frame.onload = null; write(); }; frame.src = SITE + S.page + '?edit'; } else write();
 }
 /* the edit layer lives only here: the public pages carry none of it */
+/* ---------- typing on the page ----------
+   Every plain line of the page's documents is found on the page by its own words, so a click on it edits it where
+   it stands. Enter saves, Shift+Enter breaks the line where the field allows a break, Esc puts it back. Lines that
+   carry links, bold or figures are edited in Content, where their marks are safe. */
+const MARKS = /\*\*|\{\{|\]\(|`/;
+const NOT_COPY = /(^|\.)(key|slug|id|type|kind|target|href|at|status|tone|endpoint|method|date|updated|media|file|sha256|version|from|unit|short|top|sub_key)$/;
+const norm = (t) => String(t).replace(/\|/g, ' ').replace(/\s+/g, ' ').trim();
+function lineOf(node, br) { let t = ''; node.childNodes.forEach((n) => { t += n.nodeType === 3 ? n.nodeValue.replace(/\n/g, br) : n.nodeName === 'BR' ? br : lineOf(n, br); }); return t; }
+function pageLines() {
+  const page = LIVE_PAGES.find((x) => x.path === S.page), byText = new Map();
+  const add = (e) => { if (!byText.has(e.text)) byText.set(e.text, []); byText.get(e.text).push(e); };
+  for (const id of page.docs) {
+    const doc = S.docs.get(id); if (!doc) continue;
+    const lim = doc.draft.limits || {};
+    const limit = (path) => (lim[path] || lim[path.replace(/\.\d+$/, '')] || {}).limit || null;
+    const walk = (v, path) => {
+      if (/^(limits|seo|meta|frames|waitlist|analytics|auto_reply|kit)\b/.test(path)) return;
+      if (typeof v === 'string') { if (v.trim().length > 1 && !MARKS.test(v) && !NOT_COPY.test(path)) add({ doc, path, text: norm(v), parts: false, limit: limit(path) }); }
+      else if (Array.isArray(v)) v.forEach((x, i) => walk(x, `${path}.${i}`));
+      else if (v && typeof v === 'object') {
+        const parts = typeof v.lead === 'string' && typeof v.em === 'string';
+        if (parts) add({ doc, path, text: norm(`${v.lead} ${v.em}`), parts: true, limit: limit(path) });
+        for (const [k, x] of Object.entries(v)) if (!(parts && (k === 'lead' || k === 'em'))) walk(x, path ? `${path}.${k}` : k);
+      }
+    };
+    walk(doc.draft, '');
+  }
+  return byText;
+}
 function editLayer(frame) {
-  const d = frame.contentDocument; if (!d || S.page !== '') return;
-  d.head.append(Object.assign(d.createElement('style'), { textContent: '[data-wr]{pointer-events:auto!important;cursor:pointer}[data-wr]:hover,[data-wr].wr-on{outline:1px dashed #0b0b0b;outline-offset:3px;box-shadow:0 0 0 4px rgba(255,255,255,.7)}' }));
-  for (const f of LANDING_FIELDS) for (const sel of f.sel || []) d.querySelectorAll(sel).forEach((el) => { el.dataset.wr = f.id; el.title = f.label; });
-  d.addEventListener('click', (e) => { const el = e.target.closest('[data-wr]'); if (!el || e.target.closest('a, button, input, summary')) return; e.preventDefault(); select(el.dataset.wr); }, true);
+  const d = frame.contentDocument, w = frame.contentWindow; if (!d || !d.body) return;
+  d.head.append(Object.assign(d.createElement('style'), { textContent:
+    '[data-wr].wr-on,.wr-hover{outline:1px dashed currentColor;outline-offset:3px;cursor:text}' +
+    '[data-wr-path].wr-edit{outline:2px solid currentColor!important;outline-offset:3px;pointer-events:auto!important;cursor:text}' +
+    '#wr-badge{position:fixed;left:12px;bottom:12px;z-index:2147483647;max-width:70vw;padding:7px 11px;border-radius:999px;background:#0b0b0b;color:#fff;font:500 12.5px/1.3 system-ui,sans-serif;letter-spacing:0;box-shadow:0 0 0 1.5px #fff;pointer-events:none}#wr-badge:empty{display:none}' }));
+  const badge = d.createElement('div'); badge.id = 'wr-badge'; badge.setAttribute('aria-hidden', 'true'); d.body.append(badge);
+  if (S.page === '') for (const f of LANDING_FIELDS) for (const sel of f.sel || []) d.querySelectorAll(sel).forEach((el) => { el.dataset.wr = f.id; el.title = f.label; });
+
+  /* find each line on the page */
+  const lines = pageLines();
+  d.body.querySelectorAll('*').forEach((el) => {
+    if (el.closest('script, style, noscript, #wr-badge, .fig-cite, [data-split], canvas, svg, input, textarea, select') || !el.childNodes.length) return;
+    if ([...el.children].some((c) => c.nodeName !== 'BR' && c.nodeName !== 'EM')) return;
+    const found = lines.get(norm(lineOf(el, ' '))); if (!found) return;
+    const chrome = !!el.closest('header, nav, footer, .hud-over');
+    const usable = found.filter((e) => !e.parts || el.querySelector('em'));
+    const e = usable.find((x) => (x.doc.id === 'settings') === chrome) || usable[0]; if (!e) return;
+    el.dataset.wrPath = `${e.doc.id}:${e.path}`; if (e.parts) el.dataset.wrParts = '1'; if (e.limit) el.dataset.wrLimit = e.limit;
+    el.title = `${fieldName(e.doc, e.path)} · click to edit`;
+  });
+
+  /* The story's lines stand on planes that let the pointer through, and most of them are out of sight at any one
+     place. So a press is matched against the lines that are visible under it, smallest first. */
+  const seen = (el) => {
+    const r = el.getBoundingClientRect(); if (r.width < 3 || r.height < 3) return false;
+    for (let n = el; n && n !== d.body; n = n.parentElement) { const cs = w.getComputedStyle(n); if (cs.display === 'none' || cs.visibility === 'hidden' || +cs.opacity < 0.35) return false; }
+    return true;
+  };
+  const under = (x, y) => {
+    let best = null, area = Infinity;
+    d.querySelectorAll('[data-wr-path], [data-wr]').forEach((el) => {
+      const r = el.getBoundingClientRect(); if (x < r.left || x > r.right || y < r.top || y > r.bottom || !seen(el)) return;
+      const a = r.width * r.height - (el.dataset.wrPath ? 1 : 0); if (a < area) { area = a; best = el; }
+    });
+    return best;
+  };
+  const hit = (e) => e.target.closest('[data-wr-path]') || (e.target.closest('a, button, input, summary, label, .after, header, footer') ? e.target.closest('[data-wr]') : under(e.clientX, e.clientY));
+  let hovered = null;
+  d.addEventListener('mousemove', (e) => { const el = hit(e); if (el === hovered) return; if (hovered) hovered.classList.remove('wr-hover'); hovered = el; if (el) el.classList.add('wr-hover'); }, { passive: true });
+
+  const begin = (el, x, y) => {
+    const [docId, path] = [el.dataset.wrPath.slice(0, el.dataset.wrPath.indexOf(':')), el.dataset.wrPath.slice(el.dataset.wrPath.indexOf(':') + 1)];
+    const doc = S.docs.get(docId), was = get(doc.draft, path), before = el.innerHTML, parts = !!el.dataset.wrParts, limit = +el.dataset.wrLimit || 0;
+    const breaks = /\|/.test(parts ? was.lead : was), br = breaks ? '|' : ' ';
+    const read = () => {
+      const tidy = (t) => t.replace(/[ \t ]+/g, ' ').replace(/ ?\| ?$/, '').trim();
+      if (!parts) return tidy(lineOf(el, br));
+      const em = el.querySelector('em'), rest = el.cloneNode(true); rest.querySelectorAll('em').forEach((x) => x.remove());
+      return { ...was, lead: tidy(lineOf(rest, br)).replace(/\|$/, ''), em: em ? tidy(lineOf(em, ' ')) : '' };
+    };
+    const count = () => { const v = read(), n = [...(parts ? `${v.lead} ${v.em}` : v).replace(/\|/g, '')].length; badge.textContent = `${fieldName(doc, path)}${limit ? ` · ${n} / ${limit}${n > limit ? ' · over the limit' : ''}` : ''} · Enter saves · Esc cancels`; };
+    let cancelled = false;
+    el.contentEditable = 'plaintext-only'; if (el.contentEditable !== 'plaintext-only') el.contentEditable = 'true';
+    el.classList.add('wr-edit'); el.classList.remove('wr-hover'); el.focus(); count();
+    /* the caret goes where the press was */
+    try { const r = d.caretRangeFromPoint ? d.caretRangeFromPoint(x, y) : null; if (r && el.contains(r.startContainer)) { const sel = w.getSelection(); sel.removeAllRanges(); sel.addRange(r); } } catch { /* the caret stays at the start */ }
+    try { w.LI && w.LI.set && w.LI.set({ hold: true }); } catch { /* not the story */ }
+    const key = (e) => {
+      e.stopPropagation();
+      if (e.key === 'Escape') { e.preventDefault(); cancelled = true; el.innerHTML = before; el.blur(); }
+      else if (e.key === 'Enter') { e.preventDefault(); if (e.shiftKey && breaks) d.execCommand('insertLineBreak'); else if (!e.shiftKey) el.blur(); }
+      else if (e.key === ' ' && el.closest('summary, button, a')) { e.preventDefault(); d.execCommand('insertText', false, ' '); }
+    };
+    const paste = (e) => { e.preventDefault(); d.execCommand('insertText', false, (e.clipboardData.getData('text/plain') || '').replace(/\s+/g, ' ')); };
+    const done = () => {
+      el.removeEventListener('keydown', key); el.removeEventListener('keyup', stop); el.removeEventListener('input', count); el.removeEventListener('paste', paste);
+      el.contentEditable = 'false'; el.removeAttribute('contenteditable'); el.classList.remove('wr-edit'); badge.textContent = '';
+      if (cancelled) return;
+      const next = read();
+      if (same(next, was)) { el.innerHTML = before; return; }
+      set(doc.draft, path, next); touch(doc);
+      const insp = $('#insp'); if (insp) insp.replaceChildren(inspector());
+    };
+    const stop = (e) => e.stopPropagation();
+    el.addEventListener('keydown', key); el.addEventListener('keyup', stop); el.addEventListener('input', count); el.addEventListener('paste', paste);
+    el.addEventListener('blur', done, { once: true });
+  };
+  d.addEventListener('click', (e) => {
+    if (e.target.closest('.wr-edit')) { e.stopPropagation(); return; }
+    const el = hit(e); if (!el) return;
+    if (el.dataset.wrPath) { e.preventDefault(); e.stopPropagation(); begin(el, e.clientX, e.clientY); return; }
+    if (e.target.closest('a, button, input, summary')) return;
+    e.preventDefault(); select(el.dataset.wr);
+  }, true);
 }
 function select(id) { S.field = id; document.querySelectorAll('.field').forEach((el) => el.classList.toggle('sel', el.dataset.field === id)); const el = document.querySelector(`.field[data-field="${id}"]`); if (el) { el.scrollIntoView({ block: 'center' }); el.querySelector('input, textarea')?.focus({ preventScroll: true }); } }
 function show(id, quiet) {

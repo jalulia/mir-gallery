@@ -125,6 +125,40 @@ check('drafts', /^Publish \d+ pages?$/.test(kept), `after a reload the drafts ar
   check('blocks', after === before + 1 && h2 === 'What we collect', `a heading block added in Content shows on the Privacy page’s preview (“${h2}”)`);
 }
 
+/* typing directly on the live page: a plain line, a two-part story line, Esc, and a site page */
+{
+  const ready = () => page.waitForFunction(() => { const w = document.querySelector('#page')?.contentWindow; return w && w.document.body && w.document.body.classList.contains('ready') && w.document.querySelector('[data-wr-path]'); }, null, { timeout: 40000 });
+  const value = (field, nth = 0) => page.locator(`.field[data-field="${field}"]`).locator('input[type="text"], textarea').nth(nth).inputValue();
+  await page.click('#v-live'); await page.click('.col .list button:has-text("Landing and Floor")');
+  await page.click('.widths button:has-text("Fit")');   /* unscaled, so the test's clicks land where a person's would */
+  await ready();
+  const f = page.frameLocator('#page');
+  const MAC = process.platform === 'darwin', LINE_END = MAC ? 'Meta+ArrowRight' : 'End', TEXT_END = MAC ? 'Meta+ArrowDown' : 'Control+End';
+  await page.locator('.field[data-field="floor.statement"] button:has-text("Show on the Floor")').click();
+  const before = await value('floor.statement');
+  await f.locator('.floor .statement').click(); await page.keyboard.press(TEXT_END); await page.keyboard.type(' Typed on the page.'); await page.keyboard.press('Enter');
+  const typed = await value('floor.statement');
+  await f.locator('.floor .statement').click(); await page.keyboard.type('zzz'); await page.keyboard.press('Escape');
+  const afterEsc = await value('floor.statement');
+  await page.waitForTimeout(1200); await ready();
+  const shown = await page.evaluate(() => document.querySelector('#page').contentDocument.querySelector('.floor .statement').textContent);
+  check('typing', typed === before + ' Typed on the page.' && afterEsc === typed && shown === typed, `a click on the Floor statement edits it in place; Enter saves (“…${typed.slice(-22)}”); Esc leaves it as it was`);
+
+  await page.locator('.field[data-field="cove.title"] button:has-text("Show in story")').click(); await page.waitForTimeout(900);
+  await f.locator('.cove-title h2 em').click({ force: true }); await page.keyboard.press(LINE_END);   /* the plane lets the pointer through; the Workroom finds the line under the press */ await page.keyboard.type('!'); await page.keyboard.press('Enter');
+  const lead = await value('cove.title', 0), em = await value('cove.title', 1);
+  check('typing', lead === 'A mind without a gut' && em === 'remembers nothing.!', `a two-part story line keeps its parts when typed on the page (lead “${lead}”, emphasis “${em}”)`);
+
+  await page.waitForTimeout(1200);
+  await page.click('.col .list button:has-text("Field Notes")');
+  await page.waitForFunction(() => document.querySelector('#page')?.contentDocument?.querySelector('h1[data-wr-path]'), null, { timeout: 30000 });
+  const tag = await page.evaluate(() => { const d = document.querySelector('#page').contentDocument; return { h1: d.querySelector('h1').dataset.wrPath, nav: [...d.querySelectorAll('.hd-nav a')].find((a) => a.textContent === 'Field Notes')?.dataset.wrPath || '' }; });
+  await f.locator('h1').click(); await page.keyboard.press(TEXT_END); await page.keyboard.type(' 2'); await page.keyboard.press('Enter');
+  await page.waitForTimeout(1500);
+  await page.waitForFunction(() => document.querySelector('#page')?.contentDocument?.querySelector('h1')?.textContent === 'Field Notes 2', null, { timeout: 30000 });
+  check('typing', tag.h1 === 'essays:title' && tag.nav.startsWith('settings:nav.'), `on a site page the title edits the page’s own document and the same words in the nav edit Settings (${tag.h1}; ${tag.nav})`);
+}
+
 /* put the device back as it was */
 await page.evaluate(() => { Object.keys(localStorage).filter((k) => k.startsWith('mg-workroom:')).forEach((k) => localStorage.removeItem(k)); });
 
