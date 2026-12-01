@@ -1,0 +1,30 @@
+name: Launch site keep-alive
+
+# A free Supabase project pauses after a week without activity. One real read a day keeps the Workroom,
+# the waitlist and the event receiver awake. Set the repository variable LAUNCH_HEALTH_URL to the health
+# function's address (https://<project>.supabase.co/functions/v1/health).
+on:
+  schedule:
+    - cron: '17 9 * * *'
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Read the health endpoint
+        env:
+          HEALTH_URL: ${{ vars.LAUNCH_HEALTH_URL }}
+        run: |
+          if [ -z "$HEALTH_URL" ]; then
+            echo "LAUNCH_HEALTH_URL is not set. Set it in the repository's Actions variables."
+            exit 1
+          fi
+          code=$(curl -s -o /tmp/health.json -w "%{http_code}" --max-time 30 "$HEALTH_URL")
+          cat /tmp/health.json || true
+          if [ "$code" != "200" ]; then
+            echo "Health endpoint answered $code"
+            exit 1
+          fi

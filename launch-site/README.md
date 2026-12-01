@@ -10,6 +10,7 @@ src/landing/                       the story's source files, byte for byte (buil
 src/render/                        the renderers: data in, HTML string out
 src/styles/ src/js/                site styles and page behavior
 assets/brand/ assets/fonts/        marks, embossed pieces, Montserrat
+workroom/                          the CMS (hand-authored, not built, not linked from any public page); SETUP.md
 build/                             build, checks, tests, screenshots
 _quarantine/                       originals of any existing file that was changed, with a manifest
 ```
@@ -23,6 +24,8 @@ node check.mjs            # schema, figures, links, plaintext, weight; --launch 
 python3 -m http.server 4174 --directory ..   # then, in another shell:
 node test.mjs --base http://localhost:4174   # axe, nav and Skip Intro from every frame, no-JavaScript, no cookies
 node shots.mjs --base http://localhost:4174  # screenshots at 1440 / 820 / 390; --only fidelity compares with the source story
+node rls.test.mjs                            # the migration's access rules, in an in-process Postgres
+node workroom.test.mjs --base http://localhost:4174   # the Workroom on a device with no database
 ```
 
 ## Rules the build holds

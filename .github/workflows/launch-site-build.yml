@@ -14,6 +14,7 @@ on:
     paths:
       - 'launch-site/**'
       - 'tools/protect.mjs'
+      - 'supabase/migrations/202612010001_launch_site.sql'
       - '.github/workflows/launch-site-build.yml'
   workflow_dispatch:
 
@@ -43,6 +44,9 @@ jobs:
       - name: Check content, figures, links and plaintext
         working-directory: launch-site/build
         run: node check.mjs
+      - name: Check the database access rules
+        working-directory: launch-site/build
+        run: node rls.test.mjs
       - name: Check links across the built site
         working-directory: launch-site
         run: npx --prefix build linkinator . --config build/linkinator.config.json
@@ -51,7 +55,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add launch-site/index.html launch-site/story launch-site/research launch-site/essays launch-site/terms launch-site/privacy
+          git add launch-site/index.html launch-site/build.json launch-site/story launch-site/research launch-site/essays launch-site/terms launch-site/privacy
           if git diff --cached --quiet; then
             echo "Generated pages are current."
           else

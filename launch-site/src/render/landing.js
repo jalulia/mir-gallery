@@ -50,6 +50,48 @@ export const SHIPPED = {
   fin: { intro: 'Introducing', small: 'You can join the waitlist by hitting the button that says “Join the Waitlist” at the top. No implantation required.', replay_aria: 'Replay from the start' },
 };
 
+/* The landing's editable fields, as the Workroom lists them: the path into content/landing.json, a label, the place
+   in the story where the line is on screen, and the elements that show it (for outlining it on the live page). */
+export const LANDING_FIELDS = [
+  { id: 'meta.title', label: 'Page title', kind: 'text' },
+  { id: 'meta.description', label: 'Page description', kind: 'text' },
+  { id: 'hero.lead', label: 'Opener · lead', kind: 'text', at: 'hero:0', sel: ['.hero-lead span', '#hero .lead'] },
+  { id: 'hero.title', label: 'Opener · two title words', kind: 'words', at: 'hero:0', sel: ['.hero-title', '#hero .ttl'] },
+  { id: 'rel.hadnt', label: 'We hadn’t.', kind: 'parts', at: 'rel:+0.95', sel: ['.pl.blk[data-at="rel:+0.95"] h2', '#rel h2'] },
+  { id: 'rel.scared', label: 'And it scared us.', kind: 'parts', at: 'rel:+2.3', sel: ['.pl.blk[data-at="rel:+2.3"] h2', '#rel h2 + p'] },
+  { id: 'rel.stakes', label: 'Memories create stakes. (with its supporting line)', kind: 'parts', at: 'rel:+3.8', sel: ['.pl.blk[data-at="rel:+3.8"]', '.pl.cap.a', '#rel .say'] },
+  { id: 'rel.sanity', label: 'Stakes create sanity. (with its supporting line)', kind: 'parts', at: 'rel:+5.45', sel: ['.pl.cap.b'] },
+  { id: 'rel.reliable', label: 'For artificial intelligence to be truly reliable…', kind: 'parts', at: 'rel:+6.85', sel: ['.pl.blk.bottom .say'] },
+  { id: 'rel.related', label: 'Because everything is related.', kind: 'parts', at: 'rel:+7.825', sel: ['.pl.giant'] },
+  { id: 'tunnel.phrases', label: 'The corridor’s seven phrases', kind: 'list', at: 'tunnel:0.085', sel: ['.pl.tw.morph', '#tunnel .say'] },
+  { id: 'land.title', label: 'So we built that for machines.', kind: 'parts', at: 'land:0.30', sel: ['.land-title h2', '#land h2'] },
+  { id: 'land.code', label: 'In code.', kind: 'text', at: 'land:0.30', sel: ['.land-title .code', '#land .code'] },
+  { id: 'eye.lines', label: 'The eye’s four bars', kind: 'list', at: 'eye:0.30', sel: ['.pl.ew', '#eye .say'] },
+  { id: 'paper.title', label: 'The result is a partner for every day…', kind: 'parts', at: 'paper:+1.05', sel: ['.card h2', '#paper h2'] },
+  { id: 'paper.sub', label: 'That actually remembers every day', kind: 'text', at: 'paper:+1.05', sel: ['.card p', '#paper h2 + p'] },
+  { id: 'picture.line', label: 'And sees the big picture.', kind: 'parts', at: 'paper:0.80', sel: ['.side.sl', '.side.sr', '#picture .say'] },
+  { id: 'stats.head', label: 'We have receipts:', kind: 'parts', at: 'stats:0.45', frame: '12', sel: ['.st-head h2', '#stats h2'] },
+  { id: 'stats.caption', label: 'Receipts caption (two lines)', kind: 'list', at: 'stats:0.45', frame: '12', sel: ['.st-head .mono', '#stats .src'] },
+  { id: 'stats.figures', label: 'The four counts (registry keys and labels)', kind: 'figures', at: 'stats:0.62', frame: '12', sel: ['#stats .res'] },
+  { id: 'cove.title', label: 'A mind without a gut…', kind: 'parts', at: 'cove:0.40', frame: '13–15', sel: ['.cove-title h2', '#cove h2'] },
+  { id: 'sky.chrome', label: 'The two sky lines (lettered in chrome)', kind: 'list', at: 'sky:0.3074', frame: '13–15', sel: ['.pl.tw.sky', '#sky .say'] },
+  { id: 'night.implants', label: 'Now accepting applications…', kind: 'parts', at: 'space:+0.78', sel: ['.pl.night:not(.kid)', '#night .say'] },
+  { id: 'night.kidding', label: '(Kidding)', kind: 'text', at: 'space:+2.24', sel: ['.pl.night.kid', '#night .say + p'] },
+  { id: 'fin.intro', label: 'Last frame · Introducing', kind: 'text', at: 'space:1', frame: '18', sel: ['.fin-intro', '#end .intro'] },
+  { id: 'fin.small', label: 'Last frame · small line', kind: 'text', at: 'space:1', frame: '18', sel: ['.fin-small'] },
+  { id: 'cta.label', label: 'Waitlist button label (Floor)', kind: 'text', floor: true, sel: ['.wl-go span:first-child'] },
+  { id: 'join.name_label', label: 'Form · name label', kind: 'text', floor: true, sel: ['label[for="wl-name"]'] },
+  { id: 'join.label', label: 'Form · email label', kind: 'text', floor: true, sel: ['label[for="wl-email"]'] },
+  { id: 'join.placeholder', label: 'Form · email placeholder', kind: 'text', floor: true, sel: ['#wl-email'] },
+  { id: 'join.msg', label: 'Form · the seven messages', kind: 'map', floor: true, sel: ['#wl-note'] },
+  { id: 'join.privacy', label: 'Form · line under the form', kind: 'text', floor: true, sel: ['.wl-priv'] },
+  { id: 'skip', label: 'Skip Intro (on or off, and its label)', kind: 'map', sel: ['.skip-intro'] },
+  { id: 'floor.statement', label: 'Floor · product statement', kind: 'text', floor: true, frame: '18', sel: ['.floor .statement'] },
+  { id: 'floor.glimpse', label: 'Floor · workspace still', kind: 'image', floor: true, frame: '18', sel: ['.floor .glimpse'] },
+  { id: 'floor.receipt', label: 'Floor · the receipt', kind: 'map', floor: true, frame: '18', sel: ['.receipt'] },
+  { id: 'floor.drawer', label: 'Floor · How It Works & FAQ drawer', kind: 'map', floor: true, frame: '18', sel: ['.drawer'] },
+];
+
 const flat = (s) => esc(s.replace(/ ?\| ?/g, ' ').replace(/\s+/g, ' '));
 const tb = (s) => esc(s).replace('|', '<br class="tb">');
 const br = (s) => esc(s).replace('|', '<br>');

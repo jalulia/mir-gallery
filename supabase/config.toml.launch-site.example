@@ -1,0 +1,14 @@
+# Function settings for the launch site. Merge into supabase/config.toml when linking the project with the CLI,
+# or pass --no-verify-jwt when deploying the three public functions.
+[functions.waitlist]
+verify_jwt = false
+[functions.event]
+verify_jwt = false
+[functions.health]
+verify_jwt = false
+[functions.publish]
+verify_jwt = true
+[functions.publish-status]
+verify_jwt = true
+[functions.team-admin]
+verify_jwt = true

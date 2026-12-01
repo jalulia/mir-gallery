@@ -13,7 +13,7 @@ const OUT = resolve(arg('--out', '.shots'));
 const ONLY = arg('--only', '');
 const CHROME = process.env.CHROME_BIN || ['/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', '/usr/bin/google-chrome', '/usr/bin/chromium', '/usr/bin/chromium-browser'].find((p) => existsSync(p));
 const SIZES = [[1440, 900], [820, 1180], [390, 844]];
-const SCENES = ['hero:0', 'rel:+3.8', 'land:0.30', 'stats:0.62', 'cove:0.40', 'space:1'];
+const SCENES = (arg('--scenes', '') || 'hero:0,rel:+3.8,land:0.30,stats:0.62,cove:0.40,space:1').split(',');
 const SITE = ['research/', 'essays/', 'terms/', 'privacy/'];
 mkdirSync(OUT, { recursive: true });
 
@@ -78,12 +78,13 @@ if (ONLY === 'fidelity') {
     /* the intended differences are the top bar and the pill; they are covered on both sides before comparing */
     const mask = async (page) => page.addStyleTag({ content: '.hud-over, .skip-intro, .rail, .fin, .join { visibility: hidden !important; }' });
     for (const s of SCENES) {
-      await scene(a.page, s); await scene(b.page, s);
       const fa = join(OUT, `fid-${w}-${name(s)}-source.png`), fb = join(OUT, `fid-${w}-${name(s)}-built.png`);
-      await a.page.screenshot({ path: fa }); await b.page.screenshot({ path: fb });
+      /* one film at a time, in front, each caught the same interval after it arrives: the last frame's clock runs on
+         real time, so the two are only comparable at the same moment of their own run */
+      const take = async (x, path) => { await x.page.bringToFront(); await scene(x.page, s); if (path) await x.page.screenshot({ path }); return x.page.screenshot(); };
+      await take(a, fa); await take(b, fb);
       await mask(a.page); await mask(b.page);
-      await scene(a.page, s); await scene(b.page, s);
-      const [ba, bb] = [await a.page.screenshot(), await b.page.screenshot()];
+      const ba = await take(a), bb = await take(b);
       const diff = await b.page.evaluate(async ([x, y]) => {
         const load = (u) => new Promise((r) => { const i = new Image(); i.onload = () => r(i); i.src = u; });
         const [i1, i2] = [await load(x), await load(y)];

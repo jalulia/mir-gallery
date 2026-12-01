@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 import { createHash } from 'node:crypto';
 import { gzipSync } from 'node:zlib';
 import { SCHEMAS, validate } from './schemas.mjs';
-import { assemble, pages } from './build.mjs';
+import { assemble, pages, load } from './build.mjs';
 
 const SITE = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const LAUNCH = process.argv.includes('--launch');
@@ -40,7 +40,7 @@ for (const f of readdirSync(join(SITE, 'content')).sort()) {
 /* 2 · the build runs, is reproducible, and the committed pages are current */
 let built = null, used = null;
 try {
-  const sources = { landing: read('src/landing/index.html'), main: read('src/landing/js/main.js') };
+  const sources = { landing: read('src/landing/index.html'), main: read('src/landing/js/main.js'), hashes: load([join(SITE, 'content')]).hashes };
   const run = () => { const { c, ctx } = assemble(docs); ctx.used = new Set(); return { map: pages(c, ctx, sources), used: ctx.used }; };
   const a = run(), b = run();
   built = a.map; used = a.used;
