@@ -14,7 +14,7 @@ const ONLY = arg('--only', '');
 const CHROME = process.env.CHROME_BIN || ['/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', '/usr/bin/google-chrome', '/usr/bin/chromium', '/usr/bin/chromium-browser'].find((p) => existsSync(p));
 const SIZES = [[1440, 900], [820, 1180], [390, 844]];
 const SCENES = (arg('--scenes', '') || 'hero:0,rel:+3.8,land:0.30,stats:0.62,cove:0.40,space:1').split(',');
-const SITE = ['research/', 'essays/', 'terms/', 'privacy/'];
+const SITE = ['research/', 'essays/', 'faq/', 'terms/', 'privacy/'];
 mkdirSync(OUT, { recursive: true });
 
 const browser = await chromium.launch({ executablePath: CHROME, args: (process.env.SHOTS_GL === 'software' ? ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] : process.platform === 'darwin' ? ['--use-angle=metal'] : ['--use-gl=angle']).concat(['--force-color-profile=srgb', '--ignore-gpu-blocklist', '--enable-gpu']) });

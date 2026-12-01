@@ -2,7 +2,7 @@
    preview all call this, so a draft previews exactly as it will publish. */
 import { landingPage, storyScript, storyScreens } from './landing.js';
 import { storyMark } from './mark.js';
-import { researchPage, whitepaperPage, essaysPage, essayPage, legalPage } from './site.js';
+import { researchPage, whitepaperPage, essaysPage, essayPage, legalPage, faqPage } from './site.js';
 
 export function assemble(docs) {
   /* an archived essay, question or whitepaper version stays in the Workroom and is left out of every page */
@@ -37,6 +37,7 @@ export function pages(c, ctx, sources) {
   out.set('essays/index.html', essaysPage(c, at('essays/', 1)));
   for (const e of c.essays.items) if (e.status === 'published') out.set(`essays/${e.slug}/index.html`, essayPage(e, c, at(`essays/${e.slug}/`, 2)));
   for (const l of c.legal) out.set(`${l.slug}/index.html`, legalPage(l, c, at(`${l.slug}/`, 1)));
+  out.set('faq/index.html', faqPage(c, at('faq/', 1)));
   if (sources.hashes) out.set('build.json', JSON.stringify({ documents: sources.hashes }, null, 1) + '\n');
   return out;
 }

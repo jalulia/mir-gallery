@@ -124,6 +124,12 @@ a.frow:hover .row-t, a.frow:focus-visible .row-t, summary.frow:hover .row-t { tr
 .book .ph { margin: 0 0 20px; font-size: 20px; line-height: 1.3; font-weight: 500; letter-spacing: -.015em; color: var(--white); }
 .wf { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(20px, 3vw, 44px); }
 .wf .lab { display: block; margin-bottom: 10px; color: rgba(250, 250, 247, .72); }
+.qlinks { list-style: none; }
+.qlinks li + li { border-top: 1px solid rgba(250, 250, 247, .28); }
+.qlink { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 16px 0; color: inherit; text-decoration: none; font-size: clamp(20px, 1.9vw, 25px); font-weight: 400; line-height: 1.15; letter-spacing: -.02em; }
+.qlink span:first-child { transition: transform .24s cubic-bezier(.2, .8, .2, 1); }
+.qlink:hover span:first-child, .qlink:focus-visible span:first-child { transform: translateX(6px); }
+.qlink:hover .go-k, .qlink:focus-visible .go-k { background: var(--white); color: var(--ink); }
 .floor .slip { border-top: 1px solid rgba(250, 250, 247, .28); }
 .floor .slip:first-child { border-top: 0; }
 .floor .slip summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 18px 0; font-size: clamp(20px, 1.9vw, 25px); font-weight: 400; line-height: 1.15; letter-spacing: -.02em; }

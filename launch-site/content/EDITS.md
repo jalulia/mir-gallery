@@ -19,7 +19,7 @@ Copy on the site comes from three places, word for word unless a row below says 
 | Field books · R&D | "remember it’s name" | "remember its name" | typo |
 | Field books · Operations | "Even on top-tier pro plan" | "Even on a top-tier pro plan" | missing article |
 | Field books · Studios | "taste and judgement" | "taste and judgment" | US spelling |
-| Question slips · access | "Fill out the intake card on the right—or write to us" | "Fill out the intake card on this page—or write to us" | the form is not on the right in this layout |
+| Question slips · access | "Fill out the intake card on the right—or write to us" | "Fill out the intake card—or write to us", with "intake card" linking to the waitlist form on the Floor | the answer now lives on the Questions page, away from the form |
 | Field Notes · deks | "(Why isolated minds stall—and what happens when they share a medium)" and the other two | the same words without the parentheses | set as a line of its own |
 | Throughout | straight quotes, double spaces | typographic quotes, single spaces | typesetting |
 
