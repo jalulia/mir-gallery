@@ -14,6 +14,8 @@
 .hud-menu nav a { padding: 14px 0; border-bottom: 1px solid rgba(250, 250, 247, .2); background: none; }
 .hud-menu nav a:last-child { border-bottom: 0; }
 @media (max-width: 819px) { .hud-nav { display: none; } .hud-menu { display: block; } }
+/* with the menu button beside it, the wordmark keeps its clear space on a narrow screen (never under its 90 px minimum) */
+@media (max-width: 819px) { .hud-type img { width: clamp(90px, calc(100vw - 300px), 150px); } }
 @media (max-width: 380px) { .hud-menu summary { padding: 0 12px; } .hud-cta.btn.sm { padding-left: 13px; gap: 7px; } }
 
 /* ---------- the wordmark on the last frame ----------
