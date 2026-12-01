@@ -1,0 +1,487 @@
+{
+  "meta": {
+    "title": "Mindgut. Remember when?",
+    "description": "The same partner every day, who remembers yesterday."
+  },
+  "hero": {
+    "lead": "Have you ever heard an AI say",
+    "title": [
+      "Remember",
+      "When?"
+    ]
+  },
+  "rel": {
+    "hadnt": {
+      "lead": "We",
+      "em": "hadn’t."
+    },
+    "scared": {
+      "lead": "And it",
+      "em": "scared us."
+    },
+    "stakes": {
+      "lead": "Memories",
+      "em": "create stakes.",
+      "sub": "Our past decisions, and their future implications, guide the present."
+    },
+    "sanity": {
+      "lead": "Stakes",
+      "em": "create sanity.",
+      "sub": "Balancing the known, unknown, and unknown unknown keeps us grounded."
+    },
+    "reliable": {
+      "lead": "For artificial intelligence to be truly reliable (and safe) it must be constrained by the same competing pressures",
+      "em": "as every human."
+    },
+    "related": {
+      "kick": "Because",
+      "lead": "Everything",
+      "em": "is related."
+    }
+  },
+  "tunnel": {
+    "phrases": [
+      "That’s why |a song",
+      "reminds us |of a smell",
+      "of a taste",
+      "of a place",
+      "of a story",
+      "of a person",
+      "of a dream."
+    ]
+  },
+  "land": {
+    "title": {
+      "lead": "So we built that",
+      "em": "for machines."
+    },
+    "code": "In code."
+  },
+  "eye": {
+    "lines": [
+      "Because we don’t",
+      "choose our |memories.",
+      "Our body",
+      "does."
+    ]
+  },
+  "paper": {
+    "title": {
+      "lead": "The result is a partner",
+      "em": "for every day…"
+    },
+    "sub": "That actually remembers every day"
+  },
+  "picture": {
+    "line": {
+      "a": "And sees",
+      "lead": "the",
+      "em": "big picture."
+    }
+  },
+  "stats": {
+    "head": {
+      "lead": "We have",
+      "em": "receipts:"
+    },
+    "caption": [
+      "LongMemEval · all 500 questions",
+      "S and M splits · Mindgut + Mir"
+    ],
+    "link": {
+      "text": "Read the whitepaper",
+      "href": "research/"
+    },
+    "figures": [
+      {
+        "key": "lme_m.recall",
+        "top": "LongMemEval M (1.5M tok)",
+        "sub": "session recall",
+        "short": "M recall",
+        "kind": "recall",
+        "read": "LongMemEval M at 1.5 million tokens, session recall"
+      },
+      {
+        "key": "lme_m.qa",
+        "top": "LongMemEval M (1.5M tok)",
+        "sub": "QA accuracy · all 500",
+        "short": "M answers",
+        "kind": "answers",
+        "read": "LongMemEval M at 1.5 million tokens, QA accuracy, all 500 questions"
+      },
+      {
+        "key": "lme_s.recall",
+        "top": "LongMemEval S (115K tok)",
+        "sub": "session recall",
+        "short": "S recall",
+        "kind": "recall",
+        "read": "LongMemEval S at 115,000 tokens, session recall"
+      },
+      {
+        "key": "lme_s.qa",
+        "top": "LongMemEval S (115K tok)",
+        "sub": "QA accuracy · all 500",
+        "short": "S answers",
+        "kind": "answers",
+        "read": "LongMemEval S at 115,000 tokens, QA accuracy, all 500 questions"
+      }
+    ]
+  },
+  "cove": {
+    "title": {
+      "lead": "A mind without a gut",
+      "em": "remembers nothing."
+    }
+  },
+  "sky": {
+    "chrome": [
+      "A gut without a mind",
+      "has nothing to remember."
+    ]
+  },
+  "night": {
+    "implants": {
+      "lead": "Now accepting applications|for the first",
+      "em": "cranial implants."
+    },
+    "kidding": "(Kidding)"
+  },
+  "fin": {
+    "intro": "Introducing",
+    "small": "You can join the waitlist by hitting the button that says “Join the Waitlist” at the top. No implantation required.",
+    "replay_aria": "Replay from the start"
+  },
+  "cta": {
+    "label": "Join the waitlist"
+  },
+  "join": {
+    "name_label": "Name",
+    "label": "Email address",
+    "placeholder": "name@example.com",
+    "msg": {
+      "empty": "Enter your email address.",
+      "invalid": "That doesn’t look like an email address.",
+      "sending": "Sending…",
+      "done": "You’re on the list.",
+      "error": "That didn’t go through. Try again in a moment.",
+      "closed": "Sign-up opens soon.",
+      "name": "Add your name."
+    },
+    "privacy": "We read every note personally and never share your email or use it for marketing spam."
+  },
+  "skip": {
+    "enabled": true,
+    "label": "Skip Intro"
+  },
+  "floor": {
+    "statement": "An enduring second mind where your thinking, files, and decisions compound into a living memory that stays with you, growing deeper through every project, model, and season.",
+    "glimpse": null,
+    "receipt": {
+      "figures": [
+        {
+          "key": "lme_s.qa",
+          "unit": "LongMemEval_S"
+        },
+        {
+          "key": "lme_m.qa",
+          "unit": "LongMemEval_M"
+        }
+      ],
+      "link": {
+        "text": "The lab receipt",
+        "href": "research/"
+      }
+    },
+    "drawer": {
+      "label": "How It Works & FAQ",
+      "rows": [
+        {
+          "id": "what-you-get",
+          "title": "What you get",
+          "summary": "Your files and tools, any model, and a memory you own.",
+          "metric": {
+            "text": "4",
+            "unit": "things"
+          }
+        },
+        {
+          "id": "field-books",
+          "title": "Three field books",
+          "summary": "Science, operations and studio work, from inside the lab.",
+          "metric": {
+            "text": "3",
+            "unit": "desks"
+          }
+        },
+        {
+          "id": "lab-receipt",
+          "title": "The lab receipt",
+          "summary": "Every LongMemEval number, the paper, and the kit to check it.",
+          "metric": {
+            "figure": "lme_s.qa",
+            "unit": "LongMemEval_S"
+          },
+          "href": "research/"
+        },
+        {
+          "id": "questions",
+          "title": "Question slips",
+          "summary": "Questions we hear most, answered.",
+          "metric": {
+            "count": "faq.product",
+            "unit": "questions"
+          }
+        }
+      ]
+    }
+  },
+  "frames": {
+    "status": "unconfirmed",
+    "map": [
+      {
+        "frame": "12",
+        "at": "stats"
+      },
+      {
+        "frame": "13–15",
+        "at": "cove, sky"
+      },
+      {
+        "frame": "18",
+        "at": "space:1"
+      }
+    ]
+  },
+  "limits": {
+    "meta.title": {
+      "tier": "A",
+      "kind": "text",
+      "limit": 29
+    },
+    "meta.description": {
+      "tier": "A",
+      "kind": "text",
+      "limit": 160
+    },
+    "cta.label": {
+      "tier": "A",
+      "kind": "text",
+      "limit": 21
+    },
+    "join.label": {
+      "tier": "A",
+      "kind": "text",
+      "limit": 16
+    },
+    "join.placeholder": {
+      "tier": "A",
+      "kind": "text",
+      "limit": 20
+    },
+    "join.msg.empty": {
+      "tier": "A",
+      "kind": "text",
+      "limit": 31
+    },
+    "join.msg.invalid": {
+      "tier": "A",
+      "kind": "text",
+      "limit": 50
+    },
+    "join.msg.sending": {
+      "tier": "A",
+      "kind": "text",
+      "limit": 12
+    },
+    "join.msg.done": {
+      "tier": "A",
+      "kind": "text",
+      "limit": 24
+    },
+    "join.msg.error": {
+      "tier": "A",
+      "kind": "text",
+      "limit": 58
+    },
+    "join.msg.closed": {
+      "tier": "A",
+      "kind": "text",
+      "limit": 24
+    },
+    "fin.intro": {
+      "tier": "A",
+      "kind": "text",
+      "limit": 14
+    },
+    "fin.small": {
+      "tier": "A",
+      "kind": "text",
+      "limit": 144
+    },
+    "fin.replay.aria": {
+      "tier": "A",
+      "kind": "text",
+      "limit": 26
+    },
+    "stats.figures": {
+      "tier": "A",
+      "kind": "figure-refs",
+      "limit": null
+    },
+    "stats.head": {
+      "tier": "B",
+      "kind": "text",
+      "limit": 21
+    },
+    "stats.caption": {
+      "tier": "A",
+      "kind": "text",
+      "limit": 39
+    },
+    "hero.lead": {
+      "tier": "B",
+      "kind": "text",
+      "limit": 36
+    },
+    "hero.title": {
+      "tier": "B",
+      "kind": "words",
+      "limit": 12
+    },
+    "rel.hadnt": {
+      "tier": "B",
+      "kind": "text",
+      "limit": 12
+    },
+    "rel.scared": {
+      "tier": "B",
+      "kind": "text",
+      "limit": 21
+    },
+    "rel.stakes": {
+      "tier": "B",
+      "kind": "text",
+      "limit": 29
+    },
+    "rel.stakes.sub": {
+      "tier": "B",
+      "kind": "text",
+      "limit": 86
+    },
+    "rel.sanity": {
+      "tier": "B",
+      "kind": "text",
+      "limit": 26
+    },
+    "rel.sanity.sub": {
+      "tier": "B",
+      "kind": "text",
+      "limit": 85
+    },
+    "rel.reliable": {
+      "tier": "B",
+      "kind": "text",
+      "limit": 162
+    },
+    "rel.related": {
+      "tier": "B",
+      "kind": "text",
+      "limit": 38
+    },
+    "tunnel.phrases": {
+      "tier": "B",
+      "kind": "list",
+      "limit": 24
+    },
+    "land.title": {
+      "tier": "B",
+      "kind": "text",
+      "limit": 38
+    },
+    "land.code": {
+      "tier": "B",
+      "kind": "text",
+      "limit": 12
+    },
+    "eye.lines": {
+      "tier": "B",
+      "kind": "list",
+      "limit": 22
+    },
+    "paper.title": {
+      "tier": "B",
+      "kind": "text",
+      "limit": 48
+    },
+    "paper.sub": {
+      "tier": "B",
+      "kind": "text",
+      "limit": 41
+    },
+    "picture.line": {
+      "tier": "B",
+      "kind": "text",
+      "limit": 31
+    },
+    "cove.title": {
+      "tier": "B",
+      "kind": "text",
+      "limit": 49
+    },
+    "night.implants": {
+      "tier": "B",
+      "kind": "text",
+      "limit": 72
+    },
+    "night.kidding": {
+      "tier": "B",
+      "kind": "text",
+      "limit": 12
+    },
+    "discs.words": {
+      "tier": "C",
+      "kind": "locked",
+      "limit": null
+    },
+    "sky.chrome": {
+      "tier": "B",
+      "kind": "list",
+      "limit": 30
+    },
+    "nav.items": {
+      "tier": "A",
+      "kind": "link-list",
+      "limit": 16
+    },
+    "skip.intro": {
+      "tier": "A",
+      "kind": "toggle+label",
+      "limit": 16
+    },
+    "floor.statement": {
+      "tier": "A",
+      "kind": "text",
+      "limit": 600
+    },
+    "floor.glimpse": {
+      "tier": "A",
+      "kind": "image",
+      "limit": null
+    },
+    "floor.receipt": {
+      "tier": "A",
+      "kind": "figure-refs",
+      "limit": null
+    },
+    "floor.form": {
+      "tier": "A",
+      "kind": "form",
+      "limit": null
+    },
+    "floor.drawer": {
+      "tier": "A",
+      "kind": "drawer",
+      "limit": null
+    }
+  }
+}

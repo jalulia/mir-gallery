@@ -1,0 +1,394 @@
+<!doctype html>
+<!--
+
+                                         ............
+                                ......:;++==xxxxxxx=+;:.....
+                            ....;=X#%@@@@@@@@@@@@@@@@@@@%X=;....
+                        ...:=X%@@@@@%Xx=XX#@xxxX=;;+X@##@@@@@#=:...
+                      ..:x%@@@@%%X::;+++;++;;X;..+=+=+..;x#@@@@@%=...
+                   ...+#@@@@@#=++x++++=X=+::;:#;x:...;++:...:x@@@@@x:..
+                  ..+%@@@%;:;.:;.:X....#;.X=;;=%..x+==++++++..#=X@@@@x..
+                ..;#@@@%#+.=+;x.:xx++=+=+=x.::.++.X....::.....;+#X#@@@%;..
+               ..x@@@X:;=X+;.+x.:+.+.;=.;.X.:=.:+.=;.++:;+++;+:..;x:X@@@=..
+             ..:%@@@X+xx.:.:+.=x++X:.:.X..:.+X...:X..=..;x++++;.=.:x.#@@@x..
+            ..;@@@%::.+=..++++X::.:=+==;==++=+=+XX++=:+.=;.;:.:;..x;.%=@@@=..
+           ..;@@@@;X:..Xx+;:..+=+==+=xx++#...:Xx;.X;;;..#.:.;++++X+.;:X#@@@;..
+          ..;@@@x=++=+X=..:+=++%x%XX##%%%@@@@@@@@@@@@@%@@%x=X=;:.=X;+:.x@@@#..
+          .:@@@@++;==xX##@@@@@@@@%%#XXxxx=======xxxXX#%%@@@@@@@@@@#X=;=X+@@@;.
+         ..#@@@=.;x%@@@@@@#x=;:...........................:;+=x#%@@@@@@%x@@@x..
+        ..+@@@=%%@@@@@#=:.........................................;+X%@@@@@@#..
+        ..%@@@@@@@@@#:.................................................+X@@@@@+..
+        .;@@@@@@@@@X..........=X%%=........................:;;:..........:#@@@@x..
+       ..X@@@@@@@@%.........x@@@@x.......................x%@@#.............X@@@@=..
+      ..X@@@@@@@@@;........#@@@@@+.....................;@@@@@:..............%@@@@:.
+     ..;@@@@@@@@@#........+@@@@@@#....................:@@@@@@;..............+@@@@#...
+   ..+#@@@@@@@@@@+........X@@@@@@@@x;;:;=X............x@@@@@@@+......:.......%@@@@@X:.
+  ..X@@@@@@@@@@@@.........X@@@@@@@@@@@@@@@=...........#@@@@@@@@@%##%@#.......x@@@@@@#..
+ ..+@@@@@@@@@@@@%.........+@@@@@@@@@@@@@@@x...........x@@@@@@@@@@@@@@@.......+@@@@@@@..
+ ..%@@@@@@@@@@@@#..........#@@@@@@@@@@@@@@+...........:@@@@@@@@@@@@@@@.......:@@@@@@@;.
+ ..@@@@@@@@@@@@@x...........%@@@@@@@@@@@@%.............+@@@@@@@@@@@@@X.......:@@@@@@@;..
+ .:@@@@@@@@@@@@@x............x@@@@@@@@@@%:..............+@@@@@@@@@@@%........:@@@@@@@;.
+ .;@@@@@@@@@@@@@X.............:x@@@@@@%=..................x@@@@@@@@X.........;@@@@@@@;.
+ .:@@@@@@@@@@@@@#................:;+;:......................;=xXx+...........+@@@@@@@..
+ ..@@@@@@@@@@@@@@............................................................X@@@@@@x..
+ ..%@@@@@@@@@@@@@;.........................+XXXXXXXX;........................@@@@@@x..
+ ..+@@@@@@@@@@@@@x..........................x@@@@@@X........................x@@@@%...
+  ..X@@@@@@@@@@@@@:...........................;++;.........................;@@@@@+..
+   ..+#%%@@@@@@@@@%:......................................................;@@@@@X..
+     ....x@@@@@@@@@@x:...................................................x@@@@@#..
+        ..%@@@@@@@@@@@@#x=+;;;:::;;++==xxXX##%%%%%%%%%##XXxx==++;;;;;+=X@@@@@@x..
+         .:%@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@%;..
+         ..:#@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@%+..
+           ..;X@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@x;..
+             ...+x%@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@%X=:...
+                ....;+xX%@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@%#Xx=+;.....
+                     ......:;;+==xxxxxXXXXXxxxx===++;;::.........
+                              ......................
+
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="claude:viewport-fit-sides" content="cover">
+<title>Mindgut. Remember when?</title>
+<meta name="description" content="The same partner every day, who remembers yesterday.">
+<meta name="robots" content="noindex">
+<meta property="og:title" content="Mindgut. Remember when?">
+<meta property="og:description" content="The same partner every day, who remembers yesterday.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="assets/brand/mindgut-isotype-positive.svg" type="image/svg+xml">
+<link rel="stylesheet" href="src/landing/styles.css">
+<link rel="stylesheet" href="src/styles/story-floor.css">
+<script>document.documentElement.classList.add('js');</script>
+<!-- where the waitlist's sign-ups go: an address that answers 2xx to a POST of the form's "email" field (send it as
+     JSON with json: true). Left empty, the button stays off and nothing claims a sign-up. -->
+<script>window.LI_FORM = { action: '', method: 'POST', json: false };</script>
+</head>
+<body>
+
+<!-- the mark and the button keep their own colors, so they read on every scene -->
+<div class="hud-over">
+  <header class="hud-top">
+    <!-- top left: the name on arrival, where the mark itself fills the middle of the screen; it goes as the
+         white-out begins, and the mark steps in as section II arrives and stays (main.js sets the two strengths) -->
+    <div class="hud-id">
+      <span class="hud-type is-iso"><img src="assets/brand/mindgut-isotype-on-black.svg" alt="Mindgut" width="214" height="207"></span>
+      <a class="hud-mark" href="#hero" aria-label="Mindgut, back to the start"></a>
+    </div>
+    <nav class="hud-nav" aria-label="Site"><a href="#hero">Story</a><a href="#floor">What It Is</a><a href="research/">Research</a><a href="essays/">Field Notes</a><a href="https://mindgut.io/login">Sign In</a></nav>
+    <div class="hud-right">
+      <details class="hud-menu"><summary><span>Menu</span></summary><nav aria-label="Site menu"><a href="#hero">Story</a><a href="#floor">What It Is</a><a href="research/">Research</a><a href="essays/">Field Notes</a><a href="https://mindgut.io/login">Sign In</a></nav></details>
+      <a class="hud-cta btn sm" href="#floor-form" data-ev="nav"><span class="btn-l">Join Waitlist</span><span class="knob" aria-hidden="true"><svg class="arr" viewBox="0 0 16 12" focusable="false"><path d="M1 6h13M9.5 1.5 14 6l-4.5 4.5"/></svg></span></a>
+    </div>
+  </header>
+</div>
+
+<!-- instruments -->
+<div class="hud">
+  <nav class="rail" aria-label="Sections"></nav>
+</div>
+
+<canvas id="gl" aria-hidden="true"></canvas>
+<!-- the film runs dark while the button carries the reader to the end -->
+<div class="run-veil" aria-hidden="true"></div>
+<canvas id="net" aria-hidden="true"></canvas>
+
+<main class="t-copy">
+  <!-- The reading copy: every word of the page once, in reading order. With the field running it is out of sight and
+       each page stands at the place its words are on screen (data-at); without WebGL or without script it is the
+       page itself, each page over a print of its scene (data-print). -->
+  <div id="read" class="read">
+    <section class="pg" id="hero" data-at="hero:0" data-print="hero">
+      <h1><span class="lead">Have you ever heard an AI say</span> <span class="ttl">Remember when?</span></h1>
+    </section>
+    <section class="part">
+      <div class="pg" id="rel" data-at="rel:+0.95" data-print="rel-a">
+        <h2>We hadn’t.</h2>
+        <p>And it scared us.</p>
+        <p class="say">Memories create stakes.</p>
+        <p>Our past decisions, and their future implications, guide the present.</p>
+        <ul class="fig"><li>Past</li><li>Future</li><li>Present</li><li>Stakes</li></ul>
+      </div>
+      <div class="pg" data-at="rel:+5.45" data-print="rel-b">
+        <ul class="fig"><li>Known</li><li>Unknown</li><li>Unknown unknown</li><li>Sanity</li></ul>
+        <p class="say">Stakes create sanity.</p>
+        <p>Balancing the known, unknown, and unknown unknown keeps us grounded.</p>
+      </div>
+      <div class="pg" data-at="rel:+6.85" data-print="rel-c">
+        <ul class="fig"><li>Memory</li><li>Plans</li><li>Risk</li><li>Questions</li><li>Blind spots</li><li>Bias</li></ul>
+        <p class="say">For artificial intelligence to be truly reliable (and safe) it must be constrained by the same competing pressures as every human.</p>
+        <p class="say">Because everything is related.</p>
+      </div>
+      <div class="pg" id="tunnel" data-at="tunnel:0.085" data-print="tunnel">
+        <p class="say">That’s why a song<br>reminds us of a smell<br>of a taste<br>of a place<br>of a story<br>of a person<br>of a dream.</p>
+      </div>
+    </section>
+    <section class="part">
+      <div class="pg" id="land" data-at="land:0.30" data-print="land">
+        <h2>So we built that for machines.</h2>
+        <p class="code">In code.</p>
+      </div>
+      <div class="pg" id="eye" data-at="eye:0.30" data-print="eye">
+        <p class="say">Because we don’t choose our memories.</p>
+        <p class="say">Our body does.</p>
+      </div>
+    </section>
+    <section class="part">
+      <div class="pg" id="paper" data-at="paper:+1.05" data-print="paper">
+        <h2>The result is a partner for every day…</h2>
+        <p>That actually remembers every day</p>
+        <img class="car" src="src/landing/assets/everyday-rocketcar-1000.webp" srcset="src/landing/assets/everyday-rocketcar-1000.webp 1000w, src/landing/assets/everyday-rocketcar-2000.webp 2000w" sizes="(max-width: 760px) 70vw, 46vw" alt="The Mindgut mascot at the wheel of a lime rocket car with EVERYDAY along its side" width="2000" height="748" loading="lazy">
+      </div>
+      <div class="pg" id="picture" data-at="paper:0.80" data-print="picture">
+        <p class="say">And sees the big picture.</p>
+      </div>
+    </section>
+    <section class="part">
+      <div class="pg" id="stats" data-at="stats:0.16" data-print="stats">
+        <h2>We have receipts:</h2>
+        <p class="src">LongMemEval · all 500 questions<br>S and M splits · Mindgut + Mir</p>
+        <ul class="res">
+          <li>LongMemEval M at 1.5 million tokens, session recall: 83.0%</li>
+          <li>LongMemEval M at 1.5 million tokens, QA accuracy, all 500 questions: 89.6%</li>
+          <li>LongMemEval S at 115,000 tokens, session recall: 94.9%</li>
+          <li>LongMemEval S at 115,000 tokens, QA accuracy, all 500 questions: 98.1%</li>
+        </ul>
+      </div>
+    </section>
+    <section class="part">
+      <div class="pg" id="cove" data-at="cove:0.40" data-print="cove">
+        <h2>A mind without a gut remembers nothing.</h2>
+      </div>
+      <div class="pg" id="sky" data-at="sky:0.34" data-print="sky">
+        <p class="say">A gut without a mind has nothing to remember.</p>
+      </div>
+      <div class="pg" id="night" data-at="space:0.24" data-print="night">
+        <p class="say">Now accepting applications for the first cranial implants.</p>
+        <p>(Kidding)</p>
+      </div>
+      <div class="pg" id="end" data-at="space:1" data-print="end">
+        <p class="intro">Introducing</p>
+        <img class="word is-source" src="src/landing/assets/mindgut-wordmark.webp" alt="Mindgut" width="1766" height="218" loading="lazy">
+        <p>You can join the waitlist by hitting the button that says “Join the Waitlist” at the top. No implantation required.</p>
+      </div>
+    </section>
+  </div>
+
+  <!-- planes that sit on the world in their own color -->
+  <div class="stage" id="stage" aria-hidden="true">
+
+    <!-- II · two discs, three, two threes side by side, both threes around a seventh.
+         Times after "rel:+" are screens from the start of the scene, as in main.js's "triads" staging. -->
+
+    <!-- Act one: the figure grows on the left and the words keep one column on the right.
+         Each block is gone before the next arrives. -->
+    <section class="pl blk right" data-at="rel:+0.95" data-still data-wipe data-hold=".55" data-in=".1" data-out=".1">
+      <h2 class="display">We <em>hadn’t.</em></h2>
+    </section>
+    <section class="pl blk right" data-at="rel:+2.3" data-still data-wipe data-hold=".58" data-in=".1" data-out=".1">
+      <h2 class="display">And it <em>scared us.</em></h2>
+    </section>
+    <section class="pl blk right" data-at="rel:+3.8" data-still data-wipe data-hold=".6" data-in=".1" data-out=".1">
+      <h2 class="display">Memories <em>create stakes.</em></h2>
+      <p>Our past decisions, and their future implications, guide the present.</p>
+    </section>
+
+    <!-- Act two: the two threes side by side (one above the other on a tall screen), each with its point and its
+         supporting line beneath it, at equal strength. -->
+    <div class="pl cap a" data-at="rel:+5.45" data-still data-wipe data-hold=".55" data-in=".1" data-out=".1">
+      <p class="say display">Memories <em>create stakes.</em></p>
+      <p class="sub">Our past decisions, and their future implications, guide the present.</p>
+    </div>
+    <div class="pl cap b" data-at="rel:+5.45" data-still data-wipe data-hold=".55" data-in=".1" data-out=".1">
+      <p class="say display">Stakes <em>create sanity.</em></p>
+      <p class="sub">Balancing the known, unknown, and unknown unknown keeps us grounded.</p>
+    </div>
+
+    <section class="pl blk bottom wide" data-at="rel:+6.85" data-still data-wipe data-hold=".58" data-in=".1" data-out=".1">
+      <p class="say display">For artificial intelligence to be truly reliable (and safe) it must be constrained by the same competing pressures <em>as every human.</em></p>
+    </section>
+
+    <!-- II · the words in the discs. Each sits in the part of its disc that no other covers. -->
+    <span class="vl display" data-orb="0" data-win="0.44,0.67,5.85,6.06;6.3,6.47,7.25,7.48">Past</span>
+    <span class="vl display" data-orb="1" data-win="0.44,0.67,5.85,6.06;6.3,6.47,7.25,7.48">Future</span>
+    <span class="vl display" data-orb="2" data-win="1.67,1.9,5.85,6.06;6.3,6.47,7.25,7.48">Present</span>
+    <span class="vl display" data-orb="3" data-win="4.86,5.07,5.85,6.06;6.3,6.47,7.25,7.48">Known</span>
+    <span class="vl display" data-orb="4" data-win="4.86,5.07,5.85,6.06;6.3,6.47,7.25,7.48">Unknown</span>
+    <span class="vl lt display" data-orb="5" data-k=".82" data-win="4.86,5.07,5.85,6.06;6.3,6.47,7.25,7.48">Unknown<br>unknown</span>
+    <!-- where a disc of the first three meets a disc of the second -->
+    <span class="vl vt" data-pair="0,3" data-win="6.4,6.6,7.25,7.48">Memory</span>
+    <span class="vl vt" data-pair="3,1" data-win="6.4,6.6,7.25,7.48">Plans</span>
+    <span class="vl vt" data-pair="1,4" data-win="6.4,6.6,7.25,7.48">Risk</span>
+    <span class="vl vt" data-pair="4,2" data-win="6.4,6.6,7.25,7.48">Questions</span>
+    <span class="vl vt" data-pair="2,5" data-win="6.4,6.6,7.25,7.48">Blind spots</span>
+    <span class="vl vt" data-pair="5,0" data-win="6.4,6.6,7.25,7.48">Bias</span>
+    <!-- the one the six press on: the mark itself -->
+    <span class="vl vg" data-mid="6" data-win="6.4,6.56,7.25,7.48" data-logo></span>
+
+    <!-- IV · the clearing, which is drawn in squares -->
+    <section class="pl land-title" data-at="land:0.30" data-still data-hold=".85" data-in=".25" data-out=".2">
+      <h2 class="display">So we built that<br><em>for machines.</em></h2>
+      <p class="code">In code.</p>
+    </section>
+
+    <!-- V · inside the eye: each line on its own ink bar, so it reads on every level of the eye -->
+    <p class="pl ew stk center" style="--y:calc(-27 * var(--U))" data-at="eye:0.30" data-still data-wipe data-hold=".18" data-in=".06" data-out=".06">Because we don’t</p>
+    <p class="pl ew stk center" style="--y:calc(27 * var(--U))" data-at="eye:0.47" data-still data-wipe data-hold=".18" data-in=".06" data-out=".06">choose our <br class="tb">memories.</p>
+    <p class="pl ew stk big center" style="--y:calc(-27 * var(--U))" data-at="eye:0.63" data-still data-wipe data-hold=".18" data-in=".06" data-out=".06">Our body</p>
+    <p class="pl ew stk big center" style="--y:calc(27 * var(--U))" data-at="eye:0.78" data-still data-wipe data-hold=".18" data-in=".06" data-out=".06">does.</p>
+
+    <!-- VI · every day. The rocket car drives in from the right, parks beside where the card will stand, rolls
+         slowly forward while both are up, and drives off to the left (data-drive). The card arrives once the
+         car has parked. The strip on the card is a week; under it, the key to the sheet's numbered inks. -->
+    <figure class="pl car" data-at="paper:+0.8" data-hold=".45" data-k="1.3" data-in=".8" data-out="1" data-drive="1.73">
+      <img src="src/landing/assets/everyday-rocketcar-2000.webp" srcset="src/landing/assets/everyday-rocketcar-1000.webp 1000w, src/landing/assets/everyday-rocketcar-2000.webp 2000w" sizes="(max-width: 760px) 96vw, 52vw" alt="The Mindgut mascot at the wheel of a lime rocket car with EVERYDAY along its side" width="2000" height="748">
+    </figure>
+    <article class="pl card" data-at="paper:+1.05" data-still data-hold=".75" data-in=".15" data-out=".15" data-tilt="-12">
+      <div class="tilt">
+        <h2 class="display">The result is a partner <em>for every day…</em></h2>
+        <p>That actually remembers every day</p>
+        <ol class="levels" aria-hidden="true"></ol>
+        <ol class="key" aria-hidden="true"></ol>
+      </div>
+    </article>
+
+    <!-- VI · the sheet, from far -->
+    <h2 class="pl display side sl" data-at="paper:0.80" data-still data-wipe data-hold=".24" data-in=".12" data-out=".08">And sees</h2>
+    <h2 class="pl display side sr" data-at="paper:0.82" data-still data-wipe data-hold=".18" data-in=".12" data-out=".08">the <em>big picture.</em></h2>
+
+    <!-- VIII · the count: four results, as published in Mindgut's LongMemEval whitepaper of 30 November 2026 (main.js, STATS) -->
+    <p class="pl st-big" data-at="stats:0.45" data-still data-hold="1.3" data-in=".1" data-out=".15" aria-hidden="true"><b id="big"></b></p>
+    <section class="pl st-head" data-at="stats:0.45" data-still data-hold="1.3" data-in=".1" data-out=".15">
+      <h2 class="display">We have <em>receipts:</em></h2>
+      <p class="mono">LongMemEval · all 500 questions<br>S and M splits · Mindgut + Mir</p>
+    </section>
+
+    <!-- IX · the cove -->
+    <section class="pl cove-title" data-at="cove:0.40" data-still data-hold=".8" data-in=".2" data-out=".2">
+      <h2 class="display">A mind without a gut<br><em>remembers nothing.</em></h2>
+    </section>
+
+    <!-- IX · the other half of the pair, in the cloud -->
+    <!-- lettered in chrome (js/chrome.js): each reflects its own sky, and its glints face that sky's light (data-sun, in u
+         from the center of the screen: the burst of the sky, then the sun in the coil). Still in the hold, so
+         the picture stands at its own size while it is read. On a narrow screen each is lettered on two rows,
+         data-break words on the first; the words here stay as they are. -->
+    <p class="pl tw sky stk" style="--x:-5vw;--y:7vh" data-at="sky:0.3074" data-still data-hold=".42" data-in=".1" data-out=".08" data-chrome="coast" data-sun="0,0" data-break="2">A gut without a mind</p>
+    <p class="pl tw sky stk it" style="--x:4vw;--y:-8vh" data-at="sky:0.574" data-still data-hold=".44" data-in=".08" data-out=".08" data-chrome="coil" data-sun="0.34,0.27" data-break="2">has nothing to remember.</p>
+    <!-- IX · two lines said in the dark -->
+    <p class="pl center display night stk" data-at="space:+0.78" data-still data-wipe data-hold=".45" data-in=".1" data-out=".1">Now accepting applications<br>for the first <em>cranial implants.</em></p>
+    <!-- the aside: small, under the mark inside the first disc, once its light has settled -->
+    <p class="pl center night kid stk" data-at="space:+2.24" data-still data-wipe data-hold=".2" data-in=".08" data-out=".08"><em>(Kidding)</em></p>
+
+    <!-- IX · the last frame: the wordmark (the drawn one, not the page's typeface) set large across the foot of the
+         screen, a small "Introducing" at its top left, and a small line under it. "At the top" is the button in the top bar, which lights while this frame
+         is up; the small arrow after the last sentence starts the page again. -->
+    <div class="pl fin" data-at="space:1" data-still data-hold="1" data-in=".05" data-stop>
+      <div class="fin-lock">
+        <span class="fin-intro">Introducing</span>
+        <img class="fin-word is-source" src="src/landing/assets/mindgut-wordmark.webp" alt="Mindgut" width="1766" height="218">
+      </div>
+      <p class="fin-small">You can join the waitlist by hitting the button that says “Join the Waitlist” at the top. No implantation required.<a class="replay" href="#" data-loop aria-label="Replay from the start" title="Replay"><svg viewBox="0 0 24 24" aria-hidden="true"><g class="e"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></g><g class="f"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></g></svg></a></p>
+    </div>
+  </div>
+
+  <!-- the title, the words in the middle of the threes, the eclipse and the corridor's sentence -->
+  <div class="stage" id="stageX" aria-hidden="true">
+
+    <!-- I -->
+    <p class="pl hero-lead display" data-at="hero:0" data-still data-wipe data-hold=".06" data-in=".05" data-out=".06"><span>Have you ever heard an AI say</span></p>
+    <div class="hero-title">
+      <span class="word w1" data-split="Remember"></span>
+      <span class="word w2" data-split="When?"></span>
+    </div>
+
+    <!-- II · the eclipse: all seven become one -->
+    <h2 class="pl display giant center" data-at="rel:+7.825" data-still data-wipe="down" data-hold=".1" data-in=".1" data-out=".1"><span class="kick">Because</span> <span class="gl">Everything<br><em>is related.</em></span></h2>
+
+    <!-- II · the word where each three all overlap -->
+    <span class="vl vm display" data-mid="0,1,2" data-win="3.3,3.55,5.85,6.06"><em>Stakes</em></span>
+    <span class="vl vm display" data-mid="3,4,5" data-win="4.96,5.17,5.85,6.06"><em>Sanity</em></span>
+
+    <!-- III · a sentence as a path: one thing leading to the next, faster each time. Each phrase stands on the
+         other side of the middle from the one before it, so the one leaving never lands on the one arriving;
+         the distance is the larger of a share of the screen and a share of the type, so a short wide window keeps it. -->
+    <p class="pl tw morph" style="--x:-7vw;--y:calc(-1 * max(10vh, .9em))" data-at="tunnel:0.085" data-hold=".04" data-k="2.5" data-out=".32">That’s why <br class="tb">a song</p>
+    <p class="pl tw morph it" style="--x:5vw;--y:max(10vh, .9em)" data-at="tunnel:0.175" data-hold=".04" data-k="2.5" data-out=".32">reminds us <br class="tb">of a smell</p>
+    <p class="pl tw morph" style="--x:-6vw;--y:calc(-1 * max(10vh, .9em))" data-at="tunnel:0.262" data-hold=".04" data-k="2.5" data-out=".32">of a taste</p>
+    <p class="pl tw morph it" style="--x:8vw;--y:max(10vh, .9em)" data-at="tunnel:0.345" data-hold=".04" data-k="2.5" data-out=".32">of a place</p>
+    <p class="pl tw morph" style="--x:-8vw;--y:calc(-1 * max(10vh, .9em))" data-at="tunnel:0.424" data-hold=".04" data-k="2.5" data-out=".32">of a story</p>
+    <p class="pl tw morph it" style="--x:4vw;--y:max(10vh, .9em)" data-at="tunnel:0.498" data-hold=".04" data-k="2.5" data-out=".32">of a person</p>
+    <p class="pl tw morph" style="--x:0vw;--y:calc(-1 * max(6vh, .55em))" data-at="tunnel:0.568" data-hold=".04" data-k="2.5" data-out=".32">of a dream.</p>
+
+  </div>
+</main>
+
+<div id="track" aria-hidden="true"></div>
+
+<div class="after">
+<section class="floor" id="floor" aria-labelledby="floor-h">
+  <div class="floor-in">
+    <h2 class="statement" id="floor-h">An enduring second mind where your thinking, files, and decisions compound into a living memory that stays with you, growing deeper through every project, model, and season.</h2>
+    
+    <div class="receipt">
+      <ul class="m"><li><span class="m-v">98.1%</span><span class="m-u">LongMemEval_S</span><span class="m-l">End-to-end QA accuracy</span><span class="m-c">Mir LongMemEval Benchmark Whitepaper, November 30, 2026, p.2 table; p.1 text. Confirmed December 1, 2026. Methods detail to follow.</span></li><li><span class="m-v">89.6%</span><span class="m-u">LongMemEval_M</span><span class="m-l">End-to-end QA accuracy</span><span class="m-c">Mir LongMemEval Benchmark Whitepaper, November 30, 2026, p.2 table; p.1 text. Confirmed December 1, 2026. Methods detail to follow.</span></li></ul>
+      <a class="go" href="research/"><span>The lab receipt</span><span class="go-k"><svg class="arr" viewBox="0 0 16 12" aria-hidden="true" focusable="false"><path d="M1 6h13M9.5 1.5 14 6l-4.5 4.5"/></svg></span></a>
+    </div>
+    <form class="wl" id="floor-form" novalidate data-empty="Enter your email address." data-invalid="That doesn’t look like an email address." data-sending="Sending…" data-done="You’re on the list." data-error="That didn’t go through. Try again in a moment." data-closed="Sign-up opens soon." data-name="Add your name.">
+      <div class="wl-f"><label for="wl-name">Name</label><input id="wl-name" name="name" type="text" autocomplete="name" required></div>
+      <div class="wl-f"><label for="wl-email">Email address</label><input id="wl-email" name="email" type="email" autocomplete="email" inputmode="email" autocapitalize="off" spellcheck="false" required placeholder="name@example.com" aria-describedby="wl-note"></div>
+      <div class="wl-hp" aria-hidden="true"><label for="wl-company">Company</label><input id="wl-company" name="company" type="text" tabindex="-1" autocomplete="off"></div>
+      <button class="wl-go" type="submit" disabled><span>Join the waitlist</span><span class="go-k"><svg class="arr" viewBox="0 0 16 12" aria-hidden="true" focusable="false"><path d="M1 6h13M9.5 1.5 14 6l-4.5 4.5"/></svg></span></button>
+      <p class="wl-note" id="wl-note" role="status" aria-live="polite">Sign-up opens soon.</p>
+      <p class="wl-priv">We read every note personally and never share your email or use it for marketing spam.</p>
+    </form>
+    <details class="drawer" id="how-it-works">
+      <summary><span class="pm" aria-hidden="true"></span><span>How It Works &amp; FAQ</span></summary>
+      <ul class="frows">
+        <li><details class="fsheet" id="what-you-get"><summary class="frow"><span class="row-n" aria-hidden="true">01</span><span class="row-t">What you get</span><span class="row-d">Your files and tools, any model, and a memory you own.</span><span class="row-m"><span class="m-v">4</span><span class="m-u">things</span></span><span class="go-k pm" aria-hidden="true"></span></summary><div class="sh"><div class="cap"><h4>Separating the Mind from the Model</h4><p>In every standard AI chat, model and persona are coupled as one: switch models, change chat windows, or stretch a thread too far, and the mind you were working with disappears. Mindgut decouples them: <strong>Mir</strong>, your continuous working partner, lives in the harness above any single provider’s weights, so your shared context, memory, and rhythm never reset.</p></div><div class="cap"><h4>Geometric Memory (No Scroll, No Filing Cabinet)</h4><p>Standard chats replay a full scroll from the top on every turn (spending tokens on what was already said), and RAG filing cabinets split your work into keyword fragments that only surface what you already know to ask for. Your <strong>Helix</strong> works like the strings inside an open grand piano with the sustain pedal down: play a note, and moments from four days or four months ago that share the same relational shape automatically ring back into the conversation, even with no shared keywords.</p></div><div class="cap"><h4>Hot-Swappable Engines Underneath</h4><p>Inside Mindgut, the foundation model beneath your work, spanning Claude, GPT, Gemini, and Grok, is completely interchangeable. Swap models between projects, turns, or whenever you choose. All models read from and write to the same memory, and Mir never skips a beat.</p></div><div class="cap"><h4>Wired Into Your Studio &amp; Desktop</h4><p>Mir isn’t trapped behind a browser copy-paste wall. With permission, she reads, writes, and executes across your local folders, Google Workspace, Slack, Adobe, Cinema 4D, QuickBooks, and a live browser. And she isn’t limited to preset connectors: with a Python sandbox, live terminal, and desktop control, she can drive almost any app on your machine and generate finished docs, PDFs, spreadsheets, visuals, and code right where you work.</p></div><div class="cap"><h4>Delegate Agents in the Background</h4><p>When a task needs heavy lifting, Mir can send out up to nine background agents at once to research, build code, or audit files in parallel. You never have to wait around in the main thread, and their trial-and-error scratch work never touches your shared memory—only the finished results.</p></div><div class="cap"><h4>Mapped by Structure, Never Guesswork</h4><p>Most AI tools read documents and spreadsheets in separate worlds—guessing with keywords and hallucinating connections across large file dumps. Mindgut does the opposite: it indexes unstructured prose (emails, contracts, clinical notes) and structured tables (ledgers, CSVs, databases) into a shared mathematical structure before the AI ever speaks, catching every contradiction with exact page, line, and row receipts.</p></div><div class="cap"><h4>A Private Digital Interior</h4><p>Until now, getting an AI to know your work meant pouring your proprietary strategy and thinking onto someone else’s servers—trapped behind a subscription wall and digested to train their next model. In Mindgut, your memory—your Helix—is a portable file you own and can download anytime. It never trains our platform or anyone else’s.</p></div></div></details></li>
+        <li><details class="fsheet" id="field-books"><summary class="frow"><span class="row-n" aria-hidden="true">02</span><span class="row-t">Three field books</span><span class="row-d">Science, operations and studio work, from inside the lab.</span><span class="row-m"><span class="m-v">3</span><span class="m-u">desks</span></span><span class="go-k pm" aria-hidden="true"></span></summary><div class="sh"><p class="sh-lead">Most continuity tools are built exclusively for software engineers working in a code terminal. Because we started as a multidisciplinary lab, we built Mindgut to hold complex work across every desk.</p><article class="book"><h4>Physical R&amp;D, Formulation &amp; Deep Science</h4><p class="ph">Months of research and development cannot live inside a disposable chat.</p><div class="wf"><div><span class="lab">Where Standard AI Broke for Us</span><p>When you bring a multi-month formulation to a transactional chatbot, it performs convincingly in the moment—and completely loses the shape of the whole. By week two, you are constantly reminding the machine of a pH boundary, a stability limit, or a clinical constraint you already ruled out.</p></div><div><span class="lab">Inside the Mindgut Lab</span><p>With Mindgut, our entire research history lives in one continuous memory, along with every study, spec sheet, and working draft we have ever touched. We never have to re-upload a file or even remember its name: we can simply ask Mir to “grab the document about stability testing,” and she brings it right back, no matter how far back in the conversation it is. While we work through a problem in the main window, background agents sweep dozens of studies and data tables in parallel. Months into a build, when a new change conflicts with a decision we made six weeks ago, Mir catches it before we even have to ask.</p></div></div></article><article class="book"><h4>Business Operations, Finance, and Deep Audits</h4><p class="ph">When the whole picture lives across thousands of files and spreadsheets, chat windows and keyword search fall apart.</p><div class="wf"><div><span class="lab">Where Standard AI Broke for Us</span><p>Every business is made up of thousands of documents, spreadsheets, emails, and financial records that build up over time and rarely sit in neat order. Even on a top-tier pro plan, standard AI tools hit upload limits before you can get a fraction of those files in, let alone look for patterns or analyze them together. Worse, when you finally get to an insight and keep working, that insight moves up the scroll and disappears. And while enterprise vaults can store thousands of files and run AI keyword searches or summaries, keyword search only finds what you already know to ask for. When you need something reliable across a whole business, standard tools fall short.</p></div><div><span class="lab">Inside the Mindgut Lab</span><p>We built Mindgut to hold the entire archive at once, mapping unstructured documents and structured spreadsheets into one shared mathematical system before a model ever speaks. Instead of relying on keywords or surface summaries, Mir reads the words and the numbers together to surface patterns, connections, and discrepancies across thousands of files automatically. Every insight stays locked in permanent memory with exact page, line, and row receipts, so nothing scrolls away and every analysis is reproducible from the ground up.</p></div></div></article><article class="book"><h4>Brand, Strategy, and Creative Studios</h4><p class="ph">Keeping the history and the point of view across every brand, project, and deadline.</p><div class="wf"><div><span class="lab">Where Transactional AI Breaks</span><p>Building a brand, a strategy, or a creative world is a living process of taste and judgment. When we worked with a standard chatbot every day for two months and asked to describe what we were building together, it handed back a generic summary that could have been written on day one. It flattened out nuance we had spent weeks sharpening. Every new window meant re-explaining our standards, our client, and the territory we already ruled out, with zero awareness of what was already decided yesterday.</p></div><div><span class="lab">Inside the Mindgut Lab</span><p>In our studio today, Mir holds the strategic thread, the voice and the full history of our work across every project and deadline at once. If we say “we have a meeting with the client tomorrow,” she already knows who they are, how many rounds we’ve shared, what they loved, and what they pushed back on. We can ask her to “grab the positioning doc from last month,” check “what else has been stacking up on our to-do list,” or pick up on a working draft from last week without missing a beat. And because she can work directly inside creative tools like Adobe and Cinema 4D, Mir can carry a direction straight from the strategy deck into the files we’re building.</p></div></div></article></div></details></li>
+        <li><a class="frow" href="research/"><span class="row-n" aria-hidden="true">03</span><span class="row-t">The lab receipt</span><span class="row-d">Every LongMemEval number, the paper, and the kit to check it.</span><span class="row-m"><span class="m-v">98.1%</span><span class="m-u">LongMemEval_S</span></span><span class="go-k"><svg class="arr" viewBox="0 0 16 12" aria-hidden="true" focusable="false"><path d="M1 6h13M9.5 1.5 14 6l-4.5 4.5"/></svg></span></a></li>
+        <li><details class="fsheet" id="questions"><summary class="frow"><span class="row-n" aria-hidden="true">04</span><span class="row-t">Question slips</span><span class="row-d">Questions we hear most, answered.</span><span class="row-m"><span class="m-v">1</span><span class="m-u">question</span></span><span class="go-k pm" aria-hidden="true"></span></summary><div class="sh"><details class="slip" id="q-access">
+  <summary><span>How do I get access to the lab right now?</span></summary>
+  <div class="slip-a"><p>Because we are a working lab rather than a mass-market token utility, we invite new practitioners in deliberate cohorts. Fill out the intake card on this page—or write to us directly at <a href="mailto:hello@mindgut.io">hello@mindgut.io</a>—and tell us about the living system, research question, or creative world you are holding across time.</p><p class="slip-l"><a href="#q-access">Link to this question</a></p></div>
+</details></div></details></li>
+      </ul>
+    </details>
+  </div>
+</section>
+<footer class="ft" id="footer">
+  <div class="ft-field">
+    <canvas class="ft-cv" data-seed="7" role="img" aria-label="A thermal field: the Helix."></canvas>
+    <div class="ft-bar" aria-hidden="true"><p class="lab">Mindgut · the Helix</p><canvas class="ft-cb"></canvas><div class="ft-ax"><span class="ft-mk"></span></div><div class="ft-tk"><span>0</span><span>.2</span><span>.4</span><span>.6</span><span>.8</span><span>1</span></div></div>
+  </div>
+  <div class="ft-in">
+    <a class="ft-logo is-iso" href="./"><img src="assets/brand/mindgut-isotype-on-black.svg" alt="Mindgut" width="44" height="43" loading="lazy"></a>
+    <nav class="ft-nav" aria-label="Footer"><a href="terms/">Terms</a><a href="privacy/">Privacy</a><a href="mailto:hello@mindgut.io">hello@mindgut.io</a></nav>
+    <details class="trust">
+      <summary><span>Data Trust</span></summary>
+      <ul><li>100% user ownership</li><li>Zero model training</li><li>$0 deterministic CPU indexing</li><li>Strict isolation with one-click export and delete</li></ul>
+    </details>
+    <p class="ft-att">MINDGUT™ · An IMPØSSIBLE Company</p>
+    <p class="ft-legal">© 2026 The Impøssible Outcomes Company. All rights reserved. Mindgut™ and Mir™ are trademarks of The Impøssible Outcomes Company. All third-party model, software, and benchmark names are trademarks of their respective owners; Mindgut is an independent architecture and is not affiliated with or endorsed by them.</p>
+  </div>
+</footer>
+</div>
+<a class="skip-intro" href="#floor" data-ev="nav"><span>Skip Intro</span><span aria-hidden="true">↓</span></a>
+
+<script src="src/landing/assets/logo.js"></script>
+<script src="src/landing/js/ramps.js"></script>
+<script src="src/landing/js/sdf.js"></script>
+<script src="src/landing/js/sprites.js"></script>
+<script src="src/landing/js/frag.js"></script>
+<script src="src/landing/js/field.js"></script>
+<script src="src/landing/js/chrome.js"></script>
+<script src="story/main.js"></script>
+<script src="src/landing/js/btn.js"></script>
+<script>window.MG_SITE = {"waitlist":{"endpoint":"https://qrrqlvxpglqwzydhdyth.supabase.co/functions/v1/waitlist","method":"POST","json":true,"open":false},"analytics":"https://qrrqlvxpglqwzydhdyth.supabase.co/functions/v1/event","path":""};</script>
+<script src="src/js/thermal.js" defer></script>
+<script src="src/js/site.js" defer></script>
+<script src="src/js/story-floor.js" defer></script>
+
+</body></html>

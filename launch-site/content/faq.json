@@ -1,0 +1,25 @@
+{
+  "groups": [
+    {
+      "id": "product",
+      "title": "Question slips",
+      "items": [
+        {
+          "slug": "access",
+          "question": "How do I get access to the lab right now?",
+          "answer": [
+            {
+              "type": "paragraph",
+              "text": "Because we are a working lab rather than a mass-market token utility, we invite new practitioners in deliberate cohorts. Fill out the intake card on this page—or write to us directly at [hello@mindgut.io](mailto:hello@mindgut.io)—and tell us about the living system, research question, or creative world you are holding across time."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "benchmark",
+      "title": "Benchmark questions",
+      "items": []
+    }
+  ]
+}

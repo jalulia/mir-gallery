@@ -1,0 +1,63 @@
+{
+  "what-you-get": {
+    "caps": [
+      {
+        "title": "Separating the Mind from the Model",
+        "body": "In every standard AI chat, model and persona are coupled as one: switch models, change chat windows, or stretch a thread too far, and the mind you were working with disappears. Mindgut decouples them: **Mir**, your continuous working partner, lives in the harness above any single provider’s weights, so your shared context, memory, and rhythm never reset."
+      },
+      {
+        "title": "Geometric Memory (No Scroll, No Filing Cabinet)",
+        "body": "Standard chats replay a full scroll from the top on every turn (spending tokens on what was already said), and RAG filing cabinets split your work into keyword fragments that only surface what you already know to ask for. Your **Helix** works like the strings inside an open grand piano with the sustain pedal down: play a note, and moments from four days or four months ago that share the same relational shape automatically ring back into the conversation, even with no shared keywords."
+      },
+      {
+        "title": "Hot-Swappable Engines Underneath",
+        "body": "Inside Mindgut, the foundation model beneath your work, spanning Claude, GPT, Gemini, and Grok, is completely interchangeable. Swap models between projects, turns, or whenever you choose. All models read from and write to the same memory, and Mir never skips a beat."
+      },
+      {
+        "title": "Wired Into Your Studio & Desktop",
+        "body": "Mir isn’t trapped behind a browser copy-paste wall. With permission, she reads, writes, and executes across your local folders, Google Workspace, Slack, Adobe, Cinema 4D, QuickBooks, and a live browser. And she isn’t limited to preset connectors: with a Python sandbox, live terminal, and desktop control, she can drive almost any app on your machine and generate finished docs, PDFs, spreadsheets, visuals, and code right where you work."
+      },
+      {
+        "title": "Delegate Agents in the Background",
+        "body": "When a task needs heavy lifting, Mir can send out up to nine background agents at once to research, build code, or audit files in parallel. You never have to wait around in the main thread, and their trial-and-error scratch work never touches your shared memory—only the finished results."
+      },
+      {
+        "title": "Mapped by Structure, Never Guesswork",
+        "body": "Most AI tools read documents and spreadsheets in separate worlds—guessing with keywords and hallucinating connections across large file dumps. Mindgut does the opposite: it indexes unstructured prose (emails, contracts, clinical notes) and structured tables (ledgers, CSVs, databases) into a shared mathematical structure before the AI ever speaks, catching every contradiction with exact page, line, and row receipts."
+      },
+      {
+        "title": "A Private Digital Interior",
+        "body": "Until now, getting an AI to know your work meant pouring your proprietary strategy and thinking onto someone else’s servers—trapped behind a subscription wall and digested to train their next model. In Mindgut, your memory—your Helix—is a portable file you own and can download anytime. It never trains our platform or anyone else’s."
+      }
+    ]
+  },
+  "field-books": {
+    "lead": "Most continuity tools are built exclusively for software engineers working in a code terminal. Because we started as a multidisciplinary lab, we built Mindgut to hold complex work across every desk.",
+    "books": [
+      {
+        "title": "Physical R&D, Formulation & Deep Science",
+        "headline": "Months of research and development cannot live inside a disposable chat.",
+        "broke_label": "Where Standard AI Broke for Us",
+        "broke": "When you bring a multi-month formulation to a transactional chatbot, it performs convincingly in the moment—and completely loses the shape of the whole. By week two, you are constantly reminding the machine of a pH boundary, a stability limit, or a clinical constraint you already ruled out.",
+        "inside_label": "Inside the Mindgut Lab",
+        "inside": "With Mindgut, our entire research history lives in one continuous memory, along with every study, spec sheet, and working draft we have ever touched. We never have to re-upload a file or even remember its name: we can simply ask Mir to “grab the document about stability testing,” and she brings it right back, no matter how far back in the conversation it is. While we work through a problem in the main window, background agents sweep dozens of studies and data tables in parallel. Months into a build, when a new change conflicts with a decision we made six weeks ago, Mir catches it before we even have to ask."
+      },
+      {
+        "title": "Business Operations, Finance, and Deep Audits",
+        "headline": "When the whole picture lives across thousands of files and spreadsheets, chat windows and keyword search fall apart.",
+        "broke_label": "Where Standard AI Broke for Us",
+        "broke": "Every business is made up of thousands of documents, spreadsheets, emails, and financial records that build up over time and rarely sit in neat order. Even on a top-tier pro plan, standard AI tools hit upload limits before you can get a fraction of those files in, let alone look for patterns or analyze them together. Worse, when you finally get to an insight and keep working, that insight moves up the scroll and disappears. And while enterprise vaults can store thousands of files and run AI keyword searches or summaries, keyword search only finds what you already know to ask for. When you need something reliable across a whole business, standard tools fall short.",
+        "inside_label": "Inside the Mindgut Lab",
+        "inside": "We built Mindgut to hold the entire archive at once, mapping unstructured documents and structured spreadsheets into one shared mathematical system before a model ever speaks. Instead of relying on keywords or surface summaries, Mir reads the words and the numbers together to surface patterns, connections, and discrepancies across thousands of files automatically. Every insight stays locked in permanent memory with exact page, line, and row receipts, so nothing scrolls away and every analysis is reproducible from the ground up."
+      },
+      {
+        "title": "Brand, Strategy, and Creative Studios",
+        "headline": "Keeping the history and the point of view across every brand, project, and deadline.",
+        "broke_label": "Where Transactional AI Breaks",
+        "broke": "Building a brand, a strategy, or a creative world is a living process of taste and judgment. When we worked with a standard chatbot every day for two months and asked to describe what we were building together, it handed back a generic summary that could have been written on day one. It flattened out nuance we had spent weeks sharpening. Every new window meant re-explaining our standards, our client, and the territory we already ruled out, with zero awareness of what was already decided yesterday.",
+        "inside_label": "Inside the Mindgut Lab",
+        "inside": "In our studio today, Mir holds the strategic thread, the voice and the full history of our work across every project and deadline at once. If we say “we have a meeting with the client tomorrow,” she already knows who they are, how many rounds we’ve shared, what they loved, and what they pushed back on. We can ask her to “grab the positioning doc from last month,” check “what else has been stacking up on our to-do list,” or pick up on a working draft from last week without missing a beat. And because she can work directly inside creative tools like Adobe and Cinema 4D, Mir can carry a direction straight from the strategy deck into the files we’re building."
+      }
+    ]
+  }
+}

@@ -1,0 +1,74 @@
+name: Launch site build
+
+# Builds the Mindgut launch site from launch-site/content and commits the generated pages.
+# On pull requests it only builds and checks.
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'launch-site/content/**'
+      - 'launch-site/src/**'
+      - 'launch-site/build/**'
+      - '.github/workflows/launch-site-build.yml'
+  pull_request:
+    paths:
+      - 'launch-site/**'
+      - 'tools/protect.mjs'
+      - 'supabase/migrations/2026120100*_launch_site*.sql'
+      - 'supabase/functions/**'
+      - '.github/workflows/launch-site-build.yml'
+  workflow_dispatch:
+
+concurrency:
+  group: launch-site-build
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: launch-site/build/package-lock.json
+      - name: Install
+        working-directory: launch-site/build
+        run: npm ci
+      - name: Build
+        working-directory: launch-site/build
+        run: node build.mjs
+      - name: Check content, figures, links and plaintext
+        working-directory: launch-site/build
+        run: node check.mjs
+      - name: Check the database access rules
+        working-directory: launch-site/build
+        run: node rls.test.mjs
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - name: Type-check the functions
+        working-directory: supabase/functions
+        run: deno check waitlist/index.ts event/index.ts health/index.ts team-admin/index.ts publish/index.ts publish-status/index.ts
+      - name: Run the public functions against a stand-in database
+        working-directory: launch-site/build
+        run: node functions.test.mjs
+      - name: Check links across the built site
+        working-directory: launch-site
+        run: npx --prefix build linkinator . --config build/linkinator.config.json
+      - name: Commit the generated pages
+        if: github.event_name != 'pull_request'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add launch-site/index.html launch-site/build.json launch-site/story launch-site/research launch-site/essays launch-site/terms launch-site/privacy
+          if git diff --cached --quiet; then
+            echo "Generated pages are current."
+          else
+            git commit -m "Build launch site pages"
+            git push
+          fi

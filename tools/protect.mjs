@@ -6,7 +6,7 @@ const [mode,input,output]=process.argv.slice(2);
 if(!['encrypt','decrypt'].includes(mode)||!input||!output)throw Error('Usage: node tools/protect.mjs encrypt|decrypt INPUT_DIR OUTPUT_DIR (password on stdin)');
 let password='';for await(const chunk of process.stdin)password+=chunk;password=password.replace(/\r?\n$/,'');if(!password)throw Error('Password required');
 const salt=Buffer.from('mir-gallery-shared-library-2026-v1'),iterations=600000,key=pbkdf2Sync(password,salt,iterations,32,'sha256');password='';
-async function walk(dir){const files=[];for(const entry of await readdir(dir,{withFileTypes:true})){if(entry.name==='.git')continue;const p=resolve(dir,entry.name);if(entry.isDirectory())files.push(...await walk(p));else if(p.endsWith('.html'))files.push(p)}return files}
+async function walk(dir){const files=[];for(const entry of await readdir(dir,{withFileTypes:true})){if(entry.name==='.git'||entry.name==='launch-site')continue;const p=resolve(dir,entry.name);if(entry.isDirectory())files.push(...await walk(p));else if(p.endsWith('.html'))files.push(p)}return files}
 const template=await readFile(new URL('./access-template.txt',import.meta.url),'utf8');
 let count=0;
 for(const file of await walk(resolve(input))){let html=await readFile(file,'utf8');const path=relative(resolve(input),file),dest=resolve(output,path);await mkdir(dirname(dest),{recursive:true});

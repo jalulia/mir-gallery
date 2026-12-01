@@ -1,0 +1,85 @@
+{
+  "site_name": "Mindgut",
+  "nav": [
+    {
+      "label": "Story",
+      "target": "#hero"
+    },
+    {
+      "label": "What It Is",
+      "target": "#floor"
+    },
+    {
+      "label": "Research",
+      "target": "research/"
+    },
+    {
+      "label": "Field Notes",
+      "target": "essays/"
+    },
+    {
+      "label": "Sign In",
+      "target": "login"
+    },
+    {
+      "label": "Join Waitlist",
+      "target": "#floor-form",
+      "cta": true
+    }
+  ],
+  "login_href": "https://mindgut.io/login",
+  "contact_email": "hello@mindgut.io",
+  "footer_attribution": "MINDGUT™ · An IMPØSSIBLE Company",
+  "footer_legal": "© 2026 The Impøssible Outcomes Company. All rights reserved. Mindgut™ and Mir™ are trademarks of The Impøssible Outcomes Company. All third-party model, software, and benchmark names are trademarks of their respective owners; Mindgut is an independent architecture and is not affiliated with or endorsed by them.",
+  "footer_links": [
+    {
+      "label": "Terms",
+      "target": "terms/"
+    },
+    {
+      "label": "Privacy",
+      "target": "privacy/"
+    }
+  ],
+  "footer_field": {
+    "caption": "Mindgut · the Helix",
+    "seed": 7
+  },
+  "data_trust": {
+    "label": "Data Trust",
+    "points": [
+      "100% user ownership",
+      "Zero model training",
+      "$0 deterministic CPU indexing",
+      "Strict isolation with one-click export and delete"
+    ]
+  },
+  "waitlist": {
+    "endpoint": "https://qrrqlvxpglqwzydhdyth.supabase.co/functions/v1/waitlist",
+    "method": "POST",
+    "json": true,
+    "open": false
+  },
+  "auto_reply": {
+    "from": "hello@mindgut.io",
+    "subject": "You’re on the list.",
+    "body": "You’re on the list.\n\nWant to skip the line? Reply with what you’re building.\n\nThe whitepaper: {research_url}\nField Notes: {essays_url}\n"
+  },
+  "analytics": {
+    "endpoint": "https://qrrqlvxpglqwzydhdyth.supabase.co/functions/v1/event",
+    "events": [
+      "load",
+      "floor_or_nav",
+      "waitlist"
+    ]
+  },
+  "indexing": false,
+  "canonical_origin": "",
+  "social_image": null,
+  "kit": {
+    "label": "Get the verification kit",
+    "href": "https://github.com/The-Impossible-Outcomes-Co/mindgut-longmemeval-verification",
+    "public": false
+  },
+  "reviewers": []
+}

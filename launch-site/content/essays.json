@@ -1,0 +1,46 @@
+{
+  "title": "Field Notes",
+  "seo": {
+    "title": "Field Notes · Mindgut",
+    "description": "The long essays and the technical papers from the Mindgut lab."
+  },
+  "items": [
+    {
+      "slug": "the-islands-and-the-sea",
+      "kicker": "Note 01",
+      "title": "The Islands and the Sea",
+      "dek": "Why isolated minds stall—and what happens when they share a medium",
+      "status": "forthcoming",
+      "date": null,
+      "authors": [],
+      "hero": null,
+      "body": []
+    },
+    {
+      "slug": "exosomatic-continual-learning",
+      "kicker": "Note 02",
+      "title": "Exosomatic Continual Learning",
+      "dek": "Why 3D geometric Helices beat flat vector RAG and stateless chat scrolls",
+      "status": "forthcoming",
+      "date": null,
+      "authors": [],
+      "hero": null,
+      "body": []
+    },
+    {
+      "slug": "deterministic-amalgam-auditing",
+      "kicker": "Note 03",
+      "title": "Deterministic Amalgam Auditing",
+      "dek": "Fusing messy human prose and rigid financial ledgers in one geometry",
+      "status": "forthcoming",
+      "date": null,
+      "authors": [],
+      "hero": null,
+      "body": []
+    }
+  ],
+  "labels": {
+    "forthcoming": "Forthcoming",
+    "read": "Read"
+  }
+}

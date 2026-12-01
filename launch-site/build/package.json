@@ -1,0 +1,25 @@
+{
+  "name": "mindgut-launch-site-build",
+  "private": true,
+  "type": "module",
+  "description": "Static build and checks for the Mindgut launch site.",
+  "scripts": {
+    "build": "node build.mjs",
+    "check": "node check.mjs",
+    "check:launch": "node check.mjs --launch",
+    "links": "linkinator ../ --config linkinator.config.json",
+    "test": "node test.mjs",
+    "shots": "node shots.mjs",
+    "test:rls": "node rls.test.mjs",
+    "test:workroom": "node workroom.test.mjs",
+    "test:functions": "node functions.test.mjs"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
+    "@electric-sql/pglite": "0.6.1",
+    "@fontsource-variable/montserrat": "5.3.0",
+    "@supabase/supabase-js": "2.120.0",
+    "linkinator": "8.1.0",
+    "playwright-core": "1.65.2"
+  }
+}
