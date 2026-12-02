@@ -1313,10 +1313,11 @@ vec3 sPaper(vec2 p, float pr, float gr, float w0){
 
 /* ---------- VIII. counts printed as dots, dropped onto a baseline ----------
    The bars print as PL-154 prints its counts, at Julia's preset (stipple-strand dpx 5, cell .794, den .605),
-   in its own inks: dark green, purple for the bar the figure names, teal for recall. */
-const vec3 PL_DG = vec3(0.043, 0.231, 0.173);   /* #0B3B2C */
-const vec3 PL_PU = vec3(0.478, 0.173, 1.000);   /* #7A2CFF */
-const vec3 PL_TE = vec3(0.071, 0.647, 0.529);   /* #12A587 */
+   in one ramp of the brand's greens (the waitlist button's, btn.js): deep green for answers, a light sage for
+   recall, and the brand lime for the bar the figure names. */
+const vec3 PL_DG = vec3(0.078, 0.388, 0.227);   /* #14633A, answers and the chart's rules */
+const vec3 PL_PU = vec3(0.651, 0.808, 0.118);   /* #A6CE1E, the bar the figure names */
+const vec3 PL_TE = vec3(0.498, 0.749, 0.557);   /* #7FBF8E, recall */
 /* PL-154's screen, read in its deck's own units (a deck unit is a CSS px here; the preset was set where a unit is
    3 device px): square cells of 3 x .794 units (4.76 device px at a ratio of 2); a cell whose center is on the bar
    prints 3 x .605 x d dots, d .72 in the body and .98 in the top row; each dot is a square of whole device pixels,

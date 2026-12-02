@@ -111,10 +111,17 @@ body.ready #gl { opacity: 1; }
 .ch i { display: inline-block; font-style: inherit; }
 /* the opening line is simply there */
 .hero-lead {
-  /* the lead-in: Regular and about half its Archivo size, so the top-left corner holds the small mark, air, then one
-     quiet line; it always clears the bar (2.4vh + 42px) by at least 28px */
-  left: max(3.3vw, var(--gl)); top: max(10.4vh, calc(2.4vh + 70px)); white-space: nowrap; color: var(--white);
-  font-size: clamp(16px, min(2.9 * var(--U), 2.4vw), 32px); font-weight: 400; letter-spacing: -.02em; line-height: 1;
+  /* The lead-in belongs to the title, not to the bar: it sits on "Remember", a third of its own size above the
+     title's cap height, and starts on the R's stem, so the corner reads as the mark alone, open space, then one
+     group (the question and its word). Placed from the title's own size (--hf, as .hero-title sets it) and
+     Montserrat's metrics: a line-height of .8 puts the title's cap top .0585 em under its box; the lead's baseline
+     sits .8585 em into its box and its descenders .2 em under that. */
+  --hf: calc(clamp(76px, min(19.5vw, 37.7 * var(--U)), 415px) * 0.87);
+  --hl: clamp(17px, min(3.1 * var(--U), 2.5vw), 34px);
+  left: calc(max(3vw, var(--gl)) + .085 * var(--hf) - .075 * var(--hl));
+  top: calc(17.4vh + .0585 * var(--hf) - 1.39 * var(--hl));
+  white-space: nowrap; color: var(--white);
+  font-size: var(--hl); font-weight: 400; letter-spacing: -.015em; line-height: 1;
 }
 .hero-lead span { display: inline-block; }
 
@@ -210,10 +217,13 @@ body.ready #gl { opacity: 1; }
 /* ---------- VIII: the count ---------- */
 .st-big {
   left: max(4vw, var(--gl)); top: 9vh; color: var(--ink); white-space: nowrap;
-  font-family: var(--serif); font-size: calc(min(40vh, 31vw) * 0.9); font-weight: 500; line-height: .85; letter-spacing: -.045em;
+  font-family: var(--serif); font-size: calc(min(40vh, 31vw) * 0.9); font-weight: 700; line-height: .85; letter-spacing: -.045em;
   font-variant-numeric: tabular-nums; min-width: 1em; min-height: .85em;
 }
 .st-big b { display: inline-block; font-weight: inherit; transform-origin: 0 100%; }
+/* the percent sign: small, raised, a weight lighter, as on Research and the Floor */
+.st-big { font-variant-numeric: proportional-nums lining-nums; }   /* the figure changes whole, never digit by digit, so it sets proportional */
+.st-big .pct { font-weight: 500; font-size: .5em; letter-spacing: -.02em; vertical-align: .78em; margin-left: .03em; }
 .st-big b.hit { animation: arrive .26s linear; }
 /* the figure is printed at its size as the last row of its bar lands: in from its foot up, never moved or scaled */
 @keyframes arrive {
@@ -261,7 +271,9 @@ br.tb { display: none; }
 .t-copy .cove-title h2 { font-size: calc(clamp(28px, min(8.9 * var(--U), (100vw - var(--rg) - var(--gl)) / 9.3), 108px) * 0.8); line-height: .98; }
 /* the count: the heading on the left, the figure on the right, the source under the heading */
 .t-copy .st-head { left: max(4.5vw, var(--gl), calc(50vw - 88 * var(--U))); right: auto; text-align: left; top: max(var(--band), calc(50% - 39 * var(--U))); }
-.t-copy .st-big { left: auto; right: max(var(--rg), calc(50vw - 88 * var(--U))); top: max(var(--band), calc(50% - 40 * var(--U))); text-align: right; font-size: calc(min(24.4 * var(--U), 27vh, (100vw - 4.5vw - var(--rg) - 30px) * .1568) * 0.9); }
+.t-copy .st-big { left: auto; right: max(var(--rg), calc(50vw - 88 * var(--U))); top: var(--st-big-top, max(var(--band), calc(50% - 40 * var(--U)))); text-align: right; font-size: var(--st-big-size, calc(min(24.4 * var(--U), 27vh, (100vw - 4.5vw - var(--rg) - 30px) * .1568) * 0.9)); }
+/* on a tall screen the figure stands under the heading (main.js, layStats), sized as before */
+.tall .t-copy .st-big { --st-big-size: initial; --st-big-top: initial; }
 /* side by side at the top, the heading and the figure share the width left between the gutters, as at 16:9 */
 .t-copy .st-head h2 { font-size: calc(clamp(30px, min(10.06 * var(--U), (100vw - 4.5vw - var(--rg) - 30px) * .0648), 124px) * 0.89); }
 /* VIII on a tall screen: the heading, the figure under it, then the rows of results on a phone, and the bars,
@@ -648,7 +660,7 @@ html:not(.js) .read #hero, .static .read #hero { justify-content: flex-start; }
 .chart { position: fixed; inset: 0; z-index: 2; pointer-events: none; display: none; color: var(--ink); font-family: var(--mono); }
 .chart > div { position: absolute; left: 0; top: 0; }
 .ch-lab, .ch-val, .ch-tick, .ch-meta, .ch-row { pointer-events: auto; user-select: text; -webkit-user-select: text; }
-.ch-val { font-family: var(--serif); font-weight: 500; line-height: 1; white-space: nowrap; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.ch-val { font-family: var(--serif); font-weight: 700; line-height: 1; white-space: nowrap; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
 .ch-lab { text-align: center; line-height: 1.3; }
 .ch-top { font-size: 12px; font-weight: 500; }
 .ch-sub { font-size: 11px; font-weight: 400; }
@@ -658,8 +670,8 @@ html:not(.js) .read #hero, .static .read #hero { justify-content: flex-start; }
 .ch-tick { font-family: var(--serif); font-size: 11px; line-height: 1; opacity: .7; font-variant-numeric: tabular-nums; }
 .ch-meta { display: flex; gap: 1.4em; align-items: center; font-size: 11px; white-space: nowrap; }
 .ch-meta:empty { display: none; }
-.ch-key::before { content: ""; display: inline-block; width: 8px; height: 8px; margin-right: .5em; background: #0b3b2c; }
-.ch-key[data-ink="recall"]::before { background: #12a587; }
+.ch-key::before { content: ""; display: inline-block; width: 8px; height: 8px; margin-right: .5em; background: #14633a; }
+.ch-key[data-ink="recall"]::before { background: #7fbf8e; }
 .ch-link { color: inherit; pointer-events: auto; }
 .ch-rows { display: none; }
 .t-copy .st-head p.mono { opacity: 1; }

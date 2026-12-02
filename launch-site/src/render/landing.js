@@ -24,10 +24,11 @@ export const LANDING_CHANGES = [
   'the film’s scripts load through src/js/story-load.js: at once on the story’s own addresses, and on a Floor address only when the reader scrolls up or chooses Story',
   'styles.css (edited in the source, December 2026): Montserrat in place of Archivo (--serif). Display and headlines Medium 500, body Regular 400, emphasis SemiBold 600 (never italic), labels SemiBold caps tracked .12 em. Each headline held to a width is its original clamp times its measured Montserrat ratio, so its lines break as they did',
   'styles.css: no text-stroke anywhere; .t-copy .ew.stk and .t-copy .night.stk are gone (their outline fattened the letters and closed the “e”)',
-  'styles.css: the opener’s lead is Regular, about half its old size (16 to 32 px), and always clears the bar; the mark in the top bar is 26 to 32 px tall (was 34 to 46) on every page, so the top-left corner is not crowded or heavy',
+  'styles.css: the opener’s lead belongs to the title: Regular, 17 to 34 px, set just above “Remember” and on its R’s stem, so the corner holds the mark alone and the question groups with its word; the mark in the top bar is 26 to 32 px tall (was 34 to 46) on every page',
   'js/chrome.js: the sky lines are lettered in Montserrat ExtraBold 800 (were Archivo Black Expanded); 800, not Medium, so the chrome keeps the mass its bevel needs',
   'js/main.js: “In code.” on the park’s board is a Montserrat SemiBold caps label (was JetBrains Mono)',
-  'styles.css: the percentages (the count, the bars’ values, the scale) are Montserrat Medium, the count at .9 of its size so it holds its place; the count’s source line, the bars’ names and the sheet’s digits stay in JetBrains Mono, by decision',
+  'styles.css, js/main.js: the percentages are Montserrat: the count Bold with its % small and raised (as on Research and the Floor), the bars’ values Bold, the scale Medium. On a wide screen the count’s cap height spans the heading’s cap top to its source line’s last baseline (layStatsWide). The count’s source line, the bars’ names and the sheet’s digits stay in JetBrains Mono, by decision',
+  'js/frag.js, js/main.js: the chart’s inks are one ramp of the brand’s greens (answers #14633A, recall #7FBF8E, the bar the figure names #A6CE1E), in place of dark green, teal and purple; the cove’s posts and the rail’s dot follow',
 ];
 
 /* The text every field shipped with. An anchor is a target's markup set with these. */

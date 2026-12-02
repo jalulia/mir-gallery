@@ -79,7 +79,7 @@
     { id: 'eye', at: 'eye:0.30', color: '#f6ef22' },
     { id: 'paper', at: 'paper:+1.05', color: '#b82d8a' },
     { id: 'picture', at: 'paper:0.80', color: '#b6e654', css: 'var(--lime)' },
-    { id: 'stats', at: 'stats:0.45', color: '#7a2cff' },
+    { id: 'stats', at: 'stats:0.45', color: '#14633a' },   /* the chart's deep green (its lime is the scene before's) */
     { id: 'cove', at: 'cove:0.40', color: '#1442bf' },
   ];
 
@@ -562,7 +562,7 @@
   const CHART = { HH: 0.4 };
   function layStats() {
     CHART.HH = Math.min(0.40, hy * 0.8);
-    if (!LAY.on) return;
+    if (!LAY.on) { layStatsWide(); return; }
     const head = $('#stage .st-head'), big = $('#stage .st-big');
     if (!head || !big) return;
     const fy = head.offsetTop + head.offsetHeight + Math.max(10, 0.012 * H);
@@ -579,6 +579,26 @@
       above += 14 + rh;
     } else above += 24;
     CHART.HH = clamp((H - 0.17 * U - above - 28) / U, Math.min(0.40, hy * 0.8), hy * 0.95);
+  }
+  /* On a wide screen the heading block (the heading over its source line) and the figure beside it are one band:
+     the figure's cap height runs from the heading's cap top to the source line's last baseline, so the two share a
+     top and a foot. Montserrat's caps stand .70 em; its ascent is .968 em and its descent .251 em; JetBrains Mono's
+     are 1.02 and .30. The figure is never wider than the room right of the heading block allows. */
+  function layStatsWide() {
+    const head = $('#stage .st-head'), big = $('#stage .st-big');
+    if (!head || !big) return;
+    const h2 = head.querySelector('h2'), src = head.querySelector('p.mono');
+    if (!h2 || !src) return;
+    const px = (el, k) => parseFloat(getComputedStyle(el)[k]) || 0;
+    const f2 = px(h2, 'fontSize'), l2 = px(h2, 'lineHeight') || f2;
+    const capTop = head.offsetTop + h2.offsetTop + (l2 - 1.219 * f2) / 2 + 0.268 * f2;
+    const fs = px(src, 'fontSize'), ls = px(src, 'lineHeight') || fs * 1.45;
+    const base = head.offsetTop + src.offsetTop + src.offsetHeight - (ls - 1.32 * fs) / 2 - 0.30 * fs;
+    let F = (base - capTop) / 0.70;
+    const room = W - (head.offsetLeft + head.offsetWidth) - railGutter() - Math.max(40, 0.04 * W);
+    F = Math.max(48, Math.min(F, room / 2.55));
+    root.style.setProperty('--st-big-size', F.toFixed(1) + 'px');
+    root.style.setProperty('--st-big-top', (capTop - 0.0835 * F).toFixed(1) + 'px');
   }
   /* On a tall screen each of II's figures and the words that go with it are one group, set in the middle of the
      screen below the band: the figure as large as the screen allows once its words have their room. The words'
@@ -1120,7 +1140,10 @@
   const bigEl = $('#big');
   /* the figure is printed at its size, from its foot up, as the last row of its bar lands */
   function setBig(i, arrive) {
-    bigEl.textContent = i < 0 ? '' : count(i);
+    /* the figure, and its percent sign set small and raised as the interiors set theirs (.pct) */
+    const t = i < 0 ? '' : count(i);
+    bigEl.textContent = t.replace(/%$/, '');
+    if (/%$/.test(t)) { const pc = document.createElement('span'); pc.className = 'pct'; pc.textContent = '%'; bigEl.appendChild(pc); }
     if (arrive) { bigEl.classList.remove('hit'); void bigEl.offsetWidth; bigEl.classList.add('hit'); }
   }
   /* Once the scroll passes its mark a bar fills: its dots fall down their columns and stack to the count, row by
