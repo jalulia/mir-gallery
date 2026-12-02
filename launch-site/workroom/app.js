@@ -3,6 +3,7 @@
 import { assemble, pages } from '../src/render/assemble.js';
 import { LANDING_FIELDS } from '../src/render/landing.js';
 import { SCHEMAS, validate } from '../src/render/schemas.js';
+import { labelFor, labelText } from './labels.js';
 
 const CFG = window.WORKROOM || {};
 /* ?device opens the Workroom on this device only, with no sign-in: for trying it out. It cannot publish. */
@@ -14,6 +15,7 @@ const WIDTHS = [1440, 820, 390];
 const $ = (s, r = document) => r.querySelector(s);
 
 /* ---------- small DOM helper ---------- */
+let dialogNumber=0;
 function h(tag, attrs, ...kids) {
   const el = document.createElement(tag);
   for (const [k, v] of Object.entries(attrs || {})) {
@@ -22,6 +24,7 @@ function h(tag, attrs, ...kids) {
     else if (k === 'value') el.value = v; else if (k === 'checked') el.checked = v; else el.setAttribute(k, v === true ? '' : v);
   }
   for (const kid of kids.flat()) if (kid != null && kid !== false) el.append(kid.nodeType ? kid : document.createTextNode(String(kid)));
+  if(tag==='dialog'){const heading=el.querySelector('h2');if(heading){heading.id ||= `workroom-dialog-${++dialogNumber}`;el.setAttribute('aria-labelledby',heading.id);}else el.setAttribute('aria-label','Jump to');}
   return el;
 }
 const clone = (x) => JSON.parse(JSON.stringify(x));
@@ -39,10 +42,10 @@ const DOCS = [
   { id: 'legal-terms', title: 'Terms', section: 'Pages' },
   { id: 'legal-privacy', title: 'Privacy', section: 'Pages' },
   { id: 'essays', title: 'Field Notes', section: 'Essays' },
-  { id: 'faq', title: 'Questions', section: 'FAQ' },
+  { id: 'faq', title: 'Questions', section: 'Questions' },
   { id: 'settings', title: 'Settings', section: 'Settings' },
 ];
-const SECTIONS = ['Pages', 'Essays', 'Whitepaper', 'FAQ', 'Figures', 'Downloads', 'Media', 'Inbox', 'Analytics', 'Settings', 'Team', 'Activity'];
+const SECTIONS = ['Pages', 'Essays', 'Whitepaper', 'Questions', 'Figures', 'Downloads', 'Media', 'Inbox', 'Analytics', 'Settings', 'Team', 'Activity'];
 const LIVE_PAGES = [
   { path: '', title: 'Landing and Floor', docs: ['landing', 'sheets', 'faq', 'settings'] },
   { path: 'research/', title: 'Research', docs: ['research', 'faq', 'settings'] },
@@ -55,8 +58,9 @@ const LIVE_PAGES = [
 const S = {
   me: null, view: 'live', page: '', doc: 'landing', section: 'Pages', field: null, width: 1440,
   docs: new Map(),          /* id → { id, title, draft, version, live, liveAt, liveBy, status } */
-  figures: [], liveFigures: [], media: [], downloads: [],
-  sources: null, save: { state: 'saved', at: null }, looked: new Set(), job: null, raw: false,
+  figures: [], liveFigures: [], media: [], liveMedia: [], downloads: [], liveDownloads: [],
+  preview: innerWidth >= 1280, previewUser: false, navOpen: false, allFields: false, fieldDoc: null, expanded: new Set(), checks: new Map(),
+  sources: null, save: { state: 'saved', at: null }, job: null, raw: false,
 };
 
 /* ---------- the store: the team database, or this device ---------- */
@@ -70,10 +74,12 @@ async function fetchJson(path) { const r = await fetch(SITE + path, { cache: 'no
 
 const store = {
   async load() {
-    const ids = [...DOCS.map((d) => d.id)];
-    const live = Object.fromEntries(await Promise.all(ids.map(async (id) => [id, await fetchJson(`content/${id}.json`)])));
+    const manifest=await fetchJson('build.json');
+    const extra=[...Object.keys(manifest?.documents||{}),...(!TEAM?local.read('ui-whitepapers')||[]:[])].filter(id=>/^whitepaper-[a-z0-9.-]+$/.test(id));
+    const ids = [...new Set([...DOCS.map(d=>d.id),...extra])];
+    const live = Object.fromEntries(await Promise.all(ids.map(async (id) => [id, !DOCS.some(d=>d.id===id)&&!manifest?.documents?.[id]?null:await fetchJson(`content/${id}.json`)])));
     const rows = TEAM ? ((await sb.from('documents').select('*')).data || []) : [];
-    for (const row of rows) if (!ids.includes(row.id)) { ids.push(row.id); live[row.id] = await fetchJson(`content/${row.id}.json`); }
+    for (const row of rows) if (!ids.includes(row.id)) { ids.push(row.id); live[row.id] = manifest?.documents?.[row.id] ? await fetchJson(`content/${row.id}.json`) : null; }
     for (const id of ids) {
       const meta = DOCS.find((d) => d.id === id) || { id, title: id, section: id.startsWith('whitepaper-') ? 'Whitepaper' : 'Pages' };
       let row = rows.find((r) => r.id === id);
@@ -82,7 +88,7 @@ const store = {
         row = ins.data;
       }
       const kept = TEAM ? null : local.read(id);
-      S.docs.set(id, { ...meta, title: row?.title || meta.title, draft: clone(row?.draft ?? kept?.draft ?? live[id] ?? {}), version: row?.draft_version ?? kept?.version ?? 1,
+      S.docs.set(id, { ...meta, title: row?.title || kept?.draft?.title || meta.title, draft: clone(row?.draft ?? kept?.draft ?? live[id] ?? {}), version: row?.draft_version ?? kept?.version ?? 1,
         live: live[id], liveAt: row?.published_at || null, liveBy: row?.published_by || null, status: row?.status || 'draft', savedBy: row?.draft_updated_by || null });
       S.docs.get(id).snap = JSON.stringify(S.docs.get(id).draft);
     }
@@ -95,9 +101,12 @@ const store = {
         figs = (await sb.from('figures').select('*').order('key')).data || [];
       }
       S.figures = figs.length ? figs : liveFigs;
-      S.media = (await sb.from('media').select('*').eq('archived', false)).data || [];
-      S.downloads = (await sb.from('downloads').select('*').eq('archived', false)).data || [];
+      S.media = (await sb.from('media').select('*')).data || [];
+      S.downloads = (await sb.from('downloads').select('*')).data || [];
     } else { S.figures = local.read('figures')?.figures || liveFigs; S.downloads = local.read('downloads')?.items || []; }
+    S.liveMedia=manifest?.documents?.media?(await fetchJson('content/media.json'))?.items||[]:[];
+    S.liveDownloads=manifest?.documents?.downloads?(await fetchJson('content/downloads.json'))?.items||[]:[];
+    syncPages();
     S.sources = { landing: await (await fetch(SITE + 'src/landing/index.html')).text(), main: await (await fetch(SITE + 'src/landing/js/main.js')).text(), field: await (await fetch(SITE + 'src/landing/js/field.js')).text(), isotype: await (await fetch(SITE + 'assets/brand/mindgut-isotype-positive.svg')).text() };
   },
   /* a save names the version it started from; if someone saved first, the database refuses it */
@@ -118,7 +127,7 @@ function contentSet(which) {
   const docs = {};
   for (const d of S.docs.values()) { const v = which === 'live' ? d.live : d.draft; if (v) docs[d.id] = v; }
   docs.figures = { figures: which === 'live' ? S.liveFigures : S.figures };
-  docs.media = { items: S.media }; docs.downloads = { items: S.downloads };
+  docs.media = { items: S.media.filter(m=>!m.archived) }; docs.downloads = { items: (which==='live'?S.liveDownloads:S.downloads).filter(d=>!d.archived) };
   return docs;
 }
 function render(which) {
@@ -130,7 +139,8 @@ function render(which) {
 const FIG_FIELDS = ['label', 'value', 'display', 'unit', 'split', 'metric', 'reader_model', 'n_correct', 'n_total', 'source', 'locator', 'status', 'details_pending', 'notes'];
 const figShape = (list) => Object.fromEntries((list || []).map((f) => [f.key, Object.fromEntries(FIG_FIELDS.map((k) => [k, f[k] ?? null]))]));
 const registry = () => ({ id: 'figures', title: 'Figures', registry: true, draft: figShape(S.figures), live: figShape(S.liveFigures), status: 'published' });
-const changed = () => { const docs = [...S.docs.values()].filter((d) => d.live ? !same(d.draft, d.live) : Object.keys(d.draft).length > 0); const r = registry(); return same(r.draft, r.live) ? docs : [...docs, r]; };
+const downloadShape=list=>Object.fromEntries(list.filter(d=>!d.archived).map(d=>[d.slug,Object.fromEntries(['title','kind','version','date','file','release_url','bytes','sha256','archived'].map(k=>[k,k==='file'&&d.file&&!d.file.startsWith('downloads/')?`downloads/${d.slug}/${d.file.split('/').pop()}`:d[k]??(k==='archived'?false:null)]))]));
+const changed = () => { const docs = [...S.docs.values()].filter((d) => d.live ? !same(d.draft, d.live) : Object.keys(d.draft).length > 0); const r=registry(); if(!same(r.draft,r.live))docs.push(r); const dl={id:'downloads',title:'Downloads',registry:true,draft:downloadShape(S.downloads),live:downloadShape(S.liveDownloads)}; if(!same(dl.draft,dl.live))docs.push(dl); return docs; };
 function flatten(v, path = '', out = {}) {
   if (v && typeof v === 'object') { for (const [k, x] of Object.entries(v)) flatten(x, path ? `${path}.${k}` : k, out); if (!Object.keys(v).length) out[path] = Array.isArray(v) ? '[]' : '{}'; }
   else out[path] = v === null || v === undefined ? '' : String(v);
@@ -151,7 +161,7 @@ function affectedPages() {
   let live, draft;
   try { live = render('live'); } catch { live = new Map(); }
   try { draft = render('draft'); } catch (e) { return { count: changed().length, error: e.message, paths: [] }; }
-  const paths = [...draft.keys()].filter((p) => p.endsWith('.html') && draft.get(p) !== live.get(p));
+  const paths = [...new Set([...draft.keys(), ...live.keys()])].filter((p) => p.endsWith('.html') && draft.get(p) !== live.get(p));
   return { count: paths.length, paths, error: null };
 }
 function problems() {
@@ -160,7 +170,7 @@ function problems() {
     if (d.registry) continue;
     const schema = SCHEMAS[d.id] || (d.id.startsWith('legal-') ? SCHEMAS.legal : d.id.startsWith('whitepaper-') ? SCHEMAS.whitepaper : null);
     if (schema) for (const e of validate(d.draft, schema)) out.push({ level: 'error', text: `${d.title}: ${e.replace(/^\$\.?/, '')}` });
-    if (d.id === 'landing') for (const f of tierB(d)) if (!S.looked.has(f.id)) out.push({ level: 'error', text: `${f.label}: this line is layout-sensitive. Look at it at 1440, 820 and 390, then tick “Looked at all three”.` });
+    if (d.id === 'landing') for (const f of tierB(d)) if (!widthsChecked(f.id)) out.push({ level: 'error', text: `${labelText(f.id)}: check 3 widths (1440, 820 and 390) since the last change before publishing.` });
   }
   try { render('draft'); } catch (e) { out.push({ level: 'error', text: e.message }); }
   for (const f of S.figures) if (f.status === 'verified' && f.details_pending?.length) { out.push({ level: 'warn', text: 'Some verified figures still have methods detail pending. They publish with the note “Methods detail to follow.”' }); break; }
@@ -191,13 +201,13 @@ function travel(from, to, side) {
   const doc = S.docs.get(e.id); if (!doc) return;
   doc.draft = JSON.parse(e[side]); doc.snap = e[side]; to.push(e);
   dirty.add(doc.id); S.save = { state: 'saving' }; clearTimeout(saveTimer); saveTimer = setTimeout(saveNow, AUTOSAVE_MS);
-  paint();
+  invalidateChecks(doc); paint();
 }
 const undo = () => travel(undone, redone, 'before'), redo = () => travel(redone, undone, 'after');
 
 /* opts.preview === false: the page already shows the change (it was typed there), so it is not drawn again */
 function touch(doc, opts = {}) {
-  step(doc, opts.own);
+  invalidateChecks(doc); step(doc, opts.own);
   dirty.add(doc.id); S.save = { state: 'saving' }; paintTop(); paintLists();
   clearTimeout(saveTimer); saveTimer = setTimeout(saveNow, AUTOSAVE_MS);
   if (opts.preview !== false) schedulePreview();
@@ -223,7 +233,7 @@ function conflict(doc, theirs) {
   const pick = Object.fromEntries(keys.map((k) => [k, 'mine']));
   const dlg = h('dialog', null, h('div', { class: 'dlg' },
     h('div', { class: 'dlg-h' }, h('h2', null, `${theirs.draft_updated_by || 'Someone'} saved “${doc.title}” while you were editing`), h('p', { class: 'mut' }, 'Choose which value to keep for each field that differs. Nothing is lost until you choose.')),
-    h('div', { class: 'dlg-b' }, keys.map((k) => h('div', { class: 'diff' }, h('span', { class: 'p' }, k),
+    h('div', { class: 'dlg-b' }, keys.map((k) => h('div', { class: 'diff' }, h('span', { class: 'p' }, fieldName(doc,k)),
       h('label', { class: 'chk' }, h('input', { type: 'radio', name: k, checked: true, onchange: () => { pick[k] = 'mine'; } }), 'Keep mine: ', mine[k] ?? ''),
       h('label', { class: 'chk' }, h('input', { type: 'radio', name: k, onchange: () => { pick[k] = 'theirs'; } }), 'Keep theirs: ', other[k] ?? '')))),
     h('div', { class: 'dlg-f' }, h('span', { class: 'grow' }), h('button', { class: 'b solid', onclick: () => {
@@ -269,6 +279,74 @@ async function start(me) {
   shell(); paint();
 }
 
+/* ---------- interface helpers (no persisted content) ---------- */
+const icon = (name, glyph, run, attrs = {}) => h('button', { class: 'b icon', title: name, 'aria-label': name, onclick: run, ...attrs }, glyph);
+function menu(name, actions) {
+  const box = h('details', { class: 'menu' }, h('summary', { title: name, 'aria-label': name }, '⋯'));
+  const list = h('div', { class: 'menu-list' }, actions.filter(Boolean).map(([label, run, disabled]) => h('button', { disabled, onclick: () => { box.open = false; run(); } }, label)));
+  box.append(list);
+  box.addEventListener('keydown', e => { if (e.key === 'Escape') { box.open = false; box.querySelector('summary').focus(); } });
+  box.addEventListener('focusout', () => setTimeout(() => { if (!box.contains(document.activeElement)) box.open = false; }, 0));
+  return box;
+}
+function invalidateChecks(doc) {
+  if (doc.id !== 'landing') return;
+  for (const [id, review] of S.checks) if (review.signature !== JSON.stringify(get(doc.draft, id))) S.checks.delete(id);
+  updateBadges();
+}
+function widthsChecked(id) { return WIDTHS.every(w => S.checks.get(id)?.widths.has(w)); }
+function updateBadges() {
+  document.querySelectorAll('[data-check]').forEach(el => {
+    const widths = S.checks.get(el.dataset.check)?.widths || new Set();
+    el.textContent = widthsChecked(el.dataset.check) ? 'Checked' : 'Check 3 widths';
+    el.title = `Viewed: ${WIDTHS.filter(w => widths.has(w)).join(', ') || 'none'}. Required: 1440, 820, 390.`;
+  });
+}
+function recordWidth(id, width, signature) {
+  const doc = S.docs.get('landing');
+  if (!doc || $('#page')?.dataset.ready!=='true' || S.view !== 'live' || S.page !== '' || S.field !== id || !WIDTHS.includes(width) || signature !== JSON.stringify(get(doc.draft, id))) return;
+  if (!tierB(doc).some(f => f.id === id)) return;
+  const review = S.checks.get(id) || { signature, widths: new Set() }; review.widths.add(width); S.checks.set(id, review);
+  updateBadges(); paintTop();
+}
+function autosize(root = document) {
+  root.querySelectorAll('textarea:not(.raw)').forEach(el => { el.style.height = 'auto'; el.style.height = Math.max(54, el.scrollHeight + 2) + 'px'; });
+}
+function syncPages() {
+  for(let i=LIVE_PAGES.length-1;i>=0;i--)if(LIVE_PAGES[i].dynamic)LIVE_PAGES.splice(i,1);
+  for(const d of S.docs.values())if(d.id.startsWith('whitepaper-')&&!d.draft.archived)LIVE_PAGES.push({path:`research/whitepaper/${d.draft.version}/`,title:d.draft.title,docs:[d.id,'settings'],dynamic:true});
+  for(const item of S.docs.get('essays')?.draft.items||[])if(item.status==='published'&&!item.archived)LIVE_PAGES.push({path:`essays/${item.slug}/`,title:item.title,docs:['essays','settings'],dynamic:true});
+}
+function addPageDialog(defaultType='essay') {
+  let type=defaultType,title='',version='1.0';
+  const error=h('p',{class:'msg',role:'alert',hidden:true});
+  const versionField=text(version,v=>version=v,null,'Version');versionField.hidden=type!=='whitepaper';
+  const create=async()=>{
+    if(!title.trim()){error.hidden=false;error.textContent='Give the page a title.';return;}
+    if(type==='essay'){
+      const doc=S.docs.get('essays'),index=doc.draft.items.length;
+      let slug=title.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'essay';
+      if(doc.draft.items.some(x=>x.slug===slug))slug+='-'+Date.now();
+      doc.draft.items.push({slug,kicker:'',title:title.trim(),dek:'',status:'forthcoming',date:null,authors:[],hero:null,body:[]});
+      S.doc='essays';S.section='Essays';S.expanded.add(`essays:items.${index}`);touch(doc,{own:true});
+    }else{
+      if(!/^[a-z0-9][a-z0-9.-]*$/.test(version)||S.docs.has('whitepaper-'+version)){error.hidden=false;error.textContent='Use a unique version, such as 1.0 or 2.0.';return;}
+      const id='whitepaper-'+version,draft={version,date:new Date().toISOString().slice(0,10),status:[...S.docs.values()].some(d=>d.id.startsWith('whitepaper-')&&d.draft.status==='current'&&!d.draft.archived)?'superseded':'current',title:title.trim(),authors:[],abstract:[],body:[],pdf:null};
+      if(TEAM){const r=await sb.from('documents').insert({id,type:'whitepaper',title:title.trim(),draft}).select().single();if(r.error){error.hidden=false;error.textContent=r.error.message;return;}}
+      else local.write('ui-whitepapers',[...(local.read('ui-whitepapers')||[]),id]);
+      const doc={id,title:title.trim(),section:'Whitepaper',draft,version:1,live:null,status:'draft',snap:JSON.stringify(draft)};
+      S.docs.set(id,doc);S.doc=id;S.section='Whitepaper';touch(doc,{own:true});
+    }
+    S.view='content';S.raw=false;dlg.close();dlg.remove();syncPages();paint();
+  };
+  const dlg=h('dialog',null,h('div',{class:'dlg'},h('div',{class:'dlg-h'},h('h2',null,'Add page'),h('p',{class:'mut'},'Start an essay or a whitepaper version. It stays a draft until you publish.')),
+    h('div',{class:'dlg-b field-stack'},error,h('label',{class:'f'},h('span',null,'Page type'),h('select',{'aria-label':'Page type',onchange:e=>{type=e.target.value;versionField.hidden=type!=='whitepaper';autosize();}},h('option',{value:'essay',selected:type==='essay'},'Essay'),h('option',{value:'whitepaper',selected:type==='whitepaper'},'Whitepaper version'))),text('',v=>title=v,null,'Page title'),versionField),
+    h('div',{class:'dlg-f'},h('button',{class:'b',onclick:()=>{dlg.close();dlg.remove();}},'Cancel'),h('button',{class:'b',onclick:create},'Create draft'))));
+  document.body.append(dlg);dlg.showModal();autosize(dlg);
+}
+function pageFor(doc) { return LIVE_PAGES.find(p => p.docs[0] === doc.id) || LIVE_PAGES.find(p => p.docs.includes(doc.id)); }
+function setPage(path) { S.page = path; S.field = null; S.fieldDoc = null; S.allFields = false; paint(); }
+function setSection(section) { S.section = section; S.navOpen = false; S.raw = false; const first = [...S.docs.values()].find(d => d.section === section); if (first) S.doc = first.id; paint(); }
 /* ---------- shell ---------- */
 function shell() {
   const app = $('#app'); app.replaceChildren();
@@ -278,6 +356,7 @@ function shell() {
     h('main', { class: 'work', id: 'work' })));
   addEventListener('keydown', (e) => {
     const mod = e.metaKey || e.ctrlKey;
+    if(e.altKey && !mod && /^Digit[0-3]$/.test(e.code) && S.view==='live') {e.preventDefault();S.width=[0,...WIDTHS][Number(e.code.at(-1))];paint();return;}
     if (mod && e.key.toLowerCase() === 'k' && !e.shiftKey) { e.preventDefault(); palette(); }
     if (mod && e.key.toLowerCase() === 's') { e.preventDefault(); saveNow(); }
     if (mod && e.key.toLowerCase() === 'z' && !e.target.closest('input, textarea, select, [contenteditable]')) { e.preventDefault(); if (e.shiftKey) redo(); else undo(); }
@@ -289,28 +368,29 @@ function shell() {
    autosave or a field's change event happened to start between the press and the release. */
 function paintTop() {
   const top = $('#top'); if (!top) return;
-  if (!top.firstChild) top.append(...[
-    h('div', { class: 'id' }, h('img', { src: '../assets/brand/mindgut-isotype-positive.svg', alt: '' }), 'Workroom'),
+  if (!top.firstChild) top.append(
+    h('div', { class: 'brand-tools' }, h('div', { class: 'id' }, h('img', { src: '../assets/brand/mindgut-isotype-positive.svg', alt: '' }), 'Workroom')),
     h('div', { class: 'seg', role: 'group', 'aria-label': 'View' },
-      h('button', { id: 'v-live', onclick: () => { S.view = 'live'; paint(); } }, 'Live page'),
+      h('button', { id: 'v-live', onclick: () => { S.view = 'live'; S.fieldDoc = null; paint(); } }, 'Live page'),
       h('button', { id: 'v-content', onclick: () => { S.view = 'content'; paint(); } }, 'Content')),
-    h('button', { class: 'b sm', onclick: palette, title: 'Jump to a document (⌘K)' }, 'Jump to… ⌘K'),
-    h('button', { class: 'b sm', id: 'undo', onclick: undo }, 'Undo'),
-    h('button', { class: 'b sm', id: 'redo', onclick: redo }, 'Redo'),
-    h('span', { class: 'grow' }),
-    h('span', { class: 'save', id: 'save' }),
-    h('span', { class: 'save', id: 'job' }),
-    h('button', { class: 'b publish', id: 'publish', onclick: publishDialog }),
-    h('span', { class: 'who' }, S.me.name || S.me.email),
-    TEAM ? h('button', { class: 'b sm', onclick: async () => { await saveNow(); await sb.auth.signOut(); gate(); } }, 'Sign out') : null].filter(Boolean));
+    h('div', { class: 'header-actions' },
+      h('button', { class: 'b text jump', onclick: palette, title: 'Jump to a document (⌘K)' }, 'Jump to… ', h('kbd', null, '⌘K')),
+      icon('Undo (⌘Z)', '↶', undo, { id: 'undo' }), icon('Redo (⇧⌘Z)', '↷', redo, { id: 'redo' }),
+      h('span', { class: 'save', id: 'save', role: 'status' }), h('span', { class: 'save', id: 'job' }),
+      h('button', { class: 'b publish', id: 'publish', onclick: publishDialog }),
+      h('details', { class: 'menu account' }, h('summary', { title: S.me.name || S.me.email }, S.me.name || S.me.email, ' ⌄'),
+        h('div', { class: 'menu-list' }, h('p', { class: 'mut' }, TEAM ? S.me.email : 'Drafts are saved in this browser. Publishing is off.'),
+          TEAM ? h('button', { onclick: async () => { await saveNow(); await sb.auth.signOut(); gate(); } }, 'Sign out') : h('button', { onclick: () => { saveNow(); $('.account').open = false; } }, 'Save now')))));
   const n = publishCount();
   $('#v-live').setAttribute('aria-pressed', String(S.view === 'live')); $('#v-content').setAttribute('aria-pressed', String(S.view === 'content'));
-  $('#save').textContent = S.save.state === 'saving' ? 'Saving…' : S.save.state === 'offline' ? 'Offline · kept on this device' : S.save.at ? `Saved ${clock(S.save.at)}` : 'Saved';
+  $('#save').textContent = S.save.state === 'saving' ? 'Saving…' : S.save.state === 'offline' ? 'Offline · saved here' : S.save.at ? `Saved ${clock(S.save.at)}` : 'Saved';
   $('#job').textContent = S.job ? S.job.text : '';
   const u = $('#undo'), r = $('#redo');
-  u.disabled = !undone.length; u.title = undone.length ? `Undo: ${undone.at(-1).label} (⌘Z)` : 'Nothing to undo';
-  r.disabled = !redone.length; r.title = redone.length ? `Redo: ${redone.at(-1).label} (⇧⌘Z)` : 'Nothing to redo';
+  u.disabled = !undone.length; u.title = undone.length ? `Undo: ${undone.at(-1).label} (⌘Z)` : 'Nothing to undo (⌘Z)';
+  r.disabled = !redone.length; r.title = redone.length ? `Redo: ${redone.at(-1).label} (⇧⌘Z)` : 'Nothing to redo (⇧⌘Z)';
   const pub = $('#publish'); pub.disabled = n === 0; pub.textContent = n === 0 ? 'Nothing to publish' : `Publish ${n} ${n === 1 ? 'page' : 'pages'}`;
+  const unchecked = tierB(S.docs.get('landing')).filter(f => !widthsChecked(f.id));
+  pub.title = unchecked.length ? `Publishing blocked: check 3 widths for ${unchecked.map(f => labelText(f.id)).join(', ')}. Open to review.` : TEAM ? 'Review changes before publishing (⇧⌘P)' : 'Review changes. Publish is off on this device.';
 }
 let countCache = { key: '', n: 0 };
 function publishCount() {
@@ -319,14 +399,20 @@ function publishCount() {
   return countCache.n;
 }
 function paint() {
-  const w = $('#work'), was = w.className, at = [...w.children].map((c) => c.scrollTop);
+  syncPages();
+  if(!LIVE_PAGES.some(p=>p.path===S.page))S.page='research/';
+  const w = $('#work'), context = `${S.view}:${S.section}:${S.doc}:${S.page}`, was = w.className, at = [...w.children].map((c) => c.scrollTop);
   let place = false; try { if (S.view === 'live' && $('#page')?.dataset.at === S.page) place = { y: $('#page').contentWindow.scrollY }; } catch { /* a new page: start at its top */ }
   paintTop(); w.className = `work ${S.view}`; w.replaceChildren(...(S.view === 'live' ? liveView() : contentView()));
-  if (was === w.className) [...w.children].forEach((c, i) => { c.scrollTop = at[i] || 0; });   /* each column stays where it was scrolled */
-  if (S.view === 'live') loadFrame(place);
+  if (was === w.className && w.dataset.context === context) [...w.children].forEach((c, i) => { c.scrollTop = at[i] || 0; });   /* each column stays where it was scrolled */
+  w.dataset.context = context;
+  clearTimeout(previewTimer); previewTimer=0;
+  if ($('#page')) loadFrame(place);
+  requestAnimationFrame(() => autosize());
 }
-function paintLists() { document.querySelectorAll('[data-state-for]').forEach((el) => { const st = stateOf(S.docs.get(el.dataset.stateFor)); el.textContent = st.text; el.classList.toggle('changed', st.changed); });
-  document.querySelectorAll('[data-page-state]').forEach((el) => { const st = pageState(LIVE_PAGES.find((p) => (p.path || '/') === el.dataset.pageState)); el.textContent = st.text; el.classList.toggle('changed', st.changed); });
+function paintLists() { document.querySelectorAll('[data-state-for]').forEach((el) => { const st = stateOf(S.docs.get(el.dataset.stateFor)); el.textContent = st.changed ? 'Unpublished changes' : st.text; el.classList.toggle('changed', st.changed); });
+  document.querySelectorAll('[data-page-state]').forEach((el) => { const st = pageState(LIVE_PAGES.find((p) => (p.path || '/') === el.dataset.pageState)); el.textContent = st.changed ? 'Unpublished changes' : st.text; el.classList.toggle('changed', st.changed); });
+  document.querySelectorAll('[data-item][data-doc]').forEach(row=>{const d=S.docs.get(row.dataset.doc),item=d&&get(d.draft,row.dataset.item);if(item){const toggle=row.querySelector('.item-toggle');if(toggle)toggle.textContent=item.question||item.title||item.label||'Untitled item';}});
   const s = $('#strip'); if (s) s.replaceWith(strip()); }
 
 /* ---------- Live page ---------- */
@@ -344,42 +430,59 @@ function strip() {
     h('a', { href: SITE + S.page }, 'View live'));
 }
 function liveView() {
-  const pagesCol = h('nav', { class: 'col', 'aria-label': 'Pages' }, h('div', { class: 'col-h lab' }, 'Pages'),
-    h('ul', { class: 'list' }, LIVE_PAGES.map((p) => { const st = pageState(p); return h('li', null, h('button', { 'aria-current': String(p.path === S.page), onclick: () => { S.page = p.path; S.field = null; paint(); } },
-      h('span', { class: 't' }, p.title), h('span', { class: `state${st.changed ? ' changed' : ''}`, 'data-page-state': p.path || '/' }, st.text))); })));
-  const stage = h('section', { class: 'col stagecol' }, strip(),
-    h('div', { class: 'widths' }, h('span', { class: 'lab' }, 'Width'), WIDTHS.map((w) => h('button', { class: `b sm${S.width === w ? ' solid' : ''}`, onclick: () => { S.width = w; paint(); } }, String(w))),
-      h('button', { class: `b sm${S.width === 0 ? ' solid' : ''}`, onclick: () => { S.width = 0; paint(); } }, 'Fit')),
-    h('div', { class: 'frame', id: 'frame' }, h('iframe', { id: 'page', title: 'The page, drawn from the draft' })));
-  return [pagesCol, stage, h('aside', { class: 'col', id: 'insp', 'aria-label': 'Fields' }, inspector())];
+  const picker = h('select', { id: 'page-picker', 'aria-label': 'Page', onchange: e => setPage(e.target.value) }, LIVE_PAGES.map(p => h('option', { value: p.path, selected: p.path === S.page }, p.title)));
+  const stage = h('section', { class: 'col stagecol' },
+    h('div', { class: 'preview-toolbar' }, picker, h('div', { class: 'widths', role: 'group', 'aria-label': 'Preview width' }, WIDTHS.map(w => h('button', { class: `b text${S.width === w ? ' active' : ''}`, title:`Preview at ${w}px (⌥${WIDTHS.indexOf(w)+1})`, 'aria-pressed': String(S.width === w), onclick: () => { S.width = w; paint(); } }, String(w))),
+      h('button', { class: `b text${S.width === 0 ? ' active' : ''}`, title:'Fit preview (⌥0)', 'aria-pressed': String(S.width === 0), onclick: () => { S.width = 0; paint(); } }, 'Fit'))),
+    strip(), h('div', { class: 'frame', id: 'frame' }, h('iframe', { id: 'page', title: 'The page, drawn from the draft' })));
+  return [stage, h('aside', { class: 'col inspector', id: 'insp', 'aria-label': 'Fields' }, inspector())];
 }
-let previewTimer = 0;
+let previewTimer = 0, frameRevision = 0;
 let previewWaiting = false;
 const typingOnPage = () => { try { return !!$('#page')?.contentDocument?.querySelector('.wr-edit'); } catch { return false; } };
 /* The page is drawn again a moment after a change made in the inspector or in Content. It is never drawn again
    under a line that is being typed on the page: that redraw waits until the line is left. */
 function schedulePreview() {
   clearTimeout(previewTimer);
-  previewTimer = setTimeout(() => { if (S.view !== 'live') return; if (typingOnPage()) { previewWaiting = true; return; } previewWaiting = false; loadFrame(true); }, 700);
+  previewTimer = setTimeout(() => { previewTimer=0; if (!$('#page')) return; if (typingOnPage()) { previewWaiting = true; return; } previewWaiting = false; loadFrame(true); }, 700);
 }
 function loadFrame(keepPlace) {
   const frame = $('#page'), box = $('#frame'); if (!frame) return;
   if (typingOnPage()) { previewWaiting = true; return; }
+  frame.dataset.ready='false';
   frame.style.height = '100px';
-  const room = box.getBoundingClientRect(), w = S.width || Math.max(320, room.width - 28), scale = Math.min(1, (room.width - 28) / w);
+  const previewWidth = S.view === 'content' ? 820 : S.width;
+  const reviewId = S.field, reviewSignature = JSON.stringify(get(S.docs.get('landing').draft, reviewId || ''));
+  const room = box.getBoundingClientRect(), w = previewWidth || Math.max(320, room.width - 28), scale = Math.min(1, (room.width - 28) / w);
   frame.style.width = w + 'px'; frame.style.height = Math.max(400, (room.height - 28) / scale) + 'px'; frame.style.zoom = scale;
   let html;
   try { html = render('draft').get(S.page ? S.page + 'index.html' : 'index.html'); } catch (e) { frame.srcdoc = `<body style="font:15px system-ui;padding:32px"><b>This draft cannot be drawn yet.</b><p>${e.message.replace(/</g, '&lt;')}</p></body>`; return; }
   const place = keepPlace && typeof keepPlace === 'object' ? keepPlace : keepPlace && frame.contentWindow ? { y: frame.contentWindow.scrollY } : null;
   /* The draft is written into the page from inside the page's own window, so it keeps the page's address and its
      relative links and files resolve as they do on the site. */
+  const base=(SITE+S.page).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');
+  html=html.replace('<head>',`<head><base href="${base}">`);
   const write = () => {
     const w = frame.contentWindow;
-    frame.onload = () => { frame.onload = null; editLayer(frame); if (place) frame.contentWindow.scrollTo(0, place.y); if (S.field) show(S.field, true); };
+    frame.onload = () => {
+      frame.onload=null;editLayer(frame);
+      w.document.fonts.ready.then(()=>{
+        let attempts=0;
+        const settled=()=>{
+          if(!frame.isConnected||frame.contentWindow!==w)return;
+          const d=w.document;
+          if(d.querySelector('#stage')&&!d.body.classList.contains('ready')&&!d.documentElement.classList.contains('static')){if(++attempts<400)w.setTimeout(settled,100);return;}
+          frame.dataset.ready='true';if(place)w.scrollTo(0,place.y);if(S.field)show(S.field,true);
+          w.requestAnimationFrame(()=>w.requestAnimationFrame(()=>recordWidth(reviewId,previewWidth,reviewSignature)));
+        };settled();
+      });
+    };
     w.__draft = html;
     w.setTimeout(new w.Function('var h = window.__draft; document.open(); document.write(h); document.close();'), 0);
   };
-  if (frame.dataset.at !== S.page) { frame.dataset.at = S.page; frame.onload = () => { frame.onload = null; write(); }; frame.src = SITE + S.page + '?edit'; } else write();
+  /* A fresh blank navigation ends the previous story's animation/resize tasks before replacing its DOM.
+     ?edit preserves the site's preview behavior; the base above resolves the future page's assets. */
+  frame.dataset.at=S.page;frame.onload=()=>{frame.onload=null;write();};frame.src=new URL('preview.html',location.href).href+'?edit&frame='+(++frameRevision);
 }
 /* the edit layer lives only here: the public pages carry none of it */
 /* ---------- typing on the page ----------
@@ -399,7 +502,7 @@ function pageLines() {
     const limit = (path) => (lim[path] || lim[path.replace(/\.\d+$/, '')] || {}).limit || null;
     const walk = (v, path) => {
       if (/^(limits|seo|meta|frames|waitlist|analytics|auto_reply|kit)\b/.test(path)) return;
-      if (typeof v === 'string') { if (v.trim().length > 1 && !MARKS.test(v) && !NOT_COPY.test(path)) add({ doc, path, text: norm(v), parts: false, limit: limit(path) }); }
+      if (typeof v === 'string') { if (v.trim().length > 1 && !NOT_COPY.test(path)) { const rich=MARKS.test(v),plain=v.replace(/\{\{([^}]+)\}\}/g,(_,key)=>S.figures.find(f=>f.key===key)?.display||key).replace(/\[([^\]]+)\]\([^)]+\)/g,'$1').replace(/\*\*|`/g,''); add({doc,path,text:norm(plain),parts:false,rich,limit:limit(path)}); } }
       else if (Array.isArray(v)) v.forEach((x, i) => walk(x, `${path}.${i}`));
       else if (v && typeof v === 'object') {
         const parts = typeof v.lead === 'string' && typeof v.em === 'string';
@@ -424,12 +527,13 @@ function editLayer(frame) {
   const lines = pageLines();
   d.body.querySelectorAll('*').forEach((el) => {
     if (el.closest('script, style, noscript, #wr-badge, .fig-cite, [data-split], canvas, svg, input, textarea, select') || !el.childNodes.length) return;
-    if ([...el.children].some((c) => c.nodeName !== 'BR' && c.nodeName !== 'EM')) return;
-    const found = lines.get(norm(lineOf(el, ' '))); if (!found) return;
+    if ([...el.children].some(c=>!['BR','EM','STRONG','B','A','SPAN','CODE'].includes(c.nodeName))) return;
+    const copy=el.cloneNode(true);copy.querySelectorAll('.fig-cite').forEach(n=>n.remove());
+    const found = lines.get(norm(lineOf(copy, ' '))); if (!found) return;
     const chrome = !!el.closest('header, nav, footer, .hud-over');
     const usable = found.filter((e) => !e.parts || el.querySelector('em'));
     const e = usable.find((x) => (x.doc.id === 'settings') === chrome) || usable[0]; if (!e) return;
-    el.dataset.wrPath = `${e.doc.id}:${e.path}`; if (e.parts) el.dataset.wrParts = '1'; if (e.limit) el.dataset.wrLimit = e.limit;
+    el.dataset.wrPath = `${e.doc.id}:${e.path}`; if(e.rich)el.dataset.wrRich='true'; if (e.parts) el.dataset.wrParts = '1'; if (e.limit) el.dataset.wrLimit = e.limit;
     el.title = `${fieldName(e.doc, e.path)} · click to edit`;
   });
 
@@ -494,101 +598,180 @@ function editLayer(frame) {
     el.addEventListener('blur', done, { once: true });
   };
   d.addEventListener('keydown', (e) => { if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'z' && !e.target.closest('.wr-edit, input, textarea')) { e.preventDefault(); if (e.shiftKey) redo(); else undo(); } });
+  d.addEventListener('dblclick', e => { const el = hit(e); if (el?.dataset.wrPath && !el.dataset.wrRich) { e.preventDefault(); begin(el, e.clientX, e.clientY); } }, true);
   d.addEventListener('click', (e) => {
     if (e.target.closest('.wr-edit')) { e.stopPropagation(); return; }
     const el = hit(e); if (!el) return;
-    if (el.dataset.wrPath) { e.preventDefault(); e.stopPropagation(); begin(el, e.clientX, e.clientY); return; }
+    if (el.dataset.wrPath) { e.preventDefault(); e.stopPropagation(); const [docId, ...parts] = el.dataset.wrPath.split(':'); select(parts.join(':'), docId); return; }
     if (e.target.closest('a, button, input, summary')) return;
     e.preventDefault(); select(el.dataset.wr);
   }, true);
 }
-function select(id) { S.field = id; document.querySelectorAll('.field').forEach((el) => el.classList.toggle('sel', el.dataset.field === id)); const el = document.querySelector(`.field[data-field="${id}"]`); if (el) { el.scrollIntoView({ block: 'center' }); el.querySelector('input, textarea')?.focus({ preventScroll: true }); } }
+function select(id, docId = S.page === '' ? 'landing' : LIVE_PAGES.find(p => p.path === S.page).docs[0]) {
+  const f = docId === 'landing' ? LANDING_FIELDS.find(x => id === x.id || id.startsWith(x.id + '.')) : null;
+  S.field = f?.id || id; S.fieldDoc = docId; S.allFields = false;
+  if (S.view === 'content') { const doc = S.docs.get(docId); S.doc = docId; S.section = doc.section; S.view = 'live'; paint(); }
+  else $('#insp')?.replaceChildren(inspector());
+  requestAnimationFrame(() => { if(typingOnPage())return; autosize(); const el = document.querySelector(`.field[data-field="${S.field}"]`); el?.scrollIntoView({ block: 'nearest' }); el?.querySelector('input, textarea, select')?.focus({ preventScroll: true }); });
+
+}
 function show(id, quiet) {
-  const f = LANDING_FIELDS.find((x) => x.id === id), w = $('#page')?.contentWindow; if (!f || !w) return;
+  const f = S.page === '' && LANDING_FIELDS.find(x => x.id === id), w = $('#page')?.contentWindow; if (!w) return;
   try {
-    if (f.floor) { w.document.querySelector(f.sel[0])?.scrollIntoView({ block: 'center' }); }
-    else if (f.at && w.LI?.jump) { w.LI.jump(w.LI.at(f.at)); w.LI.set({ intro: 1, hold: true, settle: true }); }
-    w.document.querySelectorAll('.wr-on').forEach((el) => el.classList.remove('wr-on'));
-    w.document.querySelectorAll(`[data-wr="${id}"]`).forEach((el) => el.classList.add('wr-on'));
+    if (f?.floor) w.document.querySelector(f.sel[0])?.scrollIntoView({ block: 'center' });
+    else if (f?.at && w.LI?.jump) { w.LI.jump(w.LI.at(f.at)); w.LI.set({ intro: 1, hold: true, settle: true }); }
+    else {
+      const target = [...w.document.querySelectorAll('[data-wr-path]')].find(el => el.dataset.wrPath === `${S.fieldDoc || S.doc}:${id}`);
+      (target || w.document.querySelector(({ plate: '.plate', lead: '.doc-body', receipt: '.receipt', groups: 'main', body: '.doc-body' })[id.split('.')[0]]))?.scrollIntoView({ block: 'center' });
+    }
+    w.document.querySelectorAll('.wr-on').forEach(el => el.classList.remove('wr-on'));
+    w.document.querySelectorAll('[data-wr], [data-wr-path]').forEach(el => { if (el.dataset.wr === id || el.dataset.wrPath === `${S.fieldDoc || S.doc}:${id}`) el.classList.add('wr-on'); });
   } catch { /* the page is still loading */ }
-  if (!quiet) select(id);
+  if (S.view === 'live' && w.document.readyState === 'complete' && !previewTimer) { const signature=JSON.stringify(get(S.docs.get('landing').draft,id)), width=S.width; w.requestAnimationFrame(()=>w.requestAnimationFrame(()=>recordWidth(id,width,signature))); }
+  if (!quiet && S.view === 'live') select(id, S.fieldDoc || (S.page === '' ? 'landing' : S.doc));
 }
 function inspector() {
-  if (S.page !== '') {
-    const p = LIVE_PAGES.find((x) => x.path === S.page), doc = S.docs.get(p.docs[0]);
-    return h('div', { class: 'insp' }, h('div', { class: 'col-h lab' }, doc.title), form(doc.draft, '', doc, (k) => k === 'limits'));
-  }
-  const doc = S.docs.get('landing'), lim = doc.draft.limits || {};
-  return h('div', { class: 'insp' }, h('div', { class: 'col-h lab' }, 'Landing fields'), LANDING_FIELDS.map((f) => {
-    const meta = lim[f.id] || {}, tier = meta.tier || 'A', value = get(doc.draft, f.id);
-    const isB = tier === 'B';
-    return h('div', { class: `field${S.field === f.id ? ' sel' : ''}`, 'data-field': f.id },
-      h('div', { class: 'field-h' }, h('span', { class: 'n' }, f.label), h('span', { class: 'badge', title: isB ? 'Layout-sensitive: look at three widths before publishing' : 'Free to edit within its limit' }, `${f.frame ? `Frame ${f.frame} · ` : ''}Tier ${tier}`)),
-      fieldInput(doc, f, value, meta.limit),
-      h('div', { class: 'row2' },
-        f.at || f.floor ? h('button', { class: 'b sm', onclick: () => show(f.id) }, f.floor ? 'Show on the Floor' : 'Show in story') : null,
-        isB ? h('label', { class: 'chk' }, h('input', { type: 'checkbox', checked: S.looked.has(f.id), onchange: (e) => { e.target.checked ? S.looked.add(f.id) : S.looked.delete(f.id); } }), 'Looked at all three') : null));
-  }));
+  const p = LIVE_PAGES.find(x => x.path === S.page), doc = S.docs.get(S.fieldDoc || p.docs[0]);
+  let fields = doc.id === 'landing' ? LANDING_FIELDS : Object.keys(flatten(doc.draft)).filter(path => !/(^|\.)(id|limits|frames|slug|archived|type)(\.|$)/.test(path)).map(id => ({ id, label: labelText(id), kind: 'text' }));
+  if (!fields.some(f => f.id === S.field)) S.field = doc.id === 'landing' ? 'hero.lead' : fields[0]?.id;
+  S.fieldDoc = doc.id;
+  const section = S.field?.split('.')[0], shown = S.allFields ? fields : fields.filter(f => f.id.split('.')[0] === section);
+  return h('div', { class: 'insp' },
+    h('div', { class: 'inspector-heading' }, h('span', { class: 'lab' }, doc.title), h('button', { class: 'b text', onclick: () => { S.allFields = !S.allFields; $('#insp').replaceChildren(inspector()); autosize(); } }, S.allFields ? 'Selected section' : 'All fields')),
+    h('label', { class: 'f field-picker' }, h('span', null, 'Edit a field'), h('select', { id: 'field-picker', onchange: e => { select(e.target.value, doc.id); show(S.field, true); } }, fields.map(f => h('option', { value: f.id, selected: f.id === S.field }, doc.id==='landing'&&f.id.includes('.')?`${labelText(f.id.split('.')[0])} · ${labelText(f.id)}`:fieldName(doc,f.id))))),
+    h('h2', { class: 'section-heading' }, S.allFields ? 'All fields' : labelText(section)),
+    shown.map(f => fieldRow(doc, f)));
+}
+function fieldRow(doc, f) {
+  const meta = doc.draft.limits?.[f.id] || {}, isB = meta.tier === 'B' || doc.draft.limits?.[f.id + '.sub']?.tier === 'B';
+  const row = h('div', { class: `field${S.field === f.id ? ' sel' : ''}`, 'data-field': f.id },
+    h('div', { class: 'field-h' }, h('span', { class: 'n' }, labelText(f.id)), isB ? h('span', { class: 'badge', 'data-check': f.id }, widthsChecked(f.id) ? 'Checked' : 'Check 3 widths') : null,
+      icon('Show on page', '⌖', () => { S.fieldDoc = doc.id; show(f.id); }, { class: 'b icon locate' })),
+    fieldInput(doc, f, get(doc.draft, f.id), meta.limit));
+  row.addEventListener('focusin', () => { S.field = f.id; S.fieldDoc = doc.id; document.querySelectorAll('.field').forEach(el=>el.classList.toggle('sel',el===row)); show(f.id, true); });
+  return row;
 }
 function counted(input, limit) {
   if (!limit) return input;
   const c = h('span', { class: 'count' });
-  const upd = () => { const n = [...input.value.replace(/\|/g, '')].length; c.textContent = `${n} / ${limit}`; c.classList.toggle('over', n > limit); };
+  const upd = () => { const n = [...input.value.replace(/\|/g, '')].length; c.textContent = `${n} / ${limit}`; c.hidden = n < limit * .8; c.classList.toggle('over', n > limit); };
   input.addEventListener('input', upd); upd();
-  return h('div', { style: 'display:grid;gap:3px' }, input, c);
+  return h('div', { class: 'counted' }, input, c);
 }
-function text(value, onchange, limit, label) {
-  const long = String(value ?? '').length > 60;
-  const el = long ? h('textarea', { rows: Math.min(8, Math.ceil(String(value).length / 44)) }) : h('input', { type: 'text' });
-  el.value = value ?? '';
-  el.addEventListener('input', () => onchange(el.value));
-  el.addEventListener('keydown', (e) => { if (e.key === 'Escape') { el.value = value ?? ''; onchange(el.value); el.blur(); } if (e.key === 'Enter' && !e.shiftKey && !long) el.blur(); });
-  const body = counted(el, limit);
-  return label ? h('label', { class: 'f' }, h('span', null, label), body) : body;
+function text(value, onchange, limit, label = 'Text') {
+  const el = h('textarea', { rows: 1, 'aria-label': label }); el.value = value ?? '';
+  el.addEventListener('input', () => { onchange(el.value); autosize(el.parentElement); });
+  el.addEventListener('keydown', e => { if (e.key === 'Escape') { el.value = value ?? ''; onchange(el.value); el.blur(); } });
+  return h('label', { class: 'f' }, h('span', { class: 'field-label' }, label), counted(el, limit));
 }
 function fieldInput(doc, f, value, limit) {
   const put = (path, v) => { set(doc.draft, path, v); touch(doc); };
-  if (f.kind === 'text') return text(value, (v) => put(f.id, v), limit);
-  if (f.kind === 'words' || f.kind === 'list') return h('div', { style: 'display:grid;gap:6px' }, (value || []).map((v, i) => text(v, (nv) => { const a = [...get(doc.draft, f.id)]; a[i] = nv; put(f.id, a); }, limit)), f.kind === 'list' ? h('span', { class: 'state' }, 'A “|” marks where a line may break on a narrow screen.') : null);
-  if (f.kind === 'parts') return h('div', { style: 'display:grid;gap:6px' }, Object.keys(value || {}).map((k) => text(value[k], (nv) => put(`${f.id}.${k}`, nv), k === 'sub' ? null : null, { kick: 'Opening word', a: 'First plane', lead: 'Lead', em: 'Emphasis', sub: 'Supporting line' }[k] || k)), h('span', { class: 'state' }, 'A “|” starts a new line in the story. Put one at the start of the emphasis to begin it on its own line.'));
-  if (f.kind === 'image') return h('p', { class: 'state' }, value ? `Image ${value}` : 'No image yet. An image needs alt text and a reviewed mark from an owner or reviewer before it can publish.');
+  if (f.kind === 'text') return text(value, v => put(f.id, v), limit, labelText(f.id));
+  if (f.kind === 'words' || f.kind === 'list') return h('div', { class: 'field-stack' }, (value || []).map((v, i) => text(v, nv => { const a = [...get(doc.draft, f.id)]; a[i] = nv; put(f.id, a); }, limit, `${labelText(f.id)} ${i + 1}`)));
+  if (f.kind === 'parts') return h('div', { class: 'field-stack' }, Object.keys(value || {}).map(k => text(value[k], nv => put(`${f.id}.${k}`, nv), null, labelText(`${f.id}.${k}`))), h('span', { class: 'hint' }, 'Use | where a new line should begin in the story.'));
+  if (f.kind === 'image') return h('p', { class: 'hint' }, value ? `Image ${value}` : 'No image yet. Add a reviewed image in Media.');
   return form(value, f.id, doc);
 }
-
+function schemaAt(doc, path) {
+  let schema = SCHEMAS[doc.id] || (doc.id.startsWith('legal-') ? SCHEMAS.legal : SCHEMAS.whitepaper);
+  for (const key of path.split('.')) schema = /^\d+$/.test(key) ? schema?.items : schema?.properties?.[key];
+  return schema || {};
+}
 /* ---------- a form for any document ---------- */
 function form(value, path, doc, skip = () => false) {
   const put = (p, v) => { set(doc.draft, p, v); touch(doc); };
-  const at = (k) => (path ? `${path}.${k}` : String(k));
-  if (Array.isArray(value) && (BLOCK_KEYS.includes(path.split('.').at(-1)) || (value.length && value.every((b) => b && BLOCK_TYPES.includes(b.type))))) return blockList(value, path, doc);
-  if (Array.isArray(value)) return h('div', { style: 'display:grid;gap:8px' }, value.map((v, i) => (v && typeof v === 'object' ? h('fieldset', { class: v.archived ? 'is-archived' : null }, h('legend', null, `${i + 1}${v.title || v.question ? ' · ' + (v.title || v.question) : ''}${v.archived ? ' · Archived' : ''}`), itemTools(v, at(i), doc), form(v, at(i), doc, (k) => skip(k) || k === 'archived')) : text(v, (nv) => { const a = [...get(doc.draft, path)]; a[i] = nv; put(path, a); }))));
-  if (value && typeof value === 'object') return h('div', { style: 'display:grid;gap:8px' }, Object.entries(value).filter(([k]) => !skip(k)).map(([k, v]) => {
-    if (typeof v === 'boolean') return h('label', { class: 'chk' }, h('input', { type: 'checkbox', checked: v, onchange: (e) => put(at(k), e.target.checked) }), k);
-    if (v && typeof v === 'object') return h('fieldset', null, h('legend', null, k), form(v, at(k), doc, skip));
-    return text(v, (nv) => put(at(k), typeof v === 'number' ? Number(nv) : nv), null, k);
-  }));
-  return text(value, (nv) => put(path, nv));
-}
-
-/* ---------- taking things off the site, and putting them back ----------
-   An essay, a question or a whitepaper version can leave the site without being lost. Each button says what it
-   will do. Like every other edit it changes the draft: the site changes at the next publish. */
-function itemTools(v, path, doc) {
-  if (!v || typeof v.slug !== 'string') return null;
-  const isEssay = 'status' in v, name = v.title || v.question || v.slug, where = isEssay ? `/essays/${v.slug}/` : `“${name}”`;
-  const change = (patch, ask) => { if (ask && !confirm(ask)) return; set(doc.draft, path, { ...get(doc.draft, path), ...patch }); touch(doc); paint(); };
-  const acts = [];
-  if (v.archived) acts.push(['Restore', `Puts ${where} back at the next publish.`, () => change({ archived: false })]);
-  else {
-    if (isEssay && v.status === 'published') acts.push(['Unpublish', `Removes ${where} from the site at the next publish. It stays listed as Forthcoming, and the draft stays.`, () => change({ status: 'forthcoming' }, `Unpublish “${name}”? Its page ${where} leaves the site at the next publish. It stays listed as Forthcoming, and the draft stays.`)]);
-    if (isEssay && v.status === 'forthcoming') acts.push(['List as published', `Adds ${where} to the site at the next publish.`, () => change({ status: 'published', date: v.date || new Date().toISOString().slice(0, 10) })]);
-    acts.push(['Archive', `Takes ${where} off the site at the next publish. It stays here in the Workroom.`, () => change({ archived: true }, `Archive “${name}”? It leaves the site at the next publish and stays here in the Workroom.`)]);
+  const at = k => path ? `${path}.${k}` : String(k);
+  if (Array.isArray(value) && (BLOCK_KEYS.includes(path.split('.').at(-1)) || (value.length && value.every(b => b && BLOCK_TYPES.includes(b.type))))) return blockList(value, path, doc);
+  if (Array.isArray(value)) {
+    if (path === 'groups') return h('div', { class: 'groups' }, value.map((v, i) => h('section', { class: 'form-section' }, h('h2', { class: 'section-heading' }, v.title || 'Questions'), form(v, at(i), doc))));
+    const list = h('div', { class: 'repeating' }, value.map((v, i) => v && typeof v === 'object' ? itemRow(v, at(i), doc) : text(v, nv => { const a = [...get(doc.draft, path)]; a[i] = nv; put(path, a); }, null, `${labelText(path)} ${i + 1}`)));
+    if (/^groups\.\d+\.items$/.test(path) || (doc.id === 'essays' && path === 'items')) {
+      const question = doc.id === 'faq';
+      list.append(h('button', { class: 'b add-item', onclick: () => {
+        const a = clone(get(doc.draft, path)), slug = `new-${question ? 'question' : 'essay'}-${Date.now()}`;
+        a.push(question ? { slug, question: '', answer: [{ type: 'paragraph', text: '' }] } : { slug, kicker: '', title: '', dek: '', status: 'forthcoming', body: [] });
+        set(doc.draft, path, a); S.expanded.add(`${doc.id}:${path}.${a.length - 1}`); touch(doc, { own: true }); paint();
+        requestAnimationFrame(() => document.querySelector(`[data-item="${path}.${a.length - 1}"] textarea`)?.focus());
+      } }, question ? '+ Add question' : '+ Add essay'));
+    }
+    if(path.split('.').at(-1)==='authors')list.append(h('button',{class:'b add-author',onclick:()=>{const a=[...get(doc.draft,path),''];set(doc.draft,path,a);touch(doc,{own:true});paint();}},'+ Add author'));
+    return list;
   }
-  return h('div', { class: 'acts' }, acts.map(([label, consequence, run]) => h('div', { class: 'act' }, h('button', { class: 'b sm', onclick: run }, label), h('span', { class: 'state' }, consequence))));
+  if (value && typeof value === 'object') {
+    const keys = Object.keys(value).filter(k => !skip(k) && !['id', 'limits', 'frames', 'slug', 'archived'].includes(k));
+    const order = path === 'page' ? ['title','plate','seo'] : path === '' ? (doc.id === 'essays' ? ['items', 'title', 'plate', 'seo'] : ['title', 'page', 'plate', 'lead', 'groups', 'body', 'receipt', 'whitepaper', 'downloads', 'sections', 'labels', 'seo', 'meta']) : [];
+    keys.sort((a,b) => { const rank=k=>['seo','meta'].includes(k)?1000:order.indexOf(k)<0?50:order.indexOf(k); return rank(a)-rank(b); });
+    const result = h('div', { class: path ? 'form-group' : 'document-form' }, keys.map(k => {
+      const v = value[k], key = at(k), meta = labelFor(key) || { label: 'Additional content' }, schema = schemaAt(doc, key);
+      let field;
+      if (doc.id.startsWith('whitepaper-') && k==='pdf') field=h('label',{class:'f'},h('span',{class:'field-label'},'PDF download'),h('select',{'aria-label':'PDF download',onchange:e=>put(key,e.target.value||null)},h('option',{value:'',selected:!v},'No PDF attached'),S.downloads.filter(d=>!d.archived&&d.kind==='pdf').map(d=>h('option',{value:d.slug,selected:v===d.slug},d.title))));
+      else if (typeof v === 'boolean') field = h('label', { class: 'chk' }, h('input', { type: 'checkbox', checked: v, onchange: e => put(key, e.target.checked) }), meta.label);
+      else if (v && typeof v === 'object') {
+        const heading = k === 'page' || k === 'groups' || (k === 'items' && path.startsWith('groups.')) ? null : h('h2', { class: 'section-heading', 'data-label-path': key }, meta.label);
+        return h('section', { class: 'form-section', 'data-section': key }, heading, form(v, key, doc, skip));
+      } else if (schema.enum) field = h('label', { class: 'f' }, h('span', { class: 'field-label' }, meta.label), h('select', { 'aria-label': meta.label, onchange: e => put(key, e.target.value) }, schema.enum.map(x => h('option', { value: x, selected: v === x }, ({ published: 'Live', forthcoming: 'Draft', current: 'Current', superseded: 'Previous' })[x] || labelText(x)))));
+      else field = text(v, nv => put(key, typeof v === 'number' ? Number(nv) : nv), schema.maxLength || doc.draft.limits?.[key]?.limit, meta.label);
+      const wrap = h('div', { class: 'form-field', 'data-path': key, 'data-label-path': key },
+        h('div', { class: 'field-h content-label' }, h('span', { class: 'n' }, meta.label), icon('Show on page', '⌖', () => focusPreview(doc, key), { class: 'b icon locate' })), field,
+        meta.hint ? h('p', { class: 'hint' }, meta.hint) : null);
+      wrap.addEventListener('focusin', () => { S.field = key; S.fieldDoc = doc.id; show(key, true); });
+      return wrap;
+    }));
+    if (typeof value.slug === 'string') result.append(h('details', { class: 'advanced' }, h('summary', null, 'Advanced'), h('div', { class: 'address' }, text(value.slug, nv => put(at('slug'), nv), null, 'Web address'), h('p', { class: 'hint' }, labelFor('slug').hint))));
+    return result;
+  }
+  return text(value, nv => put(path, nv), null, labelText(path));
+}
+function focusPreview(doc, path) {
+  S.field = path; S.fieldDoc = doc.id;
+  if (S.view === 'content' && !S.preview) { S.preview = true; S.previewUser = true; paint(); } else show(path, true);
+}
+function itemStatus(v, path, doc) {
+  if (v.archived) return 'Archived';
+  if (v.status === 'forthcoming' || !get(doc.live || {}, path)) return 'Draft';
+  return 'Live';
+}
+function archiveSwitch(v, path, doc) {
+  const put = () => { const current = path ? get(doc.draft, path) : doc.draft; current.archived = !current.archived; touch(doc, { own: true }); paint(); };
+  return h('div', { class: 'archive-control' }, h('label', { class: 'switch-label' }, h('input', { type: 'checkbox', role: 'switch', 'aria-label': 'Shown on site', checked: !v.archived, onchange: put }), h('span', null, v.archived ? 'Archived' : 'Shown on site')),
+    h('p', { class: 'hint' }, 'Archived items leave the site at the next publish and stay here.'));
+}
+function itemRow(v, path, doc) {
+  const parent = path.split('.').slice(0,-1).join('.'), i = +path.split('.').at(-1), token = `${doc.id}:${path}`;
+  const name = v.question || v.title || v.label || 'Untitled item';
+  const update = a => { set(doc.draft, parent, a); touch(doc, { own: true }); paint(); };
+  const move = to => {
+    const a = clone(get(doc.draft, parent)); if (to < 0 || to >= a.length || to === i) return;
+    const wasOpen = S.expanded.has(token); S.expanded.delete(token); if (wasOpen) S.expanded.add(`${doc.id}:${parent}.${to}`);
+    a.splice(to,0,a.splice(i,1)[0]); update(a);
+    requestAnimationFrame(() => document.querySelector(`[data-item="${parent}.${to}"] .drag-handle`)?.focus());
+  };
+  const handle = icon('Drag to reorder (⌘↑ / ⌘↓)', '⠿', () => {}, { class: 'b icon drag-handle', draggable: 'true',
+    ondragstart: e => { e.dataTransfer.setData('text/plain', `${doc.id}:${path}`); e.dataTransfer.effectAllowed = 'move'; } });
+  const content = h('div', { class: 'item-body', hidden: !S.expanded.has(token) },
+    form(v, path, doc), typeof v.slug === 'string' ? archiveSwitch(v, path, doc) : null);
+  const toggle = h('button', { class: 'item-toggle', 'aria-expanded': String(S.expanded.has(token)), onclick: () => {
+    const open = !S.expanded.has(token); open ? S.expanded.add(token) : S.expanded.delete(token); content.hidden = !open; toggle.setAttribute('aria-expanded', String(open)); autosize(content);
+  } }, name);
+  const row = h('article', { class: 'repeat-item', 'data-item': path, 'data-doc':doc.id,
+    onkeydown: e => { if ((e.metaKey || e.ctrlKey) && ['ArrowUp','ArrowDown'].includes(e.key)) { e.preventDefault(); e.stopPropagation(); move(i + (e.key === 'ArrowUp' ? -1 : 1)); } },
+    ondragover: e => { e.preventDefault(); }, ondrop: e => {
+      e.preventDefault(); const from = e.dataTransfer.getData('text/plain'); const prefix = `${doc.id}:${parent}.`;
+      if (!from.startsWith(prefix) || !/^\d+$/.test(from.slice(prefix.length))) return;
+      const a = clone(get(doc.draft, parent)), fromIndex = +from.slice(prefix.length); if (fromIndex >= a.length) return;
+      a.splice(i,0,a.splice(fromIndex,1)[0]); update(a);
+    } }, h('div', { class: 'item-head' }, handle, toggle, h('span', { class: 'status-tag' }, itemStatus(v,path,doc)), menu(`Actions for ${name}`, [
+      ['Move up', () => move(i-1), i === 0], ['Move down', () => move(i+1), i === get(doc.draft,parent).length-1],
+      ['Duplicate', () => { const a = clone(get(doc.draft,parent)), copy = clone(a[i]); if (copy.slug) copy.slug += `-copy-${Date.now()}`; if (copy.id) copy.id += '-copy'; a.splice(i+1,0,copy); update(a); }],
+      typeof v.slug === 'string' ? [v.archived ? 'Restore' : 'Archive', () => { const a = clone(get(doc.draft,parent)); a[i].archived = !a[i].archived; update(a); }] : null,
+      ['Delete', () => { if (confirm(`Delete “${name}” from this draft? You can undo this until you close the Workroom.`)) { const a = clone(get(doc.draft,parent)); a.splice(i,1); update(a); } }],
+    ])), content);
+  return row;
 }
 
 /* ---------- pasting from Google Docs ----------
    The pasted HTML is sanitized, then turned into this site's own blocks and marks and nothing else: paragraphs,
-   headings, quotes, code, dividers; bold, italic, links and code. Fonts, colors, sizes and scripts are dropped. */
+   headings, quotes, code, dividers; bold, links and code. Fonts, colors, sizes and scripts are dropped. */
 function pasteBlocks(html) {
   const clean = window.DOMPurify.sanitize(html, { ALLOWED_TAGS: ['p', 'br', 'b', 'strong', 'i', 'em', 'a', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'ul', 'ol', 'li', 'blockquote', 'code', 'pre', 'hr', 'span', 'div'], ALLOWED_ATTR: ['href', 'style'], ALLOW_DATA_ATTR: false });
   const box = document.createElement('template'); box.innerHTML = clean;
@@ -604,7 +787,7 @@ function pasteBlocks(html) {
     const ital = !on.ital && (/^(I|EM)$/.test(node.nodeName) || /font-style:\s*italic/.test(st));
     let t = [...node.childNodes].map((n) => inline(n, { bold: on.bold || bold, ital: on.ital || ital })).join('');
     if (node.nodeName === 'CODE') t = wrap(t, '`');
-    if (ital) t = wrap(t, '*');
+    /* Italic styling is deliberately dropped in Workroom. */
     if (bold) t = wrap(t, '**');
     if (node.nodeName === 'A') { const h = link(node.getAttribute('href') || ''); if (h && t.trim()) t = `[${t.trim()}](${h})`; }
     return t;
@@ -635,35 +818,74 @@ window.WORKROOM_PASTE = pasteBlocks;
 const BLOCK_TYPES = ['paragraph', 'heading', 'quote', 'image', 'figure-ref', 'table', 'code', 'callout', 'download', 'divider'];
 const BLOCK_KEYS = ['body', 'abstract', 'lead', 'answer'];
 const BLOCK_NEW = { paragraph: { text: '' }, heading: { level: 2, text: '' }, quote: { text: '' }, image: { media: '', width: 'text' }, 'figure-ref': { key: '' }, table: { columns: ['', ''], rows: [{ label: '', cells: [''] }] }, code: { text: '' }, callout: { tone: 'note', text: '' }, download: { slug: '' }, divider: {} };
-function blockList(value, path, doc) {
-  const put = (next) => { set(doc.draft, path, next); touch(doc); paint(); };
-  const pick = (label, options, current, onchange) => h('label', { class: 'f' }, h('span', null, label), h('select', { onchange: (e) => onchange(e.target.value) }, options.map((o) => h('option', { value: o.value ?? o, selected: (o.value ?? o) === current }, o.label ?? o))));
-  const row = (b, i) => {
-    const edit = (k, v) => { const next = clone(get(doc.draft, path)); next[i][k] = v; set(doc.draft, path, next); touch(doc); };
-    const body = [];
-    if ('text' in b || ['paragraph', 'heading', 'quote', 'code', 'callout'].includes(b.type)) body.push(text(b.text ?? '', (v) => edit('text', v)));
-    if (b.type === 'heading') body.push(pick('Level', [{ value: '2', label: 'Section (h2)' }, { value: '3', label: 'Subsection (h3)' }], String(b.level || 2), (v) => edit('level', Number(v))));
-    if (b.type === 'figure-ref') body.push(pick('Figure', [{ value: '', label: 'Choose a figure' }, ...S.figures.filter((f) => f.status === 'verified').map((f) => ({ value: f.key, label: `${f.display} · ${f.label}` }))], b.key || '', (v) => edit('key', v)));
-    if (b.type === 'download') body.push(pick('Download', [{ value: '', label: 'Choose a download' }, ...S.downloads.map((d) => ({ value: d.slug, label: d.title }))], b.slug || '', (v) => edit('slug', v)));
-    if (b.type === 'image') body.push(pick('Image', [{ value: '', label: 'Choose an image' }, ...S.media.map((m) => ({ value: m.id, label: `${m.alt || m.path}${m.reviewed ? '' : ' (not reviewed)'}` }))], b.media || '', (v) => edit('media', v)), text(b.caption ?? '', (v) => edit('caption', v), null, 'Caption'));
-    if (b.type === 'callout') body.push(pick('Tone', ['note', 'warning'], b.tone || 'note', (v) => edit('tone', v)));
-    if (b.type === 'table') body.push(h('p', { class: 'state' }, 'Edit a table’s rows in Raw JSON. A cell that holds a figure key shows that figure.'));
-    const onPaste = (e) => {
-      const html = e.clipboardData && e.clipboardData.getData('text/html'); if (!html || !window.DOMPurify || !e.target.matches('input[type="text"], textarea')) return;
-      const got = pasteBlocks(html); if (!got.length) return;
-      e.preventDefault();
-      if (got.length === 1 && got[0].type === 'paragraph') { document.execCommand('insertText', false, got[0].text); return; }
-      const a = clone(get(doc.draft, path)), empty = !(a[i].text || '').trim() && ['paragraph', 'heading', 'quote'].includes(a[i].type);
-      a.splice(empty ? i : i + 1, empty ? 1 : 0, ...got); put(a);
-    };
-    return h('fieldset', { class: 'blk', onpaste: onPaste }, h('legend', null, `${i + 1} · ${b.type}`), body,
-      h('div', { class: 'row2' },
-        h('button', { class: 'b sm', disabled: i === 0, onclick: () => { const a = clone(value); [a[i - 1], a[i]] = [a[i], a[i - 1]]; put(a); } }, 'Move up'),
-        h('button', { class: 'b sm', disabled: i === value.length - 1, onclick: () => { const a = clone(value); [a[i + 1], a[i]] = [a[i], a[i + 1]]; put(a); } }, 'Move down'),
-        h('button', { class: 'b sm', title: 'Takes this block out of the draft.', onclick: () => { const a = clone(value); a.splice(i, 1); put(a); } }, 'Remove block')));
+function richAnswer(value, onchange, label) {
+  const el = h('div', { class: 'rich-input', contenteditable: 'true', role: 'textbox', 'aria-label': label, 'aria-multiline': 'true' });
+  const safeLink = href => /^(https?:\/\/|mailto:|\/(?!\/)|#)/i.test(href);
+  const markup = text => {
+    const container = h('div'); let at = 0;
+    const pattern = /\*\*([^*]+)\*\*|\[([^\]]+)\]\(([^)\s]+)\)/g;
+    for (const m of String(text).matchAll(pattern)) {
+      container.append(document.createTextNode(text.slice(at,m.index)));
+      container.append(m[1] ? h('strong',null,m[1]) : safeLink(m[3]) ? h('a',{href:m[3]},m[2]) : document.createTextNode(m[0]));
+      at=m.index+m[0].length;
+    }
+    container.append(document.createTextNode(String(text).slice(at))); return container.innerHTML;
   };
-  const add = h('select', { 'aria-label': 'Add a block', onchange: () => { if (!add.value) return; put([...clone(value), { type: add.value, ...clone(BLOCK_NEW[add.value]) }]); } }, h('option', { value: '' }, 'Add a block…'), BLOCK_TYPES.map((t) => h('option', { value: t }, t)));
-  return h('div', { style: 'display:grid;gap:8px' }, value.map(row), add);
+  el.innerHTML=markup(value);
+  const read = node => [...node.childNodes].map(n => {
+    if(n.nodeType===3)return n.nodeValue;
+    const t=read(n); if(n.nodeName==='BR')return '\n';
+    if(['B','STRONG'].includes(n.nodeName))return t ? `**${t}**` : '';
+    if(n.nodeName==='A'&&safeLink(n.getAttribute('href')||''))return `[${t}](${n.getAttribute('href')})`;
+    return (['DIV','P'].includes(n.nodeName)?'\n':'')+t;
+  }).join('');
+  const save = () => onchange(read(el).replace(/^\n/,'').trimEnd());
+  el.addEventListener('input',save);
+  let range;
+  const remember = () => { const selection=getSelection(); if(selection.rangeCount && el.contains(selection.anchorNode))range=selection.getRangeAt(0).cloneRange(); };
+  el.addEventListener('keyup',remember); el.addEventListener('mouseup',remember);
+  const format = kind => {
+    el.focus();if(range){const selection=getSelection();selection.removeAllRanges();selection.addRange(range);}
+    if(kind==='bold')document.execCommand('bold');
+    else { const href=prompt('Link address (https://, mailto:, / or #)','https://');if(!href)return;if(!safeLink(href))return alert('Use a web, email, or site address.');document.execCommand('createLink',false,href); }
+    save();remember();
+  };
+  const tools=h('div',{class:'rich-tools',role:'toolbar','aria-label':'Answer formatting'},icon('Bold (⌘B)','B',()=>format('bold')),icon('Add link (⌘K)','↗',()=>format('link')));
+  tools.addEventListener('mousedown',e=>e.preventDefault());
+  el.addEventListener('keydown',e=>{if((e.metaKey||e.ctrlKey)&&['b','k','i','u'].includes(e.key.toLowerCase())){e.preventDefault();e.stopPropagation();if(['b','k'].includes(e.key.toLowerCase()))format(e.key.toLowerCase()==='b'?'bold':'link');}});
+  el.addEventListener('paste',e=>{e.preventDefault();e.stopPropagation();const html=e.clipboardData.getData('text/html'),plain=e.clipboardData.getData('text/plain');const text=html?pasteBlocks(html).map(b=>b.text||'').join('\n\n'):plain;document.execCommand('insertHTML',false,markup(text));save();});
+  return h('div',{class:'answer-editor'},tools,el);
+}
+function blockList(value, path, doc) {
+  const put = next => { set(doc.draft,path,next); touch(doc,{own:true}); paint(); };
+  const pick = (label, options, current, onchange) => h('label', { class: 'f' }, h('span', null, label), h('select', { 'aria-label': label, onchange: e => onchange(e.target.value) }, options.map(o => h('option',{value:o.value ?? o,selected:(o.value ?? o)===current},o.label ?? o))));
+  const insert = index => {
+    const select = h('select', { 'aria-label': `Add a block at position ${index+1}`, onchange: () => {
+      const a = clone(get(doc.draft,path)), type = select.value; if (!type) return;
+      a.splice(index,0,type === 'list' ? {type:'paragraph',text:'• List item'} : {type,...clone(BLOCK_NEW[type])}); put(a);
+    } }, h('option',{value:''},'+'), [...BLOCK_TYPES.slice(0,2),'list',...BLOCK_TYPES.slice(2)].map(t=>h('option',{value:t},t==='figure-ref'?'Figure':t[0].toUpperCase()+t.slice(1))));
+    return h('div',{class:'block-inserter'},select);
+  };
+  const row = (b,i) => {
+    const edit = (k,v) => { const a = clone(get(doc.draft,path)); a[i][k]=v; set(doc.draft,path,a); touch(doc); };
+    const move = delta => { const a = clone(get(doc.draft,path)), to=i+delta; if(to<0||to>=a.length)return; [a[i],a[to]]=[a[to],a[i]]; put(a); };
+    const body=[];
+    if ('text' in b || ['paragraph','heading','quote','code','callout'].includes(b.type)) body.push(path.endsWith('answer') ? richAnswer(b.text ?? '',v=>edit('text',v),'Answer') : text(b.text ?? '',v=>edit('text',v),null,({paragraph:'Paragraph',heading:'Heading',quote:'Quote',code:'Code',callout:'Callout'})[b.type] || 'Text'));
+    if(b.type==='heading')body.push(pick('Heading level',[{value:'2',label:'Section'},{value:'3',label:'Subsection'}],String(b.level||2),v=>edit('level',Number(v))));
+    if(b.type==='figure-ref')body.push(pick('Figure',[{value:'',label:'Choose a figure'},...S.figures.filter(f=>f.status==='verified').map(f=>({value:f.key,label:`${f.display} · ${f.label}`}))],b.key||'',v=>edit('key',v)));
+    if(b.type==='download')body.push(pick('Download',[{value:'',label:'Choose a download'},...S.downloads.map(d=>({value:d.slug,label:d.title}))],b.slug||'',v=>edit('slug',v)));
+    if(b.type==='image')body.push(pick('Image',[{value:'',label:'Choose an image'},...S.media.map(m=>({value:m.id,label:m.alt||m.path}))],b.media||'',v=>edit('media',v)),text(b.caption??'',v=>edit('caption',v),null,'Caption'));
+    if(b.type==='callout')body.push(pick('Callout style',[{value:'note',label:'Note'},{value:'warning',label:'Warning'}],b.tone||'note',v=>edit('tone',v)));
+    if(b.type==='table')body.push(form({columns:b.columns||[],rows:b.rows||[]},`${path}.${i}`,doc));
+    const onPaste = e => {
+      const html=e.clipboardData?.getData('text/html'); if(!html||!window.DOMPurify||!e.target.matches('textarea,input'))return;
+      const got=pasteBlocks(html); if(!got.length)return; e.preventDefault();
+      if(got.length===1&&got[0].type==='paragraph'){ document.execCommand('insertText',false,got[0].text);return; }
+      const a=clone(get(doc.draft,path)),empty=!(a[i].text||'').trim()&&['paragraph','heading','quote'].includes(a[i].type);a.splice(empty?i:i+1,empty?1:0,...got);put(a);
+    };
+    return h('div',{class:'blk', 'data-block': `${path}.${i}`,onpaste:onPaste},h('div',{class:'block-tools'},icon('Move block up','↑',()=>move(-1),{disabled:i===0}),icon('Move block down','↓',()=>move(1),{disabled:i===value.length-1}),icon('Delete block','×',()=>{if(confirm('Delete this block?')){const a=clone(get(doc.draft,path));a.splice(i,1);put(a);}})),body);
+  };
+  return h('div',{class:'blocks'},value.flatMap((b,i)=>[insert(i),row(b,i)]),insert(value.length));
 }
 
 /* ---------- files: checksums and image variants, made in the browser ---------- */
@@ -684,40 +906,77 @@ async function variants(file) {
 window.WORKROOM_FILES = { sha256File, variants };
 const mb = (n) => (n < 1048576 ? `${(n / 1024).toFixed(0)} KB` : `${(n / 1048576).toFixed(1)} MB`);
 
+/* Registry ordering is a browser display preference: the publish service retains its existing sort order.
+   The existing role grants allow insert/update, not delete; archived records remain recoverable. */
+function resourceRows(kind, items, keyOf, titleOf, stateOf, bodyOf, actionsOf) {
+  const order = local.read(`ui-order:${kind}`) || [];
+  const sorted = [...items].sort((a,b)=>{const ai=order.indexOf(keyOf(a)),bi=order.indexOf(keyOf(b));return (ai<0?1e6:ai)-(bi<0?1e6:bi);});
+  return h('div',{class:'resource-list'},sorted.map((item,i)=>{
+    const key=keyOf(item), name=titleOf(item), token=`${kind}:${key}`;
+    const move=to=>{if(to<0||to>=sorted.length)return;const keys=sorted.map(keyOf);keys.splice(to,0,keys.splice(i,1)[0]);local.write(`ui-order:${kind}`,keys);paint();requestAnimationFrame(()=>document.querySelector(`[data-resource="${CSS.escape(token)}"] .drag-handle`)?.focus());};
+    const body=h('div',{class:'item-body',hidden:!S.expanded.has(token)},bodyOf(item));
+    const toggle=h('button',{class:'item-toggle','aria-expanded':String(S.expanded.has(token)),onclick:()=>{const open=!S.expanded.has(token);open?S.expanded.add(token):S.expanded.delete(token);body.hidden=!open;toggle.setAttribute('aria-expanded',String(open));autosize(body);}},name);
+    return h('article',{class:'repeat-item','data-resource':token,'data-figure':kind==='figures'?key:null,
+      onkeydown:e=>{if((e.metaKey||e.ctrlKey)&&['ArrowUp','ArrowDown'].includes(e.key)){e.preventDefault();move(i+(e.key==='ArrowUp'?-1:1));}},
+      ondragover:e=>e.preventDefault(),ondrop:e=>{e.preventDefault();const from=e.dataTransfer.getData('text/plain');if(!from.startsWith(kind+':'))return;const keys=sorted.map(keyOf),fromIndex=keys.indexOf(from.slice(kind.length+1));if(fromIndex<0)return;keys.splice(i,0,keys.splice(fromIndex,1)[0]);local.write(`ui-order:${kind}`,keys);paint();}},
+      h('div',{class:'item-head'},icon('Reorder this list (⌘↑ / ⌘↓)','⠿',()=>{},{class:'b icon drag-handle',draggable:'true',ondragstart:e=>e.dataTransfer.setData('text/plain',token)}),toggle,h('span',{class:'status-tag fig-status'},stateOf(item)),menu(`Actions for ${name}`,[['Move up',()=>move(i-1),i===0],['Move down',()=>move(i+1),i===sorted.length-1],...actionsOf(item),['Delete (history is retained)',()=>{},true]])),body);
+  }));
+}
+function resourceSwitch(archived, change) {
+  return h('div',{class:'archive-control'},h('label',{class:'switch-label'},h('input',{type:'checkbox',role:'switch','aria-label':'Shown on site',checked:!archived,onchange:change}),h('span',null,archived?'Archived':'Shown on site')),h('p',{class:'hint'},'Archived items leave the site at the next publish and stay here.'));
+}
+async function saveDownload(row) {
+  if(TEAM){const r=await sb.from('downloads').upsert(row);if(r.error)return alert(r.error.message);await store.load();}
+  else {S.downloads=[...S.downloads.filter(x=>x.slug!==row.slug),row];local.write('downloads',{items:S.downloads});}
+  paint();
+}
+function downloadRows() {
+  return resourceRows('downloads',S.downloads,d=>d.slug,d=>d.title,d=>d.archived?'Archived':S.liveDownloads.some(x=>x.slug===d.slug)?'Live':'Draft',d=>{
+    const draft=clone(d);
+    return [text(d.title,v=>draft.title=v,null,'Title'),text(d.version||'',v=>draft.version=v,null,'Version'),h('p',{class:'hint'},`${d.bytes?mb(d.bytes):''} · ${d.release_url?'External link':'Uploaded file'}`),h('details',{class:'advanced'},h('summary',null,'Advanced'),h('p',{class:'address'},d.slug),h('p',{class:'address'},d.sha256)),h('button',{class:'b',onclick:()=>saveDownload(draft)},'Save download'),resourceSwitch(d.archived,()=>saveDownload({...d,archived:!d.archived}))];
+  },d=>[['Duplicate',()=>saveDownload({...d,slug:`${d.slug}-copy-${Date.now()}`,title:d.title+' (copy)'})],[d.archived?'Restore':'Archive',()=>saveDownload({...d,archived:!d.archived})]]);
+}
 function downloadsPanel() {
-  const d = { title: '', slug: '', kind: 'pdf', version: '', date: new Date().toISOString().slice(0, 10), release_url: '' };
-  let file = null, sum = null;
-  const info = h('p', { class: 'state', id: 'dl-info' }), note = h('p', { class: 'msg warn', hidden: true });
-  const pickFile = h('input', { type: 'file', 'aria-label': 'File', onchange: async () => {
-    file = pickFile.files[0]; if (!file) return;
-    info.textContent = 'Computing the checksum on this device…';
-    sum = await sha256File(file);
-    info.textContent = `SHA-256 ${sum} · ${mb(file.size)}`; info.dataset.sha = sum;
-    note.hidden = file.size <= MAX_REPO_BYTES;
-    note.textContent = file.size > MAX_REPO_BYTES ? `This file is ${mb(file.size)}, over the 20 MB the repository takes. Attach it to a release on the verification repository and paste the asset’s address below. The checksum above was computed here; the file itself is not uploaded.` : '';
-  } });
-  const save = async () => {
-    d.slug = d.slug || d.title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
-    if (!d.title || !d.slug || !sum) return alert('Add a title and choose the file, so its checksum can be recorded.');
-    const big = file.size > MAX_REPO_BYTES;
-    if (big && !/^https:\/\/github\.com\/.+\/releases\/download\//.test(d.release_url)) return alert('A file over 20 MB needs the address of its GitHub release asset.');
-    const row = { slug: d.slug, title: d.title, kind: d.kind, version: d.version || null, date: d.date || null, bytes: file.size, sha256: sum, release_url: big ? d.release_url : null, file: big ? null : `${d.slug}/${file.name}` };
-    if (TEAM) {
-      if (!big) { const up = await sb.storage.from('downloads').upload(row.file, file, { upsert: true }); if (up.error) return alert('The upload did not go through. ' + up.error.message); }
-      const r = await sb.from('downloads').upsert(row); if (r.error) return alert(r.error.message);
-      sb.rpc('launch_log', { action: 'add_download', detail: { slug: row.slug, sha256: sum } });
-      await store.load();
-    } else if (big) { S.downloads = [...S.downloads.filter((x) => x.slug !== row.slug), row]; local.write('downloads', { items: S.downloads }); }
-    else return alert('A file that goes into the repository needs the team database for its upload. On this device, only release links can be added.');
-    paint();
+  const d={title:'',slug:'',kind:'pdf',version:'',date:new Date().toISOString().slice(0,10),release_url:''};
+  let file=null,sum=null,mode='upload';
+  const info=h('p',{class:'state',id:'dl-info'}),note=h('p',{class:'msg warn',hidden:true});
+  const linkField=text('',v=>d.release_url=v.trim(),null,'Download link');
+  linkField.hidden=true;
+  const pickFile=h('input',{type:'file','aria-label':'File',onchange:async()=>{
+    file=pickFile.files[0];if(!file)return;info.textContent='Computing the checksum on this device…';sum=await sha256File(file);
+    info.textContent=`SHA-256 ${sum} · ${mb(file.size)}`;info.dataset.sha=sum;
+    note.hidden=file.size<=MAX_REPO_BYTES;linkField.hidden=file.size<=MAX_REPO_BYTES&&mode==='upload';
+    note.textContent=`This file is ${mb(file.size)}, over the 20 MB upload limit. It is not uploaded. Add a Google Drive or GitHub release link instead; the checksum is kept here.`;
+  }});
+  const fileField=h('label',{class:'f'},h('span',null,'File'),pickFile);
+  const err=h('p',{class:'msg',role:'alert',hidden:true});
+  const fail=message=>{err.hidden=false;err.textContent=message;};
+  const save=async()=>{
+    err.hidden=true;
+    const slug=d.title.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+    if(!d.title.trim()||!slug)return fail('Add a title for this download.');
+    if(S.downloads.some(x=>x.slug===slug))return fail('A download with this title already exists. Edit it above or use a different title.');
+    const linked=mode==='link'||file?.size>MAX_REPO_BYTES;
+    if(!linked&&(!file||!sum))return fail('Choose a file and wait for its checksum.');
+    let url;
+    if(linked){try{url=new URL(d.release_url);}catch{return fail('Paste the Google Drive or download link.');}if(url.protocol!=='https:')return fail('Use an https:// download link.');}
+    const row={slug,title:d.title.trim(),kind:d.kind,version:d.version||null,date:d.date||null,bytes:file?.size||null,sha256:sum||null,release_url:linked?url.href:null,file:linked?null:`${slug}/${file.name}`};
+    if(TEAM){
+      if(!linked){const up=await sb.storage.from('downloads').upload(row.file,file,{upsert:true});if(up.error)return fail('The upload did not go through. '+up.error.message);}
+      const r=await sb.from('downloads').upsert(row);if(r.error)return fail(r.error.message);
+      sb.rpc('launch_log',{action:'add_download',detail:{slug:row.slug,sha256:sum}});await store.load();
+    }else if(linked){S.downloads=[...S.downloads,row];local.write('downloads',{items:S.downloads});}
+    else return fail('File uploads need the team connection. You can try a Drive or download link on this device.');
+    countCache.key='';paint();
   };
-  return [h('h1', null, 'Downloads'), h('p', { class: 'mut' }, 'Each download shows its size and SHA-256 on the site. Files up to 20 MB are published into the repository; bigger ones are a link to a GitHub release asset.'),
-    S.downloads.length ? h('table', { class: 't' }, h('thead', null, h('tr', null, ['Title', 'Version', 'Size', 'SHA-256', 'Where'].map((c) => h('th', null, c)))), h('tbody', null, S.downloads.map((x) => h('tr', null, h('td', null, x.title), h('td', null, x.version || ''), h('td', null, x.bytes ? mb(x.bytes) : ''), h('td', null, h('code', { title: x.sha256 }, (x.sha256 || '').slice(0, 12) + '…')), h('td', null, x.release_url ? 'GitHub release' : 'Repository'))))) : h('p', { class: 'empty' }, 'No downloads yet.'),
-    h('fieldset', null, h('legend', null, 'Add a download'), text('', (v) => { d.title = v; }, null, 'Title'), text('', (v) => { d.version = v; }, null, 'Version'), text(d.date, (v) => { d.date = v; }, null, 'Date (YYYY-MM-DD)'),
-      h('label', { class: 'f' }, h('span', null, 'Kind'), h('select', { onchange: (e) => { d.kind = e.target.value; } }, ['pdf', 'zip', 'other'].map((k) => h('option', null, k)))),
-      h('label', { class: 'f' }, h('span', null, 'File (hashed on this device)'), pickFile), info, note,
-      text('', (v) => { d.release_url = v.trim(); }, null, 'GitHub release asset address (for files over 20 MB)'),
-      h('div', { class: 'row2' }, h('button', { class: 'b solid', id: 'dl-save', onclick: save }, 'Add download')))];
+  return [h('h1',null,'Downloads'),h('p',{class:'hint'},'Add a PDF, a file, or a link. Downloads appear on Research at the next publish. Choose a PDF on a whitepaper page to attach it there too.'),
+    S.downloads.length?downloadRows():h('p',{class:'empty'},'No downloads yet.'),
+    h('fieldset',null,h('legend',null,'Add download'),err,text('',v=>d.title=v,null,'Download title'),
+      h('label',{class:'f'},h('span',null,'Source'),h('select',{'aria-label':'Download source',onchange:e=>{mode=e.target.value;fileField.hidden=mode==='link';linkField.hidden=mode==='upload'&&!(file?.size>MAX_REPO_BYTES);autosize();}},h('option',{value:'upload'},'Upload a file'),h('option',{value:'link'},'Google Drive or download link'))),
+      fileField,info,note,linkField,h('p',{class:'hint'},'For Google Drive, paste a sharing link that visitors can open without signing in. Sharing settings stay in Drive.'),
+      h('div',{class:'download-meta'},text('',v=>d.version=v,null,'Version'),text(d.date,v=>d.date=v,null,'Publication date')),
+      h('label',{class:'f'},h('span',null,'File format'),h('select',{'aria-label':'File format',onchange:e=>d.kind=e.target.value},h('option',{value:'pdf'},'PDF'),h('option',{value:'zip'},'ZIP'),h('option',{value:'other'},'Other'))),
+      h('div',{class:'row2'},h('button',{class:'b',id:'dl-save',onclick:save},'Add download')))];
 }
 function mediaPanel() {
   const canReview = S.me.role === 'owner' || S.me.reviewer;
@@ -739,23 +998,31 @@ function mediaPanel() {
     await store.load(); paint();
   };
   const review = async (m) => { const r = await sb.from('media').update({ reviewed: true }).eq('id', m.id); if (r.error) alert(r.error.message); else { sb.rpc('launch_log', { action: 'review_image', detail: { id: m.id } }); await store.load(); paint(); } };
-  const archive = async (m) => { if (!confirm('Archive this image? It leaves the picker and stays in the Workroom. Pages already published keep it until they are published again.')) return; await sb.from('media').update({ archived: true }).eq('id', m.id); await store.load(); paint(); };
+  const archive = async m => { const r=await sb.from('media').update({archived:!m.archived}).eq('id',m.id);if(r.error)return alert(r.error.message);await store.load();paint(); };
+  const duplicate = async m => { const {id,created_at,reviewed_at,reviewed_by,uploaded_by,...copy}=m;const r=await sb.from('media').insert({...copy,alt:(copy.alt||'Image')+' (copy)',reviewed:false});if(r.error)return alert(r.error.message);await store.load();paint(); };
   return [h('h1', null, 'Media'), h('p', { class: 'mut' }, 'An image publishes only with alt text and a reviewed mark from an owner or a named reviewer (the patent scrub).'),
-    S.media.length ? h('table', { class: 't' }, h('thead', null, h('tr', null, ['Image', 'Alt text', 'Size', 'Review', ''].map((c) => h('th', null, c)))), h('tbody', null, S.media.map((m) => h('tr', null, h('td', null, h('code', null, m.path)), h('td', null, m.alt || h('strong', null, 'Missing')), h('td', null, `${m.width} × ${m.height}`), h('td', null, m.reviewed ? `Reviewed by ${m.reviewed_by}` : 'Not reviewed'),
-      h('td', null, h('div', { class: 'row2' }, !m.reviewed && canReview ? h('button', { class: 'b sm', title: 'Says this image shows nothing that must stay private.', onclick: () => review(m) }, 'Mark reviewed') : null, h('button', { class: 'b sm', onclick: () => archive(m) }, 'Archive'))))))) : h('p', { class: 'empty' }, TEAM ? 'No images yet.' : 'Images are stored in the team database. Connect it to see them.'),
+    S.media.length ? resourceRows('media',S.media,m=>m.id,m=>m.alt||m.path,m=>m.archived?'Archived':S.liveMedia.some(x=>x.id===m.id)?'Live':'Draft',m=>[
+      h('p',null,m.alt||'Missing image description'),h('p',{class:'hint'},`${m.width} × ${m.height} · ${m.reviewed?'Reviewed':'Not reviewed'}`),
+      !m.reviewed&&canReview?h('button',{class:'b',onclick:()=>review(m)},'Mark reviewed'):null,resourceSwitch(m.archived,()=>archive(m))
+    ],m=>[['Duplicate',()=>duplicate(m)],[m.archived?'Restore':'Archive',()=>archive(m)]]) : h('p',{class:'empty'},TEAM?'No images yet.':'Images are stored in the team database. Connect it to see them.'),
     h('fieldset', null, h('legend', null, 'Add an image'), h('label', { class: 'f' }, h('span', null, 'Image'), pickFile), info, text('', (v) => { alt = v; }, null, 'Alt text (required)'), h('div', { class: 'row2' }, h('button', { class: 'b solid', onclick: save }, 'Add image')))];
 }
 
 /* ---------- Content ---------- */
 function contentView() {
-  const nav = h('nav', { class: 'col', 'aria-label': 'Content' }, h('div', { class: 'col-h lab' }, 'Content'),
-    h('ul', { class: 'list' }, SECTIONS.map((s) => h('li', null, h('button', { 'aria-current': String(s === S.section), onclick: () => { S.section = s; const first = [...S.docs.values()].find((d) => d.section === s); if (first) S.doc = first.id; paint(); } }, h('span', { class: 't' }, s))))));
-  const docs = [...S.docs.values()].filter((d) => d.section === S.section);
-  const q = h('input', { type: 'text', placeholder: 'Search', 'aria-label': 'Search this list', oninput: () => { list.querySelectorAll('li').forEach((li) => { li.hidden = !li.textContent.toLowerCase().includes(q.value.toLowerCase()); }); } });
-  const list = h('ul', { class: 'list' }, docs.map((d) => { const st = stateOf(d); return h('li', null, h('button', { 'aria-current': String(d.id === S.doc), onclick: () => { S.doc = d.id; S.raw = false; paint(); } },
-    h('span', { class: 't' }, d.title), h('span', { class: `state${st.changed ? ' changed' : ''}`, 'data-state-for': d.id }, st.text), d.savedBy ? h('span', { class: 'state' }, `Last edited by ${d.savedBy}`) : null)); }));
-  const mid = h('section', { class: 'col' }, h('div', { class: 'col-h' }, h('div', { class: 'lab', style: 'margin-bottom:8px' }, S.section), docs.length ? q : null), docs.length ? list : null);
-  return [nav, mid, h('section', { class: 'col' }, h('div', { class: 'editor' }, panel(docs)))];
+  const nav = h('nav', { class: `col sidebar${S.navOpen ? ' open' : ''}`, 'aria-label': 'Content' }, h('div', { class: 'col-h lab' }, 'Workspace'),
+    h('ul', { class: 'list' }, SECTIONS.map((s,i) => h('li', { class: i===7 ? 'nav-divider' : null }, h('button', { 'aria-current': String(s===S.section), onclick: () => setSection(s) }, s)))));
+  const docs = [...S.docs.values()].filter(d=>d.section===S.section);
+  const doc = docs.find(d=>d.id===S.doc)||docs[0];
+  const page = doc && pageFor(doc); if(page) S.page=page.path;
+  const toolbar = h('div',{class:'content-toolbar'},h('button',{class:'b nav-toggle',onclick:()=>{S.navOpen=!S.navOpen;nav.classList.toggle('open',S.navOpen);},'aria-expanded':String(S.navOpen)},`${S.section} ⌄`),
+    docs.length>1 ? h('select',{id:'document-picker','aria-label':'Document',onchange:e=>{S.doc=e.target.value;S.raw=false;S.field=null;paint();}},docs.map(d=>h('option',{value:d.id,selected:d.id===S.doc},d.title))) : h('span',{class:'lab'},S.section),
+    ['Pages','Essays','Whitepaper'].includes(S.section)?h('button',{class:'b add-page',onclick:()=>addPageDialog(S.section==='Whitepaper'?'whitepaper':'essay')},'+ Add page'):null,
+    page ? h('button',{class:'b text preview-toggle','aria-expanded':String(S.preview),onclick:()=>{S.preview=!S.preview;S.previewUser=true;paint();}},S.preview?'Hide preview':'Show preview') : null);
+  const editor = h('section', { class:'col editor-col' },toolbar,h('div',{class:'editor'},panel(docs)));
+  const preview = page && S.preview ? h('aside',{class:'content-preview','aria-label':'Live preview'},h('div',{class:'preview-heading'},h('span',{class:'lab'},'Live preview'),h('span',{class:'status-tag'},'Draft'),icon('Close preview','×',()=>{S.preview=false;S.previewUser=true;paint();})),h('div',{class:'frame',id:'frame'},h('iframe',{id:'page',title:'The page, drawn from the draft'}))) : null;
+  $('#work').classList.toggle('has-preview',!!preview);
+  return [nav,editor,preview].filter(Boolean);
 }
 function needsTeam(what) { return h('p', { class: 'empty' }, `${what} lives in the team database. Connect it to see this.`); }
 function panel(docs) {
@@ -767,18 +1034,20 @@ function panel(docs) {
   if (S.section === 'Downloads') return downloadsPanel();
   if (S.section === 'Media') return mediaPanel();
   const doc = docs.find((d) => d.id === S.doc) || docs[0];
-  if (!doc) return h('p', { class: 'empty' }, S.section === 'Whitepaper' ? 'No whitepaper version has been added yet.' : 'Nothing here yet.');
-  const st = stateOf(doc), page = LIVE_PAGES.find((p) => p.docs[0] === doc.id) || LIVE_PAGES.find((p) => p.docs.includes(doc.id));
-  const raw = h('textarea', { class: 'raw', spellcheck: 'false' }); raw.value = JSON.stringify(doc.draft, null, 2);
-  raw.addEventListener('change', () => { try { doc.draft = JSON.parse(raw.value); touch(doc); } catch (e) { alert('That is not valid JSON, so it was not saved: ' + e.message); } });
-  return [h('h1', null, doc.title), h('p', { class: `state${st.changed ? ' changed' : ''}`, 'data-state-for': doc.id }, st.text),
-    h('div', { class: 'tools' },
-      page ? h('button', { class: 'b sm', onclick: () => { S.view = 'live'; S.page = page.path; paint(); } }, 'Preview in Live page') : null,
-      h('button', { class: 'b sm', onclick: () => { S.raw = !S.raw; paint(); } }, S.raw ? 'Fields' : 'Raw JSON'),
-      TEAM ? h('button', { class: 'b sm', onclick: () => history(doc) }, 'History') : null,
-      doc.id.startsWith('whitepaper-') ? h('button', { class: 'b sm', title: doc.draft.archived ? 'Puts this version back on the site at the next publish.' : `Removes /research/whitepaper/${doc.draft.version}/ from the site at the next publish. The draft stays.`, onclick: () => { if (!doc.draft.archived && !confirm(`Archive version ${doc.draft.version}? Its page leaves the site at the next publish and the draft stays here.`)) return; doc.draft.archived = !doc.draft.archived; touch(doc); paint(); } }, doc.draft.archived ? 'Restore' : 'Archive') : null,
-      st.changed && doc.live ? h('button', { class: 'b sm', title: 'Puts the draft back to what is live. Your edits to this document are dropped.', onclick: () => { if (confirm(`Discard the unpublished changes to “${doc.title}”? The draft goes back to what is live.`)) { doc.draft = clone(doc.live); touch(doc); paint(); } } }, 'Discard changes') : null),
-    S.raw ? raw : form(doc.draft, '', doc, (k) => k === 'limits')];
+  if (!doc) return h('p', { class: 'empty' }, S.section === 'Whitepaper' ? 'No whitepaper versions yet. Use Add page to create one.' : 'Nothing here yet.');
+  const st = stateOf(doc), page = pageFor(doc);
+  const raw = h('textarea', { class:'raw',spellcheck:'false','aria-label':'Raw JSON' }); raw.value=JSON.stringify(doc.draft,null,2);
+  raw.addEventListener('change',()=>{try{doc.draft=JSON.parse(raw.value);touch(doc);}catch(e){alert('That is not valid JSON, so it was not saved: '+e.message);}});
+  const actions = [
+    page ? ['Open in Live page',()=>{S.view='live';S.page=page.path;S.fieldDoc=null;paint();}] : null,
+    S.me.role==='owner' ? [S.raw?'Show fields':'Raw JSON',()=>{S.raw=!S.raw;paint();}] : null,
+    TEAM ? ['History',()=>history(doc)] : null,
+    doc.id.startsWith('whitepaper-')?[doc.draft.archived?'Restore page':'Archive page',()=>{doc.draft.archived=!doc.draft.archived;touch(doc,{own:true});paint();}]:null,
+    doc.live ? ['Discard changes',()=>{if(confirm(`Discard the unpublished changes to “${doc.title}”?`)){doc.draft=clone(doc.live);touch(doc,{own:true});paint();}}] : null,
+  ];
+  return [h('div',{class:'document-heading'},h('div',null,h('h1',null,doc.title),h('span',{class:'status-tag','data-state-for':doc.id},st.changed?'Unpublished changes':st.text)),h('div',{class:'row2'},doc.id==='faq'?h('button',{class:'b',id:'add-question',onclick:()=>document.querySelector('.add-item')?.click()},'+ Add question'):null,menu('Document options',actions))),
+    doc.id.startsWith('whitepaper-') ? archiveSwitch(doc.draft,'',doc) : null,
+    S.raw && S.me.role==='owner' ? raw : form(doc.draft,'',doc,k=>k==='limits')];
 }
 function asyncTable(query, cols, empty, exportName) {
   const box = h('div', null, h('p', { class: 'empty' }, 'Loading…'));
@@ -788,7 +1057,7 @@ function asyncTable(query, cols, empty, exportName) {
     const cell = (v) => (v === null || v === undefined ? '' : typeof v === 'object' ? JSON.stringify(v) : /^\d{4}-\d\d-\d\dT/.test(String(v)) ? time(v) : String(v));
     box.replaceChildren(
       exportName && S.me.role === 'owner' ? h('div', { class: 'tools' }, h('button', { class: 'b sm', onclick: () => exportAll('csv') }, 'Export waitlist (CSV)'), h('button', { class: 'b sm', onclick: () => exportAll('json') }, 'Export waitlist and drafts (JSON)')) : null,
-      h('table', { class: 't' }, h('thead', null, h('tr', null, cols.map((c) => h('th', null, c.replace(/_/g, ' '))))), h('tbody', null, data.map((r) => h('tr', null, cols.map((c) => h('td', null, cell(r[c]))))))));
+      h('table', { class: 't' }, h('thead', null, h('tr', null, cols.map((c) => h('th', null, labelText(c))))), h('tbody', null, data.map((r) => h('tr', null, cols.map((c) => h('td', null, cell(r[c]))))))));
   });
   return [h('h1', null, S.section), box];
 }
@@ -829,7 +1098,7 @@ function figureDialog(orig) {
   const err = h('p', { class: 'msg', role: 'alert', hidden: true });
   const num = (v) => (v === '' || v === null || Number.isNaN(Number(v)) ? null : Number(v));
   const row = (label, k, opts = {}) => text(opts.list ? (f[k] || []).join(', ') : f[k] ?? '', (v) => { f[k] = opts.list ? v.split(',').map((x) => x.trim()).filter(Boolean) : opts.num ? num(v) : v; }, null, label);
-  const key = text(f.key, (v) => { f.key = v.trim(); }, null, 'Key (lower case, dots between parts, for example lme_s.qa)'); if (!isNew) key.querySelector('input').disabled = true;
+  const key = text(f.key, (v) => { f.key = v.trim(); }, null, 'Key (lower case, dots between parts, for example lme_s.qa)'); if (!isNew) key.querySelector('textarea').disabled = true;
   const save = async () => {
     if (!/^[a-z0-9_]+(\.[a-z0-9_]+)*$/.test(f.key)) return fail('The key needs lower-case letters, digits and underscores, with dots between parts.');
     if (isNew && S.figures.some((x) => x.key === f.key)) return fail(`A figure with the key “${f.key}” already exists.`);
@@ -864,19 +1133,19 @@ function retireDialog(f) {
   document.body.append(dlg); dlg.showModal();
 }
 function figuresPanel() {
-  const owner = S.me.role === 'owner';
-  const verify = async (f) => { const e = await saveFigure({ ...f, status: 'verified', verified_at: f.verified_at || new Date().toISOString() }, false); if (e) alert(e); else { if (TEAM) sb.rpc('launch_log', { action: 'verify_figure', detail: { key: f.key } }); paint(); } };
-  const status = (f) => f.status === 'verified' ? `Verified${f.verified_at ? ' ' + time(f.verified_at) : ''}` : f.status === 'retired' ? 'Retired' : 'Unverified';
-  return [h('h1', null, 'Figures'), h('p', { class: 'mut' }, 'A number appears on the site only from a verified figure. Only an owner verifies. Changes here go live at the next publish, like any other edit.'),
-    h('div', { class: 'tools' }, h('button', { class: 'b sm', id: 'fig-add', onclick: () => figureDialog(null) }, 'Add a figure')),
-    h('table', { class: 't' }, h('thead', null, h('tr', null, ['Key', 'Shows as', 'Label', 'Source', 'Status', ''].map((c) => h('th', null, c)))),
-      h('tbody', null, S.figures.map((f) => h('tr', { 'data-figure': f.key }, h('td', null, h('code', null, f.key)), h('td', null, f.display), h('td', null, f.label),
-        h('td', null, `${f.source}, ${f.locator}`, f.details_pending?.length ? h('div', { class: 'state' }, `Pending: ${f.details_pending.join(', ')}`) : null),
-        h('td', { class: 'fig-status' }, status(f), figureUses(f.key).length ? h('div', { class: 'state' }, `Used in ${figureUses(f.key).map((u) => u.doc.title).join(', ')}`) : null),
-        h('td', null, h('div', { class: 'row2' },
-          h('button', { class: 'b sm', onclick: () => figureDialog(f) }, 'Edit'),
-          owner && f.status === 'unverified' ? h('button', { class: 'b sm', title: 'Says you have checked this figure against its source.', onclick: () => verify(f) }, 'Verify') : null,
-          f.status !== 'retired' ? h('button', { class: 'b sm', title: 'Stops pages from using this figure. If it is in use you pick its replacement first.', onclick: () => retireDialog(f) }, 'Retire…') : h('button', { class: 'b sm', title: 'Makes the figure available again, unverified until an owner verifies it.', onclick: async () => { const e = await saveFigure({ ...f, status: 'unverified' }, false); if (e) alert(e); else paint(); } }, 'Bring back'))))))) ];
+  const owner=S.me.role==='owner';
+  const verify=async f=>{const e=await saveFigure({...f,status:'verified',verified_at:f.verified_at||new Date().toISOString()},false);if(e)alert(e);else {if(TEAM)sb.rpc('launch_log',{action:'verify_figure',detail:{key:f.key}});paint();}};
+  const restore=async f=>{const e=await saveFigure({...f,status:'unverified'},false);if(e)alert(e);else paint();};
+  const duplicate=async f=>{const {verified_at,verified_by,...copy}=f;const e=await saveFigure({...copy,key:f.key+'_copy_'+Date.now(),label:f.label+' (copy)',status:'unverified'},true);if(e)alert(e);else paint();};
+  return [h('h1',null,'Figures'),h('p',{class:'hint'},'Only verified figures appear on the site. Reordering changes this list’s display order.'),
+    h('div',{class:'tools'},h('button',{class:'b',id:'fig-add',onclick:()=>figureDialog(null)},'+ Add figure')),
+    resourceRows('figures',S.figures,f=>f.key,f=>f.label,f=>f.status==='retired'?'Archived':S.liveFigures.some(x=>x.key===f.key)?'Live':'Draft',f=>{
+      const draft=clone(f);
+      return [text(f.display,v=>draft.display=v,null,'Shows as'),text(f.label,v=>draft.label=v,null,'Label'),text(f.source,v=>draft.source=v,null,'Source document'),text(f.locator,v=>draft.locator=v,null,'Location in source'),
+        h('p',{class:'hint'},f.status==='verified'?'Verified against its source.':f.status==='retired'?'Retired from use.':'Waiting for verification.'),
+        h('div',{class:'row2'},h('button',{class:'b',onclick:async()=>{const e=await saveFigure(draft,false);if(e)alert(e);else paint();}},'Save figure'),h('button',{class:'b text',onclick:()=>figureDialog(f)},'All details'),owner&&f.status==='unverified'?h('button',{class:'b',onclick:()=>verify(f)},'Verify'):null),
+        h('details',{class:'advanced'},h('summary',null,'Advanced'),h('p',{class:'address'},f.key)),resourceSwitch(f.status==='retired',()=>f.status==='retired'?restore(f):retireDialog(f))];
+    },f=>[['Duplicate',()=>duplicate(f)],f.status==='retired'?['Restore',()=>restore(f)]:['Archive',()=>retireDialog(f)]])];
 }
 function analyticsPanel() {
   const box = h('div', null, h('p', { class: 'empty' }, 'Loading…'));
@@ -915,9 +1184,9 @@ const diffOf = (a, b) => { const x = flatten(a), y = flatten(b); return Object.k
 
 /* ---------- jump to a document ---------- */
 function palette() {
-  const items = [...LIVE_PAGES.map((p) => ({ label: `Live page · ${p.title}`, go: () => { S.view = 'live'; S.page = p.path; } })), ...[...S.docs.values()].map((d) => ({ label: `Content · ${d.title}`, go: () => { S.view = 'content'; S.section = d.section; S.doc = d.id; } })), ...SECTIONS.filter((s) => ![...S.docs.values()].some((d) => d.section === s)).map((s) => ({ label: `Content · ${s}`, go: () => { S.view = 'content'; S.section = s; } }))];
+  const items = [{label:'Edit landing opener',go:()=>{S.view='live';S.page='';S.field='hero.lead';S.fieldDoc='landing';},after:()=>select('hero.lead','landing')},{label:'Add question',go:()=>{S.view='content';S.doc='faq';S.section='Questions';},after:()=>$('#add-question')?.click()},...LIVE_PAGES.map((p) => ({ label: `Live page · ${p.title}`, go: () => { S.view = 'live'; S.page = p.path; } })), ...[...S.docs.values()].map((d) => ({ label: `Content · ${d.title}`, go: () => { S.view = 'content'; S.section = d.section; S.doc = d.id; } })), ...SECTIONS.filter((s) => ![...S.docs.values()].some((d) => d.section === s)).map((s) => ({ label: `Content · ${s}`, go: () => { S.view = 'content'; S.section = s; } }))];
   const list = h('ul', { class: 'list' });
-  const draw = (q) => list.replaceChildren(...items.filter((i) => i.label.toLowerCase().includes(q.toLowerCase())).map((i) => h('li', null, h('button', { onclick: () => { i.go(); dlg.close(); dlg.remove(); paint(); } }, i.label))));
+  const draw = (q) => list.replaceChildren(...items.filter((i) => i.label.toLowerCase().includes(q.toLowerCase())).map((i) => h('li', null, h('button', { onclick: () => { i.go(); dlg.close(); dlg.remove(); paint(); if(i.after)requestAnimationFrame(i.after); } }, i.label))));
   const input = h('input', { type: 'text', placeholder: 'Jump to a page or a document', 'aria-label': 'Jump to', oninput: () => draw(input.value), onkeydown: (e) => { if (e.key === 'Enter') list.querySelector('button')?.click(); } });
   const dlg = h('dialog', { class: 'palette' }, input, list); draw('');
   dlg.addEventListener('close', () => dlg.remove()); document.body.append(dlg); dlg.showModal();
@@ -926,9 +1195,10 @@ function palette() {
 /* ---------- Publish ---------- */
 /* a changed field by the name the team uses for it, where it has one */
 function fieldName(doc, path) {
-  if (doc.id !== 'landing') return path;
-  const f = LANDING_FIELDS.filter((x) => path === x.id || path.startsWith(x.id + '.')).sort((a, b) => b.id.length - a.id.length)[0];
-  return f ? `${f.label}${path.length > f.id.length ? ' · ' + path.slice(f.id.length + 1) : ''}` : path;
+  if(doc.registry) { const key=path.split('.').slice(0,-1).join('.'); return `${key} · ${labelText(path)}`; }
+  const parts=path.split('.'), names=[];
+  for(let i=0;i<parts.length;i++) { if(/^\d+$/.test(parts[i])) { const item=get(doc.draft,parts.slice(0,i+1).join('.')); if(item?.title || item?.question)names.push(item.title || item.question); } }
+  return [...names,labelText(path)].join(' · ');
 }
 function publishDialog() {
   const docs = changed(); if (!docs.length) return;
@@ -939,6 +1209,7 @@ function publishDialog() {
   const go = h('button', { class: 'b publish', disabled: true, onclick: run }, label);
   function gate2() { go.disabled = !TEAM || errors.length > 0 || !note.value.trim() || ack.some((a) => !a.querySelector('input').checked); }
   note.addEventListener('input', gate2);
+  go.title = errors.length ? errors.map(e=>e.text).join(' ') : !TEAM ? 'Publish is off on this device.' : 'Add a note and acknowledge the review notes to publish.';
   const dlg = h('dialog', null, h('div', { class: 'dlg' },
     h('div', { class: 'dlg-h' }, h('h2', null, label), h('p', { class: 'mut' }, `This changes what visitors see on: ${aff.paths.map((p) => { const path = p.replace(/index\.html$/, ''); return (LIVE_PAGES.find((x) => x.path === path)?.title || path) + ' (/' + path + ')'; }).join(', ') || 'the pages built from these documents'}. It takes about 2 minutes to go live.`)),
     h('div', { class: 'dlg-b' },
@@ -960,7 +1231,7 @@ function publishDialog() {
     dlg.close(); dlg.remove();
     S.job = { id: body.job_id, text: 'Publishing… live in about 2 minutes' }; paintTop(); poll();
   }
-  document.body.append(dlg); dlg.showModal(); gate2();
+  document.body.append(dlg); dlg.showModal(); gate2(); note.focus();
 }
 async function poll() {
   const r = await sb.functions.invoke('publish-status', { body: { job_id: S.job.id } });
@@ -971,5 +1242,7 @@ async function poll() {
   setTimeout(poll, 10000);
 }
 
+let resizeTimer;
+addEventListener('resize',()=>{clearTimeout(resizeTimer);resizeTimer=setTimeout(()=>{const wide=innerWidth>=1280;if(!S.previewUser&&wide!==S.preview){S.preview=wide;paint();}else{autosize();if($('#page'))loadFrame(true);}},180);});
 window.WORKROOM_PATH = ADMIN_PATH;
 boot();
