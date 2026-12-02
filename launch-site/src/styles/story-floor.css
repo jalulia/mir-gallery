@@ -113,6 +113,7 @@ body.at-floor .rail { opacity: 0; pointer-events: none; }
 .floor .keep .label { color: var(--mute); display: block; margin-bottom: clamp(18px, 2vw, 28px); }
 .floor .statement { font: 500 clamp(30px, 3.7vw, 58px)/1.08 var(--fl-font); letter-spacing: -.032em; margin: 0; max-width: none; text-wrap: balance; }
 .floor .statement em { font-style: normal; font-weight: 400; color: var(--mute); }   /* the quieter clause: upright Regular, never italic */
+.floor .fbody { margin: clamp(20px, 2vw, 32px) 0 0; max-width: 34em; font: 400 clamp(17px, 1.3vw, 19px)/1.55 var(--fl-font); color: var(--mute); text-wrap: pretty; }   /* Regular, the body measure, 60% tone */
 
 /* the two figures, one endnote, the link to the receipt; the waitlist in columns 9 to 12 */
 .floor-mid { padding: 0 var(--gut) clamp(64px, 8vw, 128px); }

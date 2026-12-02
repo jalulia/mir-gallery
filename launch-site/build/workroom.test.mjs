@@ -38,11 +38,11 @@ try {
   await page.getByRole('button',{name:'Open on this device'}).click();await ready();
   check('clean state',await page.locator('#publish').isDisabled()&&/Live\. Visitors see/.test(await page.locator('#strip').innerText()));
   check('selected section',await page.locator('.field').count()===2&&!/Tier A|Tier B|Looked at all three/.test(await page.locator('#insp').innerText()));
-  await page.selectOption('#field-picker','floor.statement');await page.locator('.field[data-field="floor.statement"]').getByRole('textbox').nth(1).fill('where your AI remembers you.'); /* the statement is a lead and its quieter rest; this edits the rest */
+  await page.selectOption('#field-picker','floor.statement');await page.locator('.field[data-field="floor.statement"]').getByRole('textbox').nth(0).fill('A workspace where your AI remembers you.'); /* the Floor's headline */
   await(await field('hero.lead')).fill('Has an AI ever said to you');
   await page.waitForTimeout(1000);await ready();
   const rendered=await page.locator('#page').evaluate(f=>({statement:f.contentDocument.querySelector('.floor .statement').textContent,read:f.contentDocument.querySelector('#hero .lead').textContent,stage:f.contentDocument.querySelector('.hero-lead span').textContent}));
-  check('A-07 draft rendering',rendered.statement==='An enduring second mind where your AI remembers you.'&&rendered.read===rendered.stage&&rendered.read==='Has an AI ever said to you');
+  check('A-07 draft rendering',rendered.statement==='A workspace where your AI remembers you.'&&rendered.read===rendered.stage&&rendered.read==='Has an AI ever said to you');
   check('publish count',await page.locator('#publish').innerText()==='Publish 1 page');
   check('Tier B tooltip',/blocked.*check 3 widths/i.test(await page.locator('#publish').getAttribute('title')));
   await page.click('#publish');
@@ -73,15 +73,16 @@ try {
   check('archive',await first.locator('.status-tag').first().innerText()==='Archived');
   await first.getByRole('switch',{name:'Shown on site'}).check();
   check('restore',await first.locator('.status-tag').first().innerText()==='Live');
+  const nQ=await page.locator('[data-item^="groups.0.items."]').count();   /* however many questions the group holds */
   await first.locator('summary').first().click();await first.getByRole('button',{name:'Duplicate',exact:true}).click();
   const beforeDelete=await page.locator('[data-item^="groups.0.items."]').count();
   await row('groups.0.items.1').locator('summary').first().click();page.once('dialog',d=>d.accept());await row('groups.0.items.1').getByRole('button',{name:'Delete',exact:true}).click();
-  check('duplicate and delete',beforeDelete===5&&await page.locator('[data-item^="groups.0.items."]').count()===4);
-  await page.click('#add-question');const added=row('groups.0.items.4');await added.getByRole('textbox',{name:'Question',exact:true}).fill('Can I keep my work?');await added.getByRole('textbox',{name:'Answer',exact:true}).fill('Your work stays yours. You can take it with you.');
+  check('duplicate and delete',beforeDelete===nQ+1&&await page.locator('[data-item^="groups.0.items."]').count()===nQ);
+  await page.click('#add-question');const added=row(`groups.0.items.${nQ}`);await added.getByRole('textbox',{name:'Question',exact:true}).fill('Can I keep my work?');await added.getByRole('textbox',{name:'Answer',exact:true}).fill('Your work stays yours. You can take it with you.');
   await page.waitForTimeout(1700);const kept=await page.evaluate(()=>JSON.parse(localStorage.getItem('mg-workroom:faq')).draft);
-  check('new question',kept.groups[0].items[4].answer[0].text==='Your work stays yours. You can take it with you.'&&kept.groups[0].items[4].slug.length>0);
+  check('new question',kept.groups[0].items[nQ].answer[0].text==='Your work stays yours. You can take it with you.'&&kept.groups[0].items[nQ].slug.length>0);
   await added.getByRole('textbox',{name:'Answer',exact:true}).click();await page.keyboard.press('ControlOrMeta+a');await page.keyboard.press('ControlOrMeta+b');
-  await page.waitForTimeout(1700);check('bold answer',await page.evaluate(()=>JSON.parse(localStorage.getItem('mg-workroom:faq')).draft.groups[0].items[4].answer[0].text.startsWith('**')));
+  await page.waitForTimeout(1700);check('bold answer',await page.evaluate(()=>JSON.parse(localStorage.getItem('mg-workroom:faq')).draft.groups[0].items.at(-1).answer[0].text.startsWith('**')));
   // No raw visible labels and all inputs programmatically labeled, across every content document.
   const bad=[];
   for(const [section,document]of [['Pages','landing'],['Pages','sheets'],['Pages','research'],['Pages','legal-terms'],['Pages','legal-privacy'],['Questions',null],['Essays',null],['Settings',null]]) {
@@ -90,7 +91,7 @@ try {
   }
   check('no raw schema labels',bad.length===0,bad.join(', '));
   await doc('legal-privacy');const blockCount=await page.locator('.blk').count();await page.locator('.block-inserter select').last().selectOption('heading');await page.locator('.blk').last().getByRole('textbox',{name:'Heading',exact:true}).fill('What we collect');
-  await options('Open in Live page');await ready();check('body blocks',await page.locator('#page').evaluate(f=>f.contentDocument.querySelector('.doc-body h2')?.textContent)==='What we collect');
+  await options('Open in Live page');await ready();check('body blocks',await page.locator('#page').evaluate(f=>[...f.contentDocument.querySelectorAll('.doc-body h2')].some((h)=>h.textContent==='What we collect')));
   // Paste still produces existing schema blocks; unwanted styling/scripts and italic marks are removed.
   const paste=await page.evaluate(()=>window.WORKROOM_PASTE('<h2>What we collect</h2><p>We read <b>every note</b>, see <a href="https://mindgut.io/privacy/">the policy</a>.</p><ul><li><i>One</i> thing</li></ul><script>window.__pwned=1</script>'));
   check('Google Docs paste',JSON.stringify(paste)===JSON.stringify([{type:'heading',level:2,text:'What we collect'},{type:'paragraph',text:'We read **every note**, see [the policy](https://mindgut.io/privacy/).'},{type:'paragraph',text:'• One thing'}])&&!await page.evaluate(()=>!!window.__pwned));
@@ -98,7 +99,6 @@ try {
   await page.selectOption('#page-picker','');await page.getByRole('button',{name:'Fit',exact:true}).click();await field('floor.statement');await page.locator('.field[data-field="floor.statement"] .locate').click();await ready();
   const floor=page.frameLocator('#page').locator('.floor .statement');await floor.click();check('click to edit',await page.locator('.field.sel').getAttribute('data-field')==='floor.statement');
   await floor.dblclick();await page.keyboard.press('ControlOrMeta+a');await page.keyboard.type('A workspace that remembers.');await page.keyboard.press('Enter');
-  /* the statement has two parts (lead and its quieter rest); compare their joined text */
   check('inline typing',(await page.locator('.field[data-field="floor.statement"] textarea').evaluateAll(t=>t.map(x=>x.value).filter(Boolean).join(' ')))==='A workspace that remembers.',(await page.locator('.field[data-field="floor.statement"] textarea').evaluateAll(t=>t.map(x=>x.value).filter(Boolean).join(' '))));
   await floor.dblclick();await page.keyboard.type('zzz');await page.keyboard.press('Escape');check('inline Escape',(await page.locator('.field[data-field="floor.statement"] textarea').evaluateAll(t=>t.map(x=>x.value).filter(Boolean).join(' ')))==='A workspace that remembers.',(await page.locator('.field[data-field="floor.statement"] textarea').evaluateAll(t=>t.map(x=>x.value).filter(Boolean).join(' '))));
   await page.click('#undo');await page.click('#redo');check('inline undo/redo',(await page.locator('.field[data-field="floor.statement"] textarea').evaluateAll(t=>t.map(x=>x.value).filter(Boolean).join(' ')))==='A workspace that remembers.',(await page.locator('.field[data-field="floor.statement"] textarea').evaluateAll(t=>t.map(x=>x.value).filter(Boolean).join(' '))));

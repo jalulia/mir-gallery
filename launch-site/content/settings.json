@@ -49,11 +49,19 @@
   ],
   "data_trust": {
     "label": "Data Trust",
+    "headline": "Your memory belongs to you.",
+    "lead": "Getting an AI to know your work should never mean handing your proprietary thinking over to train someone else’s next model. Mindgut is built so your memory stays private, portable, and yours.",
     "points": [
       "100% user ownership",
       "Zero model training",
       "$0 deterministic CPU indexing",
-      "Strict isolation with one-click export and delete"
+      "Strict isolation, one-click export and delete"
+    ],
+    "bodies": [
+      "You own 100% of your prompts, uploaded files, working drafts, outputs, and your personal memory file. The Impøssible Outcomes Company claims zero ownership over anything you bring into or create inside Mindgut.",
+      "When you use standard consumer AI chat tabs, your conversations are often used to train future models. Mindgut routes all reasoning calls through commercial enterprise API endpoints (Anthropic, OpenAI, Google Cloud Vertex AI, and xAI) where zero user data is ever used to train foundation models.",
+      "Other AI memory tools send every message and document you write through third-party language models and external vector-database vendors just to summarize and tag your history. Mindgut indexes your memory deterministically on CPU with zero language-model calls and zero external vector-database vendors touching your files.",
+      "Every user’s memory and workspace live in a strictly isolated per-account container with zero shared memory pool across users. Your memory is stored as a portable file that you can inspect, download to your computer, or permanently delete at any time."
     ]
   },
   "waitlist": {

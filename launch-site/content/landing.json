@@ -17,7 +17,7 @@
     },
     "scared": {
       "lead": "And once|we noticed,",
-      "em": "|we couldn’t|unnotice."
+      "em": "|we couldn’t|un-notice."
     },
     "stakes": {
       "lead": "Memories",
@@ -175,10 +175,8 @@
   },
   "floor": {
     "label": "What It Is",
-    "statement": {
-      "lead": "An enduring second mind",
-      "em": "where your thinking, files, and decisions compound into a living memory that stays with you, growing deeper through every project, model, and season."
-    },
+    "statement": "The memory half of intelligence.",
+    "body": "Standard AI tools trap your thinking in isolated chats that hit a limit and force you to start over. Mindgut™ is an AI workspace that holds your whole working world, from every project and file to every tangent and past decision, in one continuous memory across every model, bringing the exact details you need into the moment at a fraction of the token cost.",
     "glimpse": null,
     "receipt": {
       "figures": [
@@ -192,7 +190,7 @@
         }
       ],
       "link": {
-        "text": "The lab receipt",
+        "text": "Whitepaper & Verification Kit",
         "href": "research/"
       }
     },

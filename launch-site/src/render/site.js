@@ -229,8 +229,10 @@ export function researchPage(c, ctx) {
   /* 03: Data Trust, a numbered row */
   parts.push(`<section class="sec wrap" id="trust">
   <div class="grid">
-    <div class="trust-head">${secLabel(++i, trust.label)}</div>
-    <ol class="rules">${trust.points.map((p, k) => `<li><span class="n label">${no(k + 1)}</span><span class="t">${esc(p)}</span></li>`).join('')}</ol>
+    ${trust.headline
+      ? `<div class="sec-head">${secLabel(++i, trust.label)}<h2 class="h2" id="h-trust">${esc(trust.headline)}</h2></div>${trust.lead ? `<div class="sec-body"><p class="lede">${esc(trust.lead)}</p></div>` : ''}`
+      : `<div class="trust-head">${secLabel(++i, trust.label)}</div>`}
+    <ol class="rules">${trust.points.map((p, k) => `<li><span class="n label">${no(k + 1)}</span><span class="t">${esc(p)}</span>${trust.bodies?.[k] ? `<p class="b">${esc(trust.bodies[k])}</p>` : ''}</li>`).join('')}</ol>
   </div>
 </section>`);
 
