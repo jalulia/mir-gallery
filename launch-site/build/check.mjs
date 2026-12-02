@@ -64,7 +64,8 @@ if (built) {
   const text = (html) => html.replace(/<script[\s\S]*?<\/script>/g, ' ').replace(/<style[\s\S]*?<\/style>/g, ' ').replace(/<!--[\s\S]*?-->/g, ' ').replace(/<[^>]+>/g, ' ').replace(/&amp;/g, '&').replace(/\s+/g, ' ');
   const figs = docs.figures.figures;
   const verified = figs.filter((f) => f.status === 'verified').map((f) => f.display);
-  const locked = [...docs.settings.data_trust.points];
+  /* ownership statements, not results: approved by Julia 2026-12-02 */
+  const locked = [...docs.settings.data_trust.points, 'You own 100% of your prompts', 'You retain 100% ownership of all inputs'];
   for (const [p, html] of built) {
     if (!p.endsWith('.html')) continue;
     /* 4 · every number that reads as a result traces to a verified figure */

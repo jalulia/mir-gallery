@@ -1,12 +1,14 @@
 {
  "source": "Mindgut · Remember When · RB-V02 preview 7",
- "count": 47,
+ "edited": "December 2026, the story in Montserrat (LANDING_CHANGES in src/render/landing.js): js/chrome.js, js/frag.js, js/main.js, styles.css changed; assets/fonts/montserrat-latin-wght-normal.woff2 added. assets/fonts/Archivo.woff2 stays as delivered and is no longer loaded. Then the hero warp (Julia's hero tool, V08): js/field.js, js/frag.js, js/main.js changed. Then the opener’s transitions made smooth: js/frag.js, js/main.js changed; assets/stills/hero_l.webp, hero_p.webp re-shot from the live opener.",
+ "count": 48,
  "files": {
   "assets/everyday-rocketcar-1000.webp": "62b5a83e3392603c9cc51d4cc03d26adeaff60b9018dc855abfc3e3cbe5c9aba",
   "assets/everyday-rocketcar-2000.webp": "33eac48841cd1589aa28d97c9e6c5a2725016a6edb02003aac798413b2af07db",
   "assets/everyday-rocketcar.webp": "03ca3e3fbbb4dbb0456eb49c49cd20855123d368c3bd2e37abc5b3588003fe52",
   "assets/fonts/Archivo.woff2": "1af1e6118db2371145b6a2e9687de22b281963c85f513d53ea41e89dcdb77504",
   "assets/fonts/JetBrainsMono-latin-wght.woff2": "18be452724bfdc236c074ca94a249a7f41a86752c7d04ab258ce9ed5651f6a7e",
+  "assets/fonts/montserrat-latin-wght-normal.woff2": "06b16db7a969135d48d38c49183be7fb88d4452e2a3011957c7851941f4e4879",
   "assets/icon.svg": "ee70010d733034ddca10bbbc7dfccbc3a3b29e3c0e7d83b73bfa1720c7285af9",
   "assets/logo.js": "fd5774461b04fc207e93fb8c6e37a5c77ef2356f3ec02c99074a66c0c179a11d",
   "assets/mindgut-type-white.webp": "68ebbf190b2071929aac36fe229e040864e78362a7bcae76b6652ddec7b85cdc",
@@ -17,8 +19,8 @@
   "assets/stills/end_p.webp": "b860b038308e167b34ef6e87ba44a40b708310eb0661f336580713b5ae95e355",
   "assets/stills/eye_l.webp": "8bb09b4fc8c0a94d2522fe18128d3f135701d6ea9363dbef9c9fbf830fa675d4",
   "assets/stills/eye_p.webp": "a65c6f9c3a8a0e1613055c990d34c2743dd7cb284dd0e0e6c886093ccc995d8f",
-  "assets/stills/hero_l.webp": "42af376ab24de68a1a41cd71316bcdb01a755335225310488d008b1863ce8923",
-  "assets/stills/hero_p.webp": "688b83f58bbdccf4ac01c459a24f7232bd425db2e63f67a45240b4e5eb7ff4d4",
+  "assets/stills/hero_l.webp": "462e527d58dbbec93ad47057c2681a70b31dcecf4985e274f16b4cc46c8fd48b",
+  "assets/stills/hero_p.webp": "0960023e69ce3f708b3ae8eb1261121a4bc26485e3a92324fcdab9aeb14cd2ca",
   "assets/stills/land_l.webp": "37d92ac537e70fe753c240e128beb080ec2e71f5715787c8b289b9a739f9a4d2",
   "assets/stills/land_p.webp": "958b65e0d76a1d0a6794c9ecdda71a910ace02cbd1ba0e5fb49c1e52497df00e",
   "assets/stills/night_l.webp": "7b689d9aa1f1026fce2ed7775da82d309f305415491132bf06e74736722d2d72",
@@ -41,13 +43,13 @@
   "assets/stills/tunnel_p.webp": "d17e1946f9f73f4800cd10ec4a9c49de4bdd26fb1963f37209a6f5749eec27a4",
   "index.html": "69dbe92ef4d80ae864e9521a99ced8a5a238a2d442f18fa6a6766a0e28b1bf45",
   "js/btn.js": "df5b9dd4d4e479df896d896a830927b2a21802452a143714353805ee03b7a065",
-  "js/chrome.js": "8f6107bf2c333890b0bd45ad0750d3f6d7e1ba198a59c270bc000ad2f63366ab",
-  "js/field.js": "896132cff677413d81254f78467cc9accb896d6a286f5650839f61150ce591da",
-  "js/frag.js": "e38f3e5e2527196f9b79a32b182997579996bff5a63acc1ed49e4d5bfb927c87",
-  "js/main.js": "7483488818104a2687be6a314c6b74fa64c97f6c6f96caad1f2053f44770fa1d",
+  "js/chrome.js": "14e5988ef6e343777fe20462b5e8fabd7a3a19c2329213e9232c0f58477d92c9",
+  "js/field.js": "5b40e84b5c35d7b7ac6f8d35ef57bb30d2867c292279bae0879c5741bf94d5e2",
+  "js/frag.js": "41b89e566a753ead2ee7bb3302f8646c2d1387e20e850bd71ced2fecbc2826d8",
+  "js/main.js": "f00d1b06094c9dc6aabbd604eab4f750dafdc34225e2b3acd7fbc8bb5fdda548",
   "js/ramps.js": "4aa47a5f4be1e57e9893348464c6847ea5ef16f5e2347a3aaa2b62a1a99dcbc9",
   "js/sdf.js": "ed2f6363ed5fa2d86eed1742cedde60a19f273431d8580888d35716b2de41efb",
   "js/sprites.js": "95bd34127a1bae53e5f49b27e3b7ba8804a3f021a478f9ed8604095c6d7a509e",
-  "styles.css": "cf9c3112a602a1cb5bc085c02b46a41b9b76dc54f5b42857b55e5e9925c501d4"
+  "styles.css": "18e00cc60e4f8fac7c0423ba0dcf1d8c930b2715edc1e3c2efd423072e4752f4"
  }
 }
