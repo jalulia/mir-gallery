@@ -244,3 +244,9 @@ a.row:focus-visible { outline-offset: -2px; }
   .js .rows.rv > li { opacity: 1; transform: none; }
   @view-transition { navigation: none; }
 }
+
+/* Data Trust on Research: the headline and lead as the page's other sections set theirs, then the numbered row, each
+   point's plain-English line under its title */
+#trust .rules { margin-top: clamp(40px, 5vw, 72px); }
+#trust .sec-head { position: static; }
+.rules .b { margin: 12px 0 0; font-size: 15px; line-height: 1.5; color: var(--mute); max-width: 30em; }

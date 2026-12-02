@@ -1,6 +1,6 @@
 {
   "slug": "terms",
-  "title": "Private Beta Terms",
+  "title": "Private Beta Terms of Service",
   "updated": "2026-12-01",
   "seo": {
     "title": "Private Beta Terms · Mindgut",
@@ -9,7 +9,52 @@
   "body": [
     {
       "type": "paragraph",
-      "text": "© 2026 The Impøssible Outcomes Company. All rights reserved. Mindgut™ and Mir™ are trademarks of The Impøssible Outcomes Company. All third-party model, software, and benchmark names are trademarks of their respective owners; Mindgut is an independent architecture and is not affiliated with or endorsed by them."
+      "text": "By accessing or using the Mindgut™ Private Beta or website, you agree to these Private Beta Terms of Service with The Impøssible Outcomes Company LLC (“IMPØSSIBLE”)."
+    },
+    {
+      "type": "heading",
+      "level": 2,
+      "text": "1. Your Ownership of Your Content & Memory"
+    },
+    {
+      "type": "paragraph",
+      "text": "You retain 100% ownership of all inputs, uploaded files, drafts, outputs, and personal memory files (“User Content”) that you create or store in Mindgut. IMPØSSIBLE claims no ownership rights over your User Content."
+    },
+    {
+      "type": "heading",
+      "level": 2,
+      "text": "2. Mindgut Intellectual Property & Acceptable Use"
+    },
+    {
+      "type": "paragraph",
+      "text": "Mindgut™, its underlying deterministic memory architecture, algorithms, scoring methods, interface, and software are the exclusive proprietary property of The Impøssible Outcomes Company LLC. As a condition of Private Beta access, you agree not to copy, scrape, decompile, disassemble, benchmark for competitive replication, extract system prompts or schemas from, or attempt to reverse-engineer the Mindgut architecture or service."
+    },
+    {
+      "type": "heading",
+      "level": 2,
+      "text": "3. Private Beta Nature & “As-Is” Disclaimer"
+    },
+    {
+      "type": "paragraph",
+      "text": "Mindgut is currently provided as an invite-only Private Beta release. The service is provided “AS IS” and “AS AVAILABLE” without warranties of any kind, express or implied. Language models can produce inaccurate or incomplete outputs; you are responsible for reviewing outputs and verifying any actions before executing them in connected tools, documents, or external accounts."
+    },
+    {
+      "type": "heading",
+      "level": 2,
+      "text": "4. Limitation of Liability & Beta Access"
+    },
+    {
+      "type": "paragraph",
+      "text": "To the maximum extent permitted by law, The Impøssible Outcomes Company LLC shall not be liable for any indirect, incidental, consequential, or special damages arising out of your use of the Private Beta, and our total aggregate liability shall not exceed $100 or the amount you paid for access in the preceding three months. We reserve the right to modify, pause, or revoke Private Beta access at any time."
+    },
+    {
+      "type": "heading",
+      "level": 2,
+      "text": "5. Trademarks & Attribution"
+    },
+    {
+      "type": "paragraph",
+      "text": "© 2026 The Impøssible Outcomes Company LLC. All rights reserved. Mindgut™ is a trademark of The Impøssible Outcomes Company LLC. All third-party model, software, and benchmark names are trademarks of their respective owners; Mindgut is an independent architecture and is not affiliated with or endorsed by them."
     }
   ]
 }

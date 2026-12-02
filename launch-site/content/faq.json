@@ -21,7 +21,7 @@
           "answer": [
             {
               "type": "paragraph",
-              "text": "Mindgut is an AI partner that remembers everything and knows what matters most at every moment. It keeps your history, files, and decisions in a private memory structure you own—proactively surfacing the exact details you need, cutting token use dramatically, and working right inside your computer and apps so you never start from zero again."
+              "text": "Mindgut is an AI workspace that actually remembers you. While standard models hit a limit and force you to start over, Mindgut holds your entire history, files, and past decisions in one continuous memory. It automatically brings the exact details you need into the moment, using a fraction of the tokens."
             }
           ]
         },
@@ -31,7 +31,7 @@
           "answer": [
             {
               "type": "paragraph",
-              "text": "Mindgut separates your memory from any single AI provider. You can run Claude, GPT, Gemini, or Grok underneath your work and switch between them at any time—even mid-thought—while every model reads and writes to the exact same shared memory."
+              "text": "In most AI tools, your memory is trapped inside whichever model you’re talking to. With Mindgut, it lives in one place that belongs to you, and the top models—Claude, GPT, Gemini, and Grok—run underneath it. Switch models on the fly, even mid-conversation, and the next one picks up right where the last left off."
             }
           ]
         },
@@ -42,7 +42,7 @@
           "answer": [
             {
               "type": "paragraph",
-              "text": "LongMemEval is the gold-standard benchmark for testing whether an AI can track changing facts, timelines, and decisions across months of real work without hallucinating or blowing up your token bill. Ranking #1 (at {{lme_s.qa}} accuracy) proves that Mindgut’s geometric memory solves both—pinpointing exact verbatim moments in milliseconds on a standard CPU, with zero lossy summaries, no vector-database overhead, and {{reader.tokens.reduction}} less token waste."
+              "text": "LongMemEval tests how well an AI remembers months of complex, changing work without getting confused. Ranking #1 (at {{lme_s.qa}} accuracy) proves that Mindgut remembers better than anything else—while costing a fraction as much to run. Instead of using blurry summaries or re-reading your entire history every time you send a message, Mindgut pulls only the exact original details that matter, cutting token use by {{reader.tokens.reduction}}."
             }
           ]
         },
@@ -53,6 +53,116 @@
             {
               "type": "paragraph",
               "text": "Because we are a working lab rather than a mass-market token utility, we invite new practitioners in deliberate cohorts. Fill out the [intake card](#floor-form)—or write to us directly at [hello@mindgut.io](mailto:hello@mindgut.io)—and tell us about the living system, research question, or creative world you are holding across time."
+            }
+          ]
+        },
+        {
+          "slug": "who-built-mindgut",
+          "question": "Who built Mindgut, and why?",
+          "archived": true,
+          "answer": [
+            {
+              "type": "paragraph",
+              "text": "Mindgut was built by The Impøssible Outcomes Company, an independent research lab and studio where mathematicians, engineers, strategists, and writers work side by side on long-horizon problems. We built Mindgut because existing AI tools broke down whenever our own work crossed disciplines, stretched across months, or required switching between frontier models. Solving that required building a new mathematical architecture for AI memory from the ground up."
+            }
+          ]
+        },
+        {
+          "slug": "plugin-api-or-workspace",
+          "question": "Is Mindgut a plugin, an API, or a standalone workspace?",
+          "archived": true,
+          "answer": [
+            {
+              "type": "paragraph",
+              "text": "Mindgut is a complete workspace available on the web, macOS, and PC, powered by an underlying memory engine that can also connect to your existing stack. Inside the workspace, you get every frontier model (Claude, GPT, Gemini, Grok), direct connections to your local folders, Google Workspace, Slack, and iMessage, an isolated Python and shell sandbox, and parallel background agents. If you are already using coding agents like Claude Code or OpenAI Codex, Mindgut can enlist and coordinate them directly inside your workspace."
+            }
+          ]
+        },
+        {
+          "slug": "token-costs",
+          "question": "If nothing is summarized or compressed, doesn’t that bloat the context window and drive up token costs?",
+          "archived": true,
+          "answer": [
+            {
+              "type": "paragraph",
+              "text": "No. Storing your full history and stuffing your full history into every prompt are two different things. Mindgut retrieves only the specific prior exchanges that are structurally relevant to your current turn. Instead of feeding hundreds of thousands of tokens into the model on every message, Mindgut cuts per-query prompt tokens by 54 to 75% compared to full-context chat while preserving the exact original wording when a past turn is needed."
+            }
+          ]
+        },
+        {
+          "slug": "why-not-notes",
+          "question": "Why not just keep a CLAUDE.md file, a Notion doc, or a project folder of notes?",
+          "archived": true,
+          "answer": [
+            {
+              "type": "paragraph",
+              "text": "Manual notes and flat markdown files work for a few days, then fail in two ways: either you have to manually curate what gets written down, or the model has to re-read whole files on every turn, which drives up token costs and still misses details buried across dozens of sessions. Mindgut indexes every conversation, file, and tool output automatically as you work, so nothing depends on you remembering to update a summary file."
+            }
+          ]
+        },
+        {
+          "slug": "when-thinking-changes",
+          "question": "What happens when my thinking changes, or when a model gets something wrong? Doesn’t remembering everything lock in bad assumptions?",
+          "archived": true,
+          "answer": [
+            {
+              "type": "paragraph",
+              "text": "Most memory tools fail here because they flatten everything into a single list of facts, mixing the model’s guesses with your actual decisions. Mindgut tags every entry by timestamp and by provenance: whether it came from you, from a model, or from an uploaded source file. When you revise a decision or correct a model, the system sees the full chronological chain and prioritizes your latest confirmed state over earlier drafts or rejected ideas."
+            }
+          ]
+        },
+        {
+          "slug": "cpu-indexing",
+          "question": "How does Mindgut index and retrieve across 1.5M tokens on CPU for $0 without vector embeddings?",
+          "archived": true,
+          "answer": [
+            {
+              "type": "paragraph",
+              "text": "Standard RAG pipelines pay an LLM or embedding model to convert text into high-dimensional vectors, which blurs exact numbers, names, and negations into approximate semantic neighborhoods. Mindgut uses deterministic algebraic indexing on the CPU. Because there are no embedding API calls or background LLM summarization passes, indexing costs $0.00 and runs locally at sub-second speed."
+            }
+          ]
+        },
+        {
+          "slug": "after-a-few-months",
+          "question": "What actually changes after a few months or a few thousand exchanges?",
+          "archived": true,
+          "answer": [
+            {
+              "type": "paragraph",
+              "text": "Every other AI tool degrades the longer a thread runs, forcing you to start fresh chats and re-explain yourself from zero. Mindgut compounds. Eventually, you no longer have to prompt from scratch because your standards, shorthand, past decisions, and taste are already in the room. When you ask for a new image, it already knows the lighting you loved in a painting three months ago. When you start a new strategy deck, it already knows which arguments you rejected on the last project and how you structure a point. The longer you use it, the less you have to explain."
+            }
+          ]
+        },
+        {
+          "slug": "different-projects",
+          "question": "How do you work across completely different projects or clients without having to organize folders—or having everything bleed together?",
+          "archived": true,
+          "answer": [
+            {
+              "type": "paragraph",
+              "text": "You never have to pre-sort your thoughts into topic folders. You can jump from a financial model to a product spec to a creative brief in the exact same stream, the way your mind actually works. Under the hood, Mindgut keeps track of which entities, files, and decisions belong to which project so client specifics never get confused. At the same time, because your memory isn’t locked inside separate project silos, an insight from a book you read in January or a structural pattern from another discipline is still reachable when it is relevant to what you are building in June."
+            }
+          ]
+        },
+        {
+          "slug": "bring-your-files",
+          "question": "Can I bring my own files and existing work into Mindgut, or do I start from scratch?",
+          "archived": true,
+          "answer": [
+            {
+              "type": "paragraph",
+              "text": "You do not have to start from scratch. You can mount local project folders directly from your computer, connect your Google Drive or Slack channels, or upload existing documents, spreadsheets, PDFs, and codebases. Mindgut indexes those materials into the same memory architecture as your conversations so you can query across your historical files and live chats together."
+            }
+          ]
+        },
+        {
+          "slug": "data-ownership",
+          "question": "Where is my data stored, who owns it, and is it ever used to train AI models?",
+          "archived": true,
+          "answer": [
+            {
+              "type": "paragraph",
+              "text": "Your memory belongs to you and is stored as a portable, human-readable JSON structure that you can inspect, export, or delete at any time. Neither Mindgut nor any underlying model provider uses your conversations, files, or memory index to train foundation models."
             }
           ]
         }

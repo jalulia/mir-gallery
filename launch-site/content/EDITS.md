@@ -105,3 +105,21 @@ The Floor follows the proof `launch-site-interiors_V03/floor.html`. Copy is unch
 | Floor, the two figures | Labeled as on Research: the split's name over its token count ("LongMemEval_S / ~115K tokens"), taken from the receipt's columns. Under each, "End-to-end QA accuracy", the registry's label. One endnote line. | The proof. |
 | Floor, How It Works & FAQ | The drawer's four rows as an index. The "What you get" and "Three field books" sheets (`sheets.json`) no longer open on the Floor; their content is unchanged in `sheets.json` but is no longer shown on any page. "Question slips" now goes to the questions below it rather than opening a list. | The proof shows no sheets. Say if the sheets should come back. |
 | Floor, the questions | The non-archived product questions as slips; "Link to this question" is not shown on the Floor. | The proof. |
+
+## Copy from "Mindgut — Landing Page Copy — RB-V02 preview 7" (December 1, 2026)
+
+From the Google Doc of that name, word for word except as listed.
+
+| Where | What | Why |
+|---|---|---|
+| We hadn't., second line | "un-notice" (was "unnotice"). | The doc. |
+| "Stakes demand sanity." and "Our experience does." | Kept their full stops; the doc drops them. | Every other line in the story closes with one; read as a slip. Say if not. |
+| Floor | Headline "The memory half of intelligence." and the paragraph under it, replacing "An enduring second mind…". `floor.statement` is one headline again; `floor.body` is new. | The doc's WHAT IT IS. |
+| Floor, the link under the figures | "Whitepaper & Verification Kit" (was "The lab receipt"). It still goes to Research; the kit itself is not public yet. | The doc's CTA. |
+| Floor, the benchmark block | **Not applied.** The doc's 97.9% and 91.6% (QA), 100.0% (470/470) and 97.5% (458/470) (recall), "vs. ~64–72% standard baseline" and its citation (whitepaper v2.3.25, April 2026) are not in the Figures registry, and they disagree with the doc's own receipts section (98.1%, 89.6%, 94.9%, 83.0%), which matches the registry. A number renders only from a verified key. | Needs a decision on which paper is current, and a source for the baseline. |
+| Questions | "What is Mindgut?" and "How does it work with your favorite model?" take the doc's new answers. "Why does #1 on LongMemEval matter?" takes its new answer with its two numbers wired to the registry (98.1%, 96–99%) and stays archived: "#1" still has no source. | The doc. |
+| Questions, the pool | The doc's ten pool questions are in the Workroom, **archived**, so nothing shows on the site until someone publishes them. Straight apostrophes set as ’. The question length limit is 140 characters (was 90); three of them run past 90. | The doc marks them "to be finalized". Several carry numbers (54 to 75%, $0.00, 1.5M) that need registry keys before they can publish. |
+| Research, Data Trust | Headline "Your memory belongs to you.", the lead, and each point's explanation. Point titles in the site's sentence case ("Strict isolation, one-click export and delete"). | The doc. |
+| Privacy | The doc's full policy. The deletion address is hello@mindgut.io in text and link; the doc linked hello@mindgut.ai under hello@mindgut.io text. | The doc; the address is the site's contact address. |
+| Terms | Title "Private Beta Terms of Service" and the doc's five sections, replacing the one-paragraph text (which named Mir™; the doc does not). | The doc. |
+| Not changed | The bar's button stays "Join Waitlist" (the doc's header says "Join the waitlist"); its label is the nav's, as set in the first build. | |
