@@ -62,13 +62,15 @@ export function header(ctx) {
 </header>`;
 }
 
-/* The back cover: the green stock with the rocket car alone, the labels at its foot. The Floor ends on it too. */
+/* The back cover: a low band of the green stock (painted by src/js/paper.js) with the rocket car alone, the labels
+   at its foot. The Floor ends on it too. */
 export function footer(ctx) {
   const r = ctx.root || '';
   const s = ctx.settings;
   const car = `${r}src/landing/assets/everyday-rocketcar`;
   return `<footer class="back" id="footer" aria-label="Site footer">
-  <div class="racecar"><img src="${car}-1000.webp" srcset="${car}-1000.webp 1000w, ${car}-2000.webp 2000w" sizes="(max-width: 720px) 84vw, 34vw" alt="${esc(s.footer_car_alt || '')}" width="1000" height="374" loading="lazy"></div>
+  <canvas class="back-paper" aria-hidden="true"></canvas>
+  <div class="racecar"><img src="${car}-1000.webp" srcset="${car}-1000.webp 1000w, ${car}-2000.webp 2000w" sizes="(max-width: 720px) 52vw, 16vw" alt="${esc(s.footer_car_alt || '')}" width="1000" height="374" loading="lazy"></div>
   <div class="colophon">
     <p>${esc(s.footer_copyright)}<br>${esc(s.footer_attribution)}</p>
     <nav class="links" aria-label="Footer">${s.footer_links.map((l) => `<a href="${esc(href(l.target, ctx))}">${esc(l.label)}</a>`).join('')}<a href="mailto:${esc(s.contact_email)}">${esc(s.contact_email)}</a></nav>
@@ -82,6 +84,7 @@ export function scripts(ctx) {
   const cfg = { waitlist: s.waitlist, analytics: s.analytics.endpoint, path: ctx.path || '' };
   return `<script>window.MG_SITE = ${JSON.stringify(cfg).replace(/</g, '\\u003c')};</script>${ctx.plate ? `\n<script src="${r}src/js/presence.js" defer></script>` : ''}
 <script src="${r}src/landing/js/btn.js" defer></script>
+<script src="${r}src/js/paper.js" defer></script>
 <script src="${r}src/js/site.js" defer></script>`;
 }
 

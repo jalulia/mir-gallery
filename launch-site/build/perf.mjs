@@ -37,7 +37,7 @@ export const PROBE = `(() => {
 const results = [];
 const check = (ok, msg) => results.push([ok ? 'PASS' : 'FAIL', msg]);
 
-if (process.argv[1] && process.argv[1].endsWith('perf.mjs')) {
+if (process.argv[1] && /(^|\/)perf\.mjs$/.test(process.argv[1])) {
   const browser = await chromium.launch({ executablePath: CHROME, args: [...GL, '--ignore-gpu-blocklist', '--enable-gpu'] });
   for (const path of ['/', '/#floor']) {
     const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: DPR });

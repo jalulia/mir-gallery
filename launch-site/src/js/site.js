@@ -70,8 +70,11 @@
 
   /* ---------- the top bar's mark: white while a plate is under it, ink over the sheet ---------- */
   var bar = d.querySelector('.hd'), plate = d.querySelector('.plate');
-  if (bar && plate) {
-    var over = function () { var b = bar.getBoundingClientRect(); bar.classList.toggle('over-ink', plate.getBoundingClientRect().bottom > b.top + b.height / 2); };
+  if (bar) {
+    var over = function () {
+      bar.classList.toggle('is-down', scrollY > 24);   /* the lettering tucks away once the page has moved */
+      if (plate) { var b = bar.getBoundingClientRect(); bar.classList.toggle('over-ink', plate.getBoundingClientRect().bottom > b.top + b.height / 2); }
+    };
     addEventListener('scroll', over, { passive: true }); addEventListener('resize', over); over();
   }
 

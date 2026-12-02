@@ -369,6 +369,7 @@ ${footer(ctx)}
 </div>${skip}`, 'the scroll track');
   html = once(html, '<script src="src/landing/js/btn.js"></script>', `<script src="src/landing/js/btn.js"></script>
 <script>window.MG_SITE = ${JSON.stringify(cfg).replace(/</g, '\\u003c')};</script>
+<script src="src/js/paper.js" defer></script>
 <script src="src/js/site.js" defer></script>
 <script src="src/js/story-floor.js" defer></script>`, 'the button script');
   return html;
