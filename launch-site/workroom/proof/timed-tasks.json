@@ -1,0 +1,58 @@
+[
+  {
+    "mode": "mouse",
+    "task": "Fix landing opener",
+    "seconds": 0.098,
+    "clicks": 1,
+    "detail": ""
+  },
+  {
+    "mode": "mouse",
+    "task": "Add question and two-sentence answer",
+    "seconds": 0.604,
+    "clicks": 3,
+    "detail": "Jump to → Add question; question receives focus, then click the answer."
+  },
+  {
+    "mode": "mouse",
+    "task": "Archive question",
+    "seconds": 0.07,
+    "clicks": 1,
+    "detail": ""
+  },
+  {
+    "mode": "mouse",
+    "task": "Publish with local mock",
+    "seconds": 0.138,
+    "clicks": 3,
+    "detail": "Includes the existing methods-detail acknowledgment; width review completed beforehand."
+  },
+  {
+    "mode": "keyboard",
+    "task": "Fix landing opener",
+    "seconds": 0.323,
+    "clicks": 0,
+    "detail": ""
+  },
+  {
+    "mode": "keyboard",
+    "task": "Add question and two-sentence answer",
+    "seconds": 0.49,
+    "clicks": 0,
+    "detail": ""
+  },
+  {
+    "mode": "keyboard",
+    "task": "Archive question",
+    "seconds": 0.03,
+    "clicks": 0,
+    "detail": ""
+  },
+  {
+    "mode": "keyboard",
+    "task": "Publish with local mock",
+    "seconds": 0.078,
+    "clicks": 0,
+    "detail": "Includes the existing methods-detail acknowledgment; width review completed beforehand."
+  }
+]
