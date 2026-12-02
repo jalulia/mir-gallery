@@ -972,7 +972,7 @@
 
   /* ---------- IV: the headline on two boards in the park ----------
      The h2's two lines and "In code." are printed once into an atlas of two faces, as posters: white stock, the
-     headline in the page's own faces and weights; the second face over a lime strip with "In code." in the mono and
+     headline in the page's own faces and weights; the second face over a lime strip with "In code." as a caps label and
      the wordmark. The shader stands the faces in the park (billboard in frag.js). The words on the page stay as text,
      out of sight (the reading copy is what is read). */
   const boardEl = $('.land-title'), boardMark = $('.fin-word');
@@ -1007,8 +1007,11 @@
     x.fillStyle = '#b6e654'; x.fillRect(0, h0 + h1 - strip, W2, strip);
     x.fillStyle = '#0b0a12';
     if ('letterSpacing' in x) x.letterSpacing = '0px';
-    x.font = `600 ${Math.round(strip * 0.50)}px ${mono}`;
-    x.fillText(code.textContent.trim(), M, h0 + h1 - strip * 0.31);
+    /* the strip's line is a label: Montserrat SemiBold, caps, tracked .12 em */
+    x.font = `600 ${Math.round(strip * 0.42)}px ${fam}`;
+    if ('letterSpacing' in x) x.letterSpacing = (0.12 * strip * 0.42).toFixed(1) + 'px';
+    x.fillText(code.textContent.trim().toUpperCase(), M, h0 + h1 - strip * 0.33);
+    if ('letterSpacing' in x) x.letterSpacing = '0px';
     if (boardMark && boardMark.complete && boardMark.naturalWidth) {
       const wh = strip * 0.40, ww = wh * boardMark.naturalWidth / boardMark.naturalHeight;
       const t = document.createElement('canvas'); t.width = Math.ceil(ww); t.height = Math.ceil(wh);

@@ -11,7 +11,7 @@
   const LI = (window.LI = window.LI || {});
   const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
   const hex = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255);
-  const FACE = (px) => `900 expanded ${px.toFixed(3)}px Archivo`;
+  const FACE = (px) => `500 ${px.toFixed(3)}px Montserrat`;   /* the display weight (Medium); Montserrat has no width axis */
 
   /* what each line reflects, from the inks of its own scene */
   const ENV = {
