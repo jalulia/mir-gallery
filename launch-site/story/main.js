@@ -1493,6 +1493,7 @@
 
   function render(P) {
     if (!field || !field.ready) return;
+    if (afterEl && afterEl.getBoundingClientRect().top <= 0) return;   /* covered by the Floor */
     if (P.orbs) P.orbs.forEach((q, i) => orbBuf.set(q, i * 3));
     else if (P.heroTo) orbBuf.set(P.heroTo, 0);
     boardUpdate();
@@ -1568,8 +1569,18 @@
     const a = document.activeElement;
     if (a && a !== document.body && joinEl.contains(a)) a.blur();
   }
+  /* The film is drawn full-screen behind everything. Once the Floor has covered it, or the tab is hidden, a frame
+     drawn is a frame nobody sees: the loop stops there and starts again on the way back. */
+  const afterEl = document.querySelector('.after');
+  let resting = false;
+  const covered = () => document.hidden || (!!afterEl && afterEl.getBoundingClientRect().top <= 0);
+  function wake() { if (mode === 'static' || !resting || covered()) return; resting = false; last = performance.now(); requestAnimationFrame(frame); }
+  addEventListener('scroll', wake, { passive: true });
+  addEventListener('resize', wake);
+  document.addEventListener('visibilitychange', wake);
   function frame(now) {
     if (mode === 'static') return;
+    if (covered()) { resting = true; return; }
     requestAnimationFrame(frame);
     const dt = Math.min(0.05, (now - last) / 1000);
     last = now;
@@ -1632,23 +1643,30 @@
     resize();
     /* an address on arrival: land on its page */
     const h = location.hash.slice(1), pg = /^(floor|how-it-works|q-)/.test(h) ? { at: TOTAL } : pageOf[h];   /* the Floor's addresses open on the last frame */
-    if (pg) { scrollTo(0, pg.at * SH); s = sR = prevS = lastT = pg.at; }
+    if (LI.late) { s = sR = prevS = lastT = clamp(scrollY / SH, 0, TOTAL); intro = printT = 1; }
+    else if (pg) { scrollTo(0, pg.at * SH); s = sR = prevS = lastT = pg.at; }
     requestAnimationFrame(frame);
     setTimeout(() => {
-      try {
-        const t0 = performance.now();
-        const logo = LI.buildLogo();
+      const t0 = performance.now();
+      let told = false;
+      /* where the hero's still has been standing in for a slow start (LI.held, story-load.js), the film comes in as
+         it stands there, without the opening it would otherwise grow from (the picture and the headline's print) */
+      const done = () => { if (told) return; told = true; if (LI.held) intro = printT = 1; ready = true; drawn = -1; document.body.classList.add('ready'); };
+      const fail = (err) => { console.error('field build failed', err); if (mode !== 'static') enterStatic(); done(); };
+      field.onfail = fail;
+      if (field.failed) { fail(new Error('program link failed')); return; }
+      const use = (logo) => {
         const cs = logo.eyeR / 0.6;
+        let up = false;
+        /* the field is ready once its program has linked (story/field.js): the digits, the headline masks and the
+           boards' faces are set then, as they are when the faces load */
+        field.onready = () => { if (up) return; up = true; setDigits(); for (const q of plateOf) q.mask = null; plateUp = null; BOARD.cv = null; BOARD.up = false; done(); };
         field.load(logo, LI.buildRamps(), [logo.eyeC[0] / (1 - cs), logo.eyeC[1] / (1 - cs), cs], LI.buildSprites());
         LI.logo = { eyeC: logo.eyeC, eyeR: logo.eyeR, cs, ms: Math.round(performance.now() - t0) };
-        setDigits();
-      } catch (err) {
-        console.error('field build failed', err);
-        enterStatic();
-      }
-      ready = true;
-      drawn = -1;
-      document.body.classList.add('ready');
+        if (field.ready) field.onready();
+      };
+      /* the mark's fields: in a worker where there is one (src/js/story-load.js), on this thread where there is not */
+      (LI.logoOffThread ? LI.logoOffThread() : Promise.reject(new Error('no worker'))).catch(() => LI.buildLogo()).then(use).catch(fail);
     }, 60);
   }
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => {

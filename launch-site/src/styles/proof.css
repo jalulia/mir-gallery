@@ -1,0 +1,156 @@
+/* Mindgut interiors, lifted from the proof (launch-site-interiors_V02/proof.css). The header and its button are in
+   site.css, matched to the story page's top bar; the back cover is in footer.css, which the Floor shares.
+   Built from Antares' Brand Fundamentals (Dec 2026): cream/black/one-green palette, Montserrat Medium headlines,
+   Regular body, SemiBold caps labels; black chapter plates; spec tables on hairlines; the Circuits piece as the closer.
+   Julia's rule: cream only sparingly, so pages sit on Antares' sheet white and cream is one small card per view. */
+
+@font-face { font-family: "Montserrat"; src: url("../../assets/fonts/montserrat-latin-wght-normal.woff2") format("woff2"); font-weight: 100 900; font-style: normal; font-display: swap; }
+
+:root {
+  --sheet: #FBFBF7;           /* Antares' page white */
+  --cream: #F4F0E6;           /* one small surface per view, never a ground */
+  --ink: #0B0B0B;
+  --lime: #C8E233;            /* one element per view */
+  --white: #FFFFFF;
+  --line: rgba(11, 11, 11, .13);
+  --line-strong: rgba(11, 11, 11, .9);
+  --mute: rgba(11, 11, 11, .6);
+  --on-ink-mute: rgba(251, 251, 247, .56);
+  --gut: clamp(20px, 5vw, 96px);
+  --gap: clamp(16px, 2vw, 28px);
+  --font: "Montserrat", "Helvetica Neue", Arial, sans-serif;
+}
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--sheet); color: var(--ink); font: 400 17px/1.55 var(--font); font-feature-settings: "kern"; -webkit-font-smoothing: antialiased; }
+a { color: inherit; }
+img { display: block; max-width: 100%; }
+.wrap { padding-inline: var(--gut); }
+.grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gap); }
+
+/* ---------- type ---------- */
+.label { font: 600 11px/1.3 var(--font); letter-spacing: .14em; text-transform: uppercase; font-feature-settings: "tnum"; }
+.label .sep { opacity: .45; padding: 0 .5em; }
+.display { font-weight: 500; letter-spacing: -.045em; line-height: .9; margin: 0; }
+/* no italics: the second clause steps down to Regular and a quieter tone (Montserrat Medium / Regular, per Antares) */
+.display em, .h2 em, .statement em { font-style: normal; font-weight: 400; color: var(--mute); }
+.plate .display em { color: rgba(251, 251, 247, .5); }
+.h2 { font: 500 clamp(30px, 3.6vw, 54px)/1 var(--font); letter-spacing: -.035em; margin: 0; text-wrap: balance; }
+.lede { font-size: clamp(17px, 1.3vw, 19px); line-height: 1.55; max-width: 34em; margin: 0; text-wrap: pretty; }
+.small { font-size: 13px; line-height: 1.5; color: var(--mute); }
+.tnum { font-feature-settings: "tnum", "lnum"; }
+
+/* ---------- chapter plate: black, full bleed, the title and one statement, Mir's presence field around them ---------- */
+.plate { position: relative; background: var(--ink); color: var(--sheet); min-height: min(64vh, 620px); overflow: hidden; isolation: isolate; }
+.plate canvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; }
+.plate .wrap { padding-block: calc(var(--hd) + clamp(40px, 5vw, 72px)) clamp(64px, 8vw, 120px); }
+.plate .keep { display: inline-block; max-width: min(100%, 1000px); }
+.plate .display { font-size: clamp(64px, 11.5vw, 196px); margin-bottom: clamp(18px, 2vw, 28px); }
+.plate .statement { font: 400 clamp(20px, 2.1vw, 32px)/1.18 var(--font); letter-spacing: -.02em; max-width: 21em; margin: 0; color: var(--sheet); text-wrap: balance; }
+.plate .statement em { color: rgba(251, 251, 247, .6); }
+
+/* ---------- sections on the sheet ---------- */
+.sec { padding-block: clamp(56px, 8vw, 128px); }
+.sec + .sec { border-top: 1px solid var(--line); }
+.sec-head { grid-column: 1 / span 4; display: flex; flex-direction: column; gap: 18px; align-self: start; position: sticky; top: 92px; }
+.sec-body { grid-column: 6 / span 7; }
+.split-l { grid-column: 1 / span 5; align-self: end; }
+.split-r { grid-column: 7 / span 6; }
+.sec-label { grid-column: 1 / -1; margin-bottom: clamp(28px, 4vw, 56px); }
+
+/* the two headline figures (.kfig: .fig is the inline figure with its source note, site.css) */
+.figs { display: grid; grid-template-columns: 1fr 1fr; column-gap: var(--gap); }
+.kfig { border-top: 1px solid var(--line-strong); padding-top: 14px; }
+.kfig .label { display: flex; justify-content: space-between; color: var(--mute); }
+.kfig .num { font: 500 clamp(64px, 7.4vw, 132px)/.86 var(--font); letter-spacing: -.065em; margin: clamp(22px, 3vw, 44px) 0 14px; font-feature-settings: "tnum", "lnum"; white-space: nowrap; }
+.kfig .num .pct { font-weight: 400; letter-spacing: -.04em; font-size: .52em; vertical-align: .64em; margin-left: .04em; }
+.kfig .what { font-weight: 500; font-size: 15px; letter-spacing: -.005em; }
+sup.fn { font: 600 .62em/0 var(--font); vertical-align: .9em; margin-left: .15em; }
+sup.fn a { text-decoration: none; color: var(--mute); }
+.kfig sup.fn { font-size: 11px; vertical-align: 1.2em; }
+
+/* the receipt: Antares' spec-table grammar */
+.receipt { width: 100%; border-collapse: collapse; font-feature-settings: "tnum", "lnum"; }
+.receipt th, .receipt td { padding: 15px 0; border-bottom: 1px solid var(--line); vertical-align: baseline; text-align: right; }
+.receipt th:first-child, .receipt td:first-child { text-align: left; padding-right: 20px; }
+.receipt th + th, .receipt td + td { padding-left: 20px; }
+.receipt thead th { border-bottom: 1px solid var(--line-strong); padding-top: 0; }
+.receipt thead .label { display: block; }
+.receipt thead .note { display: block; margin-top: 5px; font: 400 12px/1.3 var(--font); letter-spacing: 0; text-transform: none; color: var(--mute); }
+.receipt td:first-child { font-size: 15px; font-weight: 500; letter-spacing: -.005em; }
+.receipt td.v { font-size: clamp(18px, 1.6vw, 22px); font-weight: 500; letter-spacing: -.02em; white-space: nowrap; }
+.receipt tr.best td.v { font-size: clamp(26px, 2.6vw, 36px); letter-spacing: -.04em; }
+.receipt td.t { font-size: 14px; color: var(--mute); }
+.receipt td.both { text-align: right; }
+.receipt td.both .x { display: block; font: 600 10px/1.3 var(--font); letter-spacing: .12em; text-transform: uppercase; color: var(--mute); margin-top: 4px; }
+
+/* endnotes */
+.notes { grid-column: 6 / span 7; margin-top: clamp(40px, 5vw, 72px); padding-top: 14px; border-top: 1px solid var(--line); display: grid; grid-template-columns: 2.2em 1fr; row-gap: 8px; font-size: 13px; line-height: 1.5; color: var(--mute); }
+.notes .n { font-weight: 600; font-feature-settings: "tnum"; color: var(--ink); }
+.notes :target, .notes .n:target + span { background: color-mix(in srgb, var(--lime) 55%, transparent); color: var(--ink); }
+
+/* the one cream surface in this view */
+.card { background: var(--cream); padding: 22px 24px 24px; display: grid; grid-template-columns: 1fr auto; gap: 6px 20px; align-items: baseline; }
+.card .h { font: 500 22px/1.15 var(--font); letter-spacing: -.02em; }
+.card .label { color: var(--mute); }
+.card .state { grid-row: 1; grid-column: 2; }
+
+/* data trust: the document's numbered rules row */
+.rules { list-style: none; margin: 0; padding: 0; grid-column: 1 / -1; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); column-gap: var(--gap); }
+.rules li { border-top: 1px solid var(--line-strong); padding-top: 14px; }
+.rules .n { display: block; color: var(--mute); margin-bottom: 26px; }
+.rules .t { font: 500 clamp(18px, 1.5vw, 22px)/1.2 var(--font); letter-spacing: -.02em; }
+.trust-head { grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: baseline; margin-bottom: clamp(28px, 4vw, 52px); }
+
+/* field notes index */
+.index { grid-column: 1 / -1; list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line-strong); }
+.index li { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gap); align-items: baseline; padding: clamp(22px, 2.6vw, 34px) 0; border-bottom: 1px solid var(--line); }
+.index .no { grid-column: 1 / span 2; font: 400 clamp(44px, 5vw, 80px)/.9 var(--font); letter-spacing: -.05em; font-feature-settings: "tnum"; color: var(--mute); }
+.index .ti { grid-column: 3 / span 5; font: 500 clamp(24px, 2.4vw, 36px)/1.08 var(--font); letter-spacing: -.03em; margin: 0; text-wrap: balance; }
+.index .dk { grid-column: 8 / span 3; font-size: 15px; line-height: 1.45; color: var(--mute); margin: 0; }
+.index .st { grid-column: 11 / span 2; text-align: right; color: var(--mute); }
+
+/* legal document */
+.doc-meta { grid-column: 1 / span 3; display: grid; grid-template-columns: auto 1fr; gap: 8px 16px; align-content: start; }
+.doc-meta dt { color: var(--mute); }
+.doc-meta dd { margin: 0; font-size: 14px; font-weight: 500; font-feature-settings: "tnum"; }
+.doc-body { grid-column: 5 / span 7; }
+.doc-body p { margin: 0 0 1.1em; max-width: 38em; }
+.doc-title { font-size: clamp(56px, 9vw, 150px); margin: clamp(40px, 6vw, 96px) 0 clamp(48px, 6vw, 96px); }
+
+:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+.plate :focus-visible { outline-color: var(--lime); }
+
+/* ---------- narrow ---------- */
+@media (max-width: 900px) {
+  .sec-head { grid-column: 1 / -1; position: static; margin-bottom: 36px; }
+  .sec-body, .notes, .split-l, .split-r { grid-column: 1 / -1; }
+  .split-r { margin-top: 48px; }
+  .rules { grid-template-columns: 1fr 1fr; row-gap: 32px; }
+  .index .no { grid-column: 1 / span 2; font-size: 40px; }
+  .index .ti { grid-column: 3 / -1; }
+  .index .dk { grid-column: 3 / span 7; margin-top: 10px; }
+  .index .st { grid-column: 10 / span 3; }
+  .doc-meta { grid-column: 1 / -1; margin-bottom: 40px; }
+  .doc-body { grid-column: 1 / -1; }
+}
+@media (max-width: 720px) {
+  .figs { grid-template-columns: 1fr; row-gap: 40px; }
+  .index li { row-gap: 6px; }
+  .index .dk { grid-column: 3 / -1; }
+  .index .st { grid-column: 3 / -1; text-align: left; }
+}
+@media (max-width: 520px) {
+  .receipt thead .label { font-size: 10px; letter-spacing: .05em; }
+  .receipt th + th, .receipt td + td { padding-left: 10px; }
+  .receipt th:first-child, .receipt td:first-child { padding-right: 8px; }
+}
+@media (max-width: 420px) {
+  .rules { grid-template-columns: 1fr; }
+  .receipt td:first-child { font-size: 13.5px; }
+  .receipt td.v { font-size: 17px; }
+  .receipt tr.best td.v { font-size: 22px; }
+  .receipt td.t { font-size: 12.5px; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }

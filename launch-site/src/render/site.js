@@ -1,6 +1,8 @@
-/* The site's pages: research, whitepaper, Field Notes, essay, legal. Pure: (content, ctx) → HTML string. */
-import { esc, href, inline, figure, figureRef, longDate, monthYear, ARROW, BRAND, MARK_ONLY } from './util.js';
-import { blocks, block, faqItem, downloadCard, figureTable } from './blocks.js';
+/* The site's pages: research, whitepaper, Field Notes, essay, questions, legal. Pure: (content, ctx) → HTML string.
+   The layout is the interiors proof's (launch-site-interiors_V02): a black plate, sections on a 12-column sheet, the
+   green back cover. */
+import { esc, href, inline, figure, figureRef, note, noteText, longDate, monthYear, ARROW, BRAND, MARK_ONLY, BAR_LOCKUP } from './util.js';
+import { blocks, block, faqItem, downloadCard } from './blocks.js';
 
 /* ---------- the frame every page shares ---------- */
 
@@ -21,6 +23,7 @@ export function head(ctx, { title, description, jsonld, extraCss = [] }) {
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="${r}${BRAND.isotype}" type="image/svg+xml">
 <link rel="preload" href="${r}assets/fonts/montserrat-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="${r}src/styles/proof.css">
 <link rel="stylesheet" href="${r}src/styles/site.css">
 <link rel="stylesheet" href="${r}src/styles/footer.css">${extraCss.map((c) => `\n<link rel="stylesheet" href="${r}${c}">`).join('')}
 <script>document.documentElement.classList.add('js');</script>${jsonld ? `\n<script type="application/ld+json">${JSON.stringify(jsonld).replace(/</g, '\\u003c')}</script>` : ''}
@@ -35,41 +38,40 @@ export function navLinks(ctx) {
   }).join('');
 }
 
+/* The mark for the top bar: the lockup, and the isotype alone where the bar has no room for the lettering. */
+export function barMark(ctx, onBlack) {
+  const r = ctx.root || '';
+  const iso = onBlack ? BRAND.isotypeOnBlack : BRAND.isotype, lock = onBlack ? BRAND.lockupNomarkOnBlack : BRAND.lockupNomark;
+  const alt = onBlack ? '' : 'Mindgut';
+  if (!BAR_LOCKUP) return `<img src="${r}${iso}" alt="${alt}" width="${Math.round(46 * BRAND.isotypeRatio)}" height="46">`;
+  return `<picture class="${onBlack ? 'on-ink' : 'on-sheet'}"${onBlack ? ' aria-hidden="true"' : ''}><source media="(max-width: 519px)" srcset="${r}${iso}" width="${Math.round(46 * BRAND.isotypeRatio)}" height="46"><img src="${r}${lock}" alt="${alt}" width="${Math.round(46 * BRAND.lockupNomarkRatio)}" height="46"></picture>`;
+}
+
+/* The top bar, the story page's own in size and place (site.css). Over a plate the mark is white. */
 export function header(ctx) {
   const r = ctx.root || '';
   const cta = ctx.settings.nav.find((n) => n.cta);
   return `<a class="skip" href="#main">Skip to content</a>
-<header class="hd${ctx.emboss ? ' knob-ink' : ''}">
-  ${MARK_ONLY
-    ? `<a class="hd-logo is-iso" href="${r || './'}"><img src="${r}${BRAND.isotype}" alt="Mindgut" width="34" height="33"></a>`
-    : `<a class="hd-logo" href="${r || './'}"><picture><source media="(max-width: 439px)" srcset="${r}${BRAND.isotype}" width="34" height="33"><img src="${r}${BRAND.lockup}" alt="Mindgut" width="140" height="${Math.round(140 / BRAND.lockupRatio)}"></picture></a>`}
+<header class="hd${ctx.plate ? ' over-ink' : ''}">
+  <a class="hd-logo" href="${r || './'}">${barMark(ctx, false)}${barMark(ctx, true)}</a>
   <nav class="hd-nav" aria-label="Site">${navLinks(ctx)}</nav>
   <div class="hd-right">
     <details class="hd-menu"><summary><span>Menu</span></summary><nav aria-label="Site menu">${navLinks(ctx)}</nav></details>
-    <a class="btn sm" href="${esc(href(cta.target, ctx))}" data-ev="nav"><span>${esc(cta.label)}</span><span class="knob">${ARROW}</span></a>
+    <a class="btn sm flood" href="${esc(href(cta.target, ctx))}" data-ev="nav"><span class="btn-l">${esc(cta.label)}</span><span class="knob" aria-hidden="true">${ARROW}</span></a>
   </div>
 </header>`;
 }
 
+/* The back cover: the green stock with the rocket car alone, the labels at its foot. The Floor ends on it too. */
 export function footer(ctx) {
   const r = ctx.root || '';
   const s = ctx.settings;
-  return `<footer class="ft" id="footer">
-  <div class="ft-field">
-    <canvas class="ft-cv" data-seed="${s.footer_field.seed}" role="img" aria-label="A thermal field: the Helix."></canvas>
-    <div class="ft-bar" aria-hidden="true"><p class="lab">${esc(s.footer_field.caption)}</p><canvas class="ft-cb"></canvas><div class="ft-ax"><span class="ft-mk"></span></div><div class="ft-tk"><span>0</span><span>.2</span><span>.4</span><span>.6</span><span>.8</span><span>1</span></div></div>
-  </div>
-  <div class="ft-in">
-    ${MARK_ONLY
-      ? `<a class="ft-logo is-iso" href="${r || './'}"><img src="${r}${BRAND.isotypeOnBlack}" alt="Mindgut" width="44" height="${Math.round(44 / BRAND.isotypeRatio)}" loading="lazy"></a>`
-      : `<a class="ft-logo" href="${r || './'}"><img src="${r}${BRAND.lockupOnBlack}" alt="Mindgut" width="168" height="${Math.round(168 / BRAND.lockupRatio)}" loading="lazy"></a>`}
-    <nav class="ft-nav" aria-label="Footer">${s.footer_links.map((l) => `<a href="${esc(href(l.target, ctx))}">${esc(l.label)}</a>`).join('')}<a href="mailto:${esc(s.contact_email)}">${esc(s.contact_email)}</a></nav>
-    <details class="trust">
-      <summary><span>${esc(s.data_trust.label)}</span></summary>
-      <ul>${s.data_trust.points.map((p) => `<li>${esc(p)}</li>`).join('')}</ul>
-    </details>
-    <p class="ft-att">${esc(s.footer_attribution)}</p>
-    <p class="ft-legal">${esc(s.footer_legal)}</p>
+  const car = `${r}src/landing/assets/everyday-rocketcar`;
+  return `<footer class="back" id="footer" aria-label="Site footer">
+  <div class="racecar"><img src="${car}-1000.webp" srcset="${car}-1000.webp 1000w, ${car}-2000.webp 2000w" sizes="(max-width: 720px) 84vw, 34vw" alt="${esc(s.footer_car_alt || '')}" width="1000" height="374" loading="lazy"></div>
+  <div class="colophon">
+    <p>${esc(s.footer_copyright)}<br>${esc(s.footer_attribution)}</p>
+    <nav class="links" aria-label="Footer">${s.footer_links.map((l) => `<a href="${esc(href(l.target, ctx))}">${esc(l.label)}</a>`).join('')}<a href="mailto:${esc(s.contact_email)}">${esc(s.contact_email)}</a></nav>
   </div>
 </footer>`;
 }
@@ -78,8 +80,8 @@ export function scripts(ctx) {
   const r = ctx.root || '';
   const s = ctx.settings;
   const cfg = { waitlist: s.waitlist, analytics: s.analytics.endpoint, path: ctx.path || '' };
-  return `<script>window.MG_SITE = ${JSON.stringify(cfg).replace(/</g, '\\u003c')};</script>
-<script src="${r}src/js/thermal.js" defer></script>
+  return `<script>window.MG_SITE = ${JSON.stringify(cfg).replace(/</g, '\\u003c')};</script>${ctx.plate ? `\n<script src="${r}src/js/presence.js" defer></script>` : ''}
+<script src="${r}src/landing/js/btn.js" defer></script>
 <script src="${r}src/js/site.js" defer></script>`;
 }
 
@@ -87,7 +89,7 @@ function page(ctx, meta, body) {
   return `${head(ctx, meta)}
 <body class="${esc(ctx.bodyClass || '')}">
 ${header(ctx)}
-<main id="main">
+<main id="main"${ctx.plate ? '' : ' class="bare"'}>
 ${body}
 </main>
 ${footer(ctx)}
@@ -99,6 +101,38 @@ ${scripts(ctx)}
 
 /* ---------- components ---------- */
 
+/* A display title closes with a full stop. The stop is set by the sheet (.stop::after, site.css), so the title's text
+   stays the content's own words: a reader's copy and paste, a search, and the Workroom's typing in place all see them. */
+const stop = (t) => (/[.?!…:]$/.test(String(t).trim()) ? '' : ' stop');
+const no = (i) => String(i).padStart(2, '0');
+const secLabel = (i, text) => `<span class="label">${no(i)} <span class="sep">/</span> ${esc(text)}</span>`;
+const fn = (n) => `<sup class="fn"><a href="#n${n}" aria-label="Note ${n}">${n}</a></sup>`;
+
+/* The black plate a page opens with: its title, one statement (the second clause a step quieter), and behind them
+   Mir's presence field in one state (src/js/presence.js). */
+export function plate(ctx, { title, statement, state }) {
+  const st = statement || {};
+  return `<section class="plate" aria-labelledby="t">
+  <canvas data-state="${esc(state)}" aria-hidden="true"></canvas>
+  <div class="wrap">
+    <div class="keep" data-keep-clear>
+      <h1 class="display${stop(title)}" id="t">${esc(title)}</h1>
+      ${st.lead || st.rest ? `<p class="statement">${esc(st.lead || '')}${st.rest ? ` <span class="rest">${esc(st.rest)}</span>` : ''}</p>` : ''}
+    </div>
+  </div>
+</section>`;
+}
+
+/* a section in the sheet's grammar: label and heading in columns 1 to 4, content in 6 to 12 */
+function section(i, label, heading, body, id) {
+  return `<section class="sec wrap"${id ? ` id="${esc(id)}"` : ''}${heading ? ` aria-labelledby="h-${esc(id)}"` : ''}>
+  <div class="grid">
+    <div class="sec-head">${secLabel(i, label)}${heading ? `<h2 class="h2" id="h-${esc(id)}">${esc(heading)}</h2>` : ''}</div>
+    <div class="sec-body">${body}</div>
+  </div>
+</section>`;
+}
+
 export function indexRow(row, ctx) {
   const metric = row.metric
     ? `<span class="row-m"><span class="m-v">${row.metric.figure ? esc(figure(ctx, row.metric.figure).display) : esc(row.metric.text)}</span><span class="lab">${esc(row.metric.unit)}</span></span>`
@@ -108,9 +142,26 @@ export function indexRow(row, ctx) {
   return `<li><a class="row" href="${esc(href(row.href, ctx))}">${inner}<span class="row-go">${ARROW}</span></a></li>`;
 }
 
-export function emboss(ctx, which, alt) {
-  const r = ctx.root || '';
-  return `<div class="emboss"><img src="${r}assets/brand/emboss/${which}-wide.jpg" alt="${esc(alt)}" width="2200" height="1237" fetchpriority="high"></div>`;
+/* The receipt as a spec table: values right-aligned, the best row larger, and a row whose two splits agree set once. */
+function receiptTable(t, labels, ctx) {
+  const value = (c) => (ctx.figures[c] !== undefined ? (note(ctx, c), esc(figure(ctx, c).display)) : inline(c, ctx));
+  const shown = (c) => (ctx.figures[c] !== undefined ? ctx.figures[c].display : c);
+  /* a short reading with a number in it is set as a value; a phrase is set as text */
+  const kind = (r, c) => (!r.text || (/\d/.test(shown(c)) && shown(c).length <= 12) ? 'v' : 't');
+  const head = t.columns.map((c, i) => `<th scope="col"><span class="label">${esc(c)}</span>${t.column_notes?.[i] ? `<span class="note">${esc(t.column_notes[i])}</span>` : ''}</th>`).join('');
+  const rows = t.rows.map((r) => {
+    const both = r.cells.length > 1 && r.cells.every((c) => c === r.cells[0]);
+    const cells = both
+      ? `<td class="${kind(r, r.cells[0])} both" colspan="${r.cells.length}">${value(r.cells[0])}<span class="x">${esc(labels.both)}</span></td>`
+      : r.cells.map((c) => `<td class="${kind(r, c)}">${value(c)}</td>`).join('');
+    return `<tr${r.best ? ' class="best"' : ''}><th scope="row">${esc(r.label)}</th>${cells}</tr>`;
+  }).join('\n        ');
+  return `<div class="receipt-wrap"><table class="receipt">
+      <thead><tr>${head}</tr></thead>
+      <tbody>
+        ${rows}
+      </tbody>
+    </table></div>`;
 }
 
 function supersededBanner(wp, current, ctx) {
@@ -132,39 +183,60 @@ function citeThis(wp) {
 /* ---------- pages ---------- */
 
 export function researchPage(c, ctx) {
-  ctx = { ...ctx, section: 'research/', emboss: true, bodyClass: 'p-research' };
+  ctx = { ...ctx, section: 'research/', plate: true, bodyClass: 'p-research', notes: [] };
+  const R = c.research, L = { both: 'Both splits', download: 'Download', read: 'Read', forthcoming: 'Forthcoming', ...(R.labels || {}) };
+  const S = { benchmark: 'Benchmark', receipt: 'Receipt', ...R.sections };
   const wp = c.whitepaper_current;
   const faq = (c.faq.groups.find((g) => g.id === 'benchmark') || { items: [] }).items;
   const dls = c.downloads_list || [];
   const kit = ctx.settings.kit;
+  const trust = ctx.settings.data_trust;
+  let i = 0;
   const parts = [];
-  parts.push(`<section class="sec" aria-labelledby="h-receipt">
-  <h2 class="sec-h" id="h-receipt">${esc(c.research.receipt.title)}</h2>
-  ${figureTable(c.research.receipt, ctx)}
+
+  /* 01: the lede on the left, the receipt's best row as two figures on the right */
+  const lede = blocks(R.lead, ctx);
+  const ledeNotes = ctx.notes.map((_, k) => fn(k + 1)).join('');
+  const best = R.receipt.rows.find((r) => r.best);
+  const figs = best ? best.cells.map((key, k) => {
+    const f = figure(ctx, key), n = note(ctx, key), m = /^(.*?)(%?)$/.exec(f.display);
+    return `<div class="kfig"><div class="label"><span>${esc(R.receipt.columns[k + 1])}</span><span>${esc((R.receipt.column_notes?.[k + 1] || '').split(' / ')[0])}</span></div><div class="num" data-figure="${esc(key)}">${esc(m[1])}${m[2] ? '<span class="pct">%</span>' : ''}</div><div class="what">${esc(best.label)}${fn(n)}</div></div>`;
+  }).join('') : '';
+  parts.push(`<section class="sec wrap" id="benchmark">
+  <div class="grid">
+    <span class="label sec-label">${no(++i)} <span class="sep">/</span> ${esc(S.benchmark)}</span>
+    <div class="split-l"><div class="lede">${lede.replace(/<\/p>(?![\s\S]*<\/p>)/, `${ledeNotes}</p>`)}</div></div>
+    <div class="split-r"><div class="figs">${figs}</div></div>
+  </div>
 </section>`);
-  if (wp) parts.push(`<section class="sec" aria-labelledby="h-wp">
-  <h2 class="sec-h" id="h-wp">${esc(c.research.sections.whitepaper)}</h2>
-  <ul class="rows">${indexRow({ index: `v${wp.version}`, title: wp.title, summary: longDate(wp.date), href: `research/whitepaper/${wp.version}/` }, ctx)}</ul>
+
+  /* 02: the receipt, with the whitepaper as the view's one cream card */
+  const card = wp
+    ? `<a class="card" href="${esc((ctx.root || '') + 'research/whitepaper/' + wp.version + '/')}"><span class="label">${esc(L.read)}</span><span class="label state">v${esc(wp.version)} · ${esc(monthYear(wp.date))}</span><span class="h">${esc(S.whitepaper)}</span></a>`
+    : `<div class="card"><span class="label">${esc(L.download)}</span><span class="label state">${esc(L.forthcoming)}</span><span class="h">${esc(S.whitepaper)}</span></div>`;
+  const table = receiptTable(R.receipt, L, ctx);
+  parts.push(`<section class="sec wrap" id="receipt" aria-labelledby="h-receipt">
+  <div class="grid">
+    <div class="sec-head">${secLabel(++i, S.receipt)}<h2 class="h2${stop(R.receipt.title)}" id="h-receipt">${esc(R.receipt.title)}</h2>${card}</div>
+    <div class="sec-body">${table}</div>
+    <div class="notes" role="note">${ctx.notes.map((n, k) => `<span class="n" id="n${k + 1}">${k + 1}</span><span>${esc(noteText(n))}</span>`).join('')}</div>
+  </div>
 </section>`);
-  if (dls.length) parts.push(`<section class="sec" aria-labelledby="h-dl">
-  <h2 class="sec-h" id="h-dl">${esc(c.research.sections.downloads)}</h2>
-  <div class="dls">${dls.map((d) => downloadCard(d, ctx)).join('\n')}</div>
+
+  /* 03: Data Trust, a numbered row */
+  parts.push(`<section class="sec wrap" id="trust">
+  <div class="grid">
+    <div class="trust-head">${secLabel(++i, trust.label)}</div>
+    <ol class="rules">${trust.points.map((p, k) => `<li><span class="n label">${no(k + 1)}</span><span class="t">${esc(p)}</span></li>`).join('')}</ol>
+  </div>
 </section>`);
-  if (kit && kit.public) parts.push(`<section class="sec" aria-labelledby="h-kit">
-  <h2 class="sec-h" id="h-kit">${esc(c.research.sections.kit)}</h2>
-  <ul class="rows">${indexRow({ index: 'GitHub', title: kit.label, summary: '', href: kit.href }, ctx)}</ul>
-</section>`);
-  if (faq.length) parts.push(`<section class="sec" aria-labelledby="h-faq">
-  <h2 class="sec-h" id="h-faq">${esc(c.research.sections.faq)}</h2>
-  ${faq.map((q) => faqItem(q, ctx)).join('\n')}
-</section>`);
+
+  if (dls.length) parts.push(section(++i, S.downloads, null, `<div class="dls">${dls.map((d) => downloadCard(d, ctx)).join('\n')}</div>`, 'downloads'));
+  if (kit && kit.public) parts.push(section(++i, S.kit, null, `<ul class="rows">${indexRow({ index: 'GitHub', title: kit.label, summary: '', href: kit.href }, ctx)}</ul>`, 'kit'));
+  if (faq.length) parts.push(section(++i, S.faq, null, faq.map((q) => faqItem(q, ctx)).join('\n'), 'questions'));
   const jsonld = faq.length ? { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map((q) => ({ '@type': 'Question', name: q.question, acceptedAnswer: { '@type': 'Answer', text: q.answer.map((b) => b.text || '').join(' ') } })) } : null;
-  return page(ctx, { title: c.research.seo.title, description: c.research.seo.description, jsonld }, `${emboss(ctx, 'mir-face', 'Mir · Face, embossed on green paper.')}
-<div class="wrap">
-  <h1 class="h1">${esc(c.research.title)}</h1>
-  <div class="lead">${blocks(c.research.lead, ctx)}</div>
-  ${parts.join('\n')}
-</div>`);
+  return page(ctx, { title: R.seo.title, description: R.seo.description, jsonld }, `${plate(ctx, { title: R.title, statement: R.plate, state: 'reaching' })}
+${parts.join('\n')}`);
 }
 
 export function whitepaperPage(wp, c, ctx) {
@@ -199,19 +271,18 @@ ${body}
 }
 
 export function essaysPage(c, ctx) {
-  ctx = { ...ctx, section: 'essays/', emboss: true, bodyClass: 'p-essays' };
-  const rows = c.essays.items.map((e) => indexRow({
-    index: e.kicker, title: e.title, summary: e.dek,
-    href: e.status === 'published' ? `essays/${e.slug}/` : null,
-    chip: e.status === 'published' ? '' : c.essays.labels.forthcoming,
-  }, ctx)).join('\n');
-  return page(ctx, { title: c.essays.seo.title, description: c.essays.seo.description }, `${emboss(ctx, 'mir-circuits', 'Mir · Circuits, embossed on green paper.')}
-<div class="wrap">
-  <h1 class="h1">${esc(c.essays.title)}</h1>
-  <ul class="rows notes">
+  ctx = { ...ctx, section: 'essays/', plate: true, bodyClass: 'p-essays' };
+  const E = c.essays;
+  const rows = E.items.map((e, i) => {
+    const out = e.status === 'published';
+    return `<li><span class="no">${no(i + 1)}</span><h2 class="ti">${out ? `<a class="ti-a" href="${esc((ctx.root || '') + 'essays/' + e.slug + '/')}">${esc(e.title)}</a>` : esc(e.title)}</h2><p class="dk">${esc(e.dek)}</p><span class="st label">${esc(out ? E.labels.read : E.labels.forthcoming)}</span></li>`;
+  }).join('\n');
+  return page(ctx, { title: E.seo.title, description: E.seo.description }, `${plate(ctx, { title: E.title, statement: E.plate, state: 'listening' })}
+<section class="sec wrap">
+  <div class="grid"><ol class="index" aria-label="${esc(E.title)}">
 ${rows}
-  </ul>
-</div>`);
+  </ol></div>
+</section>`);
 }
 
 export function essayPage(e, c, ctx) {
@@ -231,29 +302,30 @@ ${blocks(e.body, ctx)}
 
 /* The product questions, each with its answer and an address of its own (#q-…). The Floor links here. */
 export function faqPage(c, ctx) {
-  ctx = { ...ctx, section: 'faq/', bodyClass: 'p-faq' };
+  ctx = { ...ctx, section: 'faq/', plate: true, bodyClass: 'p-faq' };
   const items = (c.faq.groups.find((g) => g.id === 'product') || { items: [] }).items;
   const jsonld = items.length ? { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: items.map((q) => ({ '@type': 'Question', name: q.question, acceptedAnswer: { '@type': 'Answer', text: q.answer.map((b) => (b.text || '').replace(/\{\{[^}]+\}\}/g, '').replace(/\[([^\]]+)\]\([^)]+\)/g, '$1')).join(' ') } })) } : null;
-  return page(ctx, { title: c.faq.page.seo.title, description: c.faq.page.seo.description, jsonld }, `<div class="wrap reader">
-  <h1 class="h1 rd-h">${esc(c.faq.page.title)}</h1>
-  <div class="qa">
-${items.map((q) => `    <section class="q" id="q-${esc(q.slug)}">
-      <h2>${esc(q.question)}</h2>
-      <div class="q-a">${blocks(q.answer, ctx)}</div>
-    </section>`).join('\n')}
+  return page(ctx, { title: c.faq.page.seo.title, description: c.faq.page.seo.description, jsonld }, `${plate(ctx, { title: c.faq.page.title, statement: c.faq.page.plate, state: 'rest' })}
+${items.map((q, i) => `<section class="sec wrap q" id="q-${esc(q.slug)}" aria-labelledby="h-q-${esc(q.slug)}">
+  <div class="grid">
+    <div class="sec-head"><span class="label">${no(i + 1)}</span><h2 class="h2" id="h-q-${esc(q.slug)}">${esc(q.question)}</h2></div>
+    <div class="sec-body q-a">${blocks(q.answer, ctx)}</div>
   </div>
-</div>`);
+</section>`).join('\n')}`);
 }
 
+/* Terms and Privacy: a title page on the sheet, the date in a metadata column, the text in a measured column. */
 export function legalPage(l, c, ctx) {
   ctx = { ...ctx, section: `${l.slug}/`, bodyClass: 'p-legal' };
-  return page(ctx, { title: l.seo.title, description: l.seo.description }, `<div class="wrap reader">
-  <h1 class="h1 rd-h">${esc(l.title)}</h1>
-  <p class="rd-by">Updated ${esc(longDate(l.updated))}</p>
-  <article class="prose solo">
+  return page(ctx, { title: l.seo.title, description: l.seo.description }, `<section class="sec wrap doc">
+  <h1 class="display doc-title${stop(l.title)}">${esc(l.title)}</h1>
+  <div class="grid">
+    <dl class="doc-meta"><dt class="label">Updated</dt><dd>${esc(longDate(l.updated))}</dd></dl>
+    <div class="doc-body">
 ${blocks(l.body, ctx)}
-  </article>
-</div>`);
+    </div>
+  </div>
+</section>`);
 }
 
 export { figureRef };

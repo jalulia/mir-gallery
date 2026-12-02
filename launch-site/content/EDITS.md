@@ -74,3 +74,22 @@ Not acted on: Sam's comment on 08 (“could we show the industry norms somewhere
 ## Interface labels written for the build
 
 Skip to content · Menu · Copy · Copy full · Copied · Cite this · Contents · All versions · Updated · Link to this question · SHA-256 · Name · Add your name. · Company (a hidden field that catches bots) · "This is version N. It was superseded by version M." · "A thermal field: the Helix." (the footer field's text alternative) · "Mir · Face, embossed on green paper." and "Mir · Circuits, embossed on green paper." (image text alternatives) · "Confirmed <date>." and "Methods detail to follow." (figure citations) · page titles and descriptions for Research, Field Notes, Terms and Privacy.
+
+## The interiors pass (December 1, 2026)
+
+Layout follows the proof `launch-site-interiors_V02`. Copy is unchanged except as listed.
+
+| Where | What | Why |
+|---|---|---|
+| Research, Field Notes, Questions, Terms, Privacy: page titles; "The lab receipt" | A full stop closes each display title ("Research.", "The lab receipt."). It is set by the stylesheet; the words in the content files are unchanged. | The proof's titles carry one. |
+| Research, the plate's statement | "Mir on the LongMemEval benchmark: / the results, the protocol, and what it takes to check them." The page's own description, split at the colon; the second clause is set a step quieter. | The proof. New field `plate` in `research.json`. |
+| Field Notes, the plate's statement | "The long essays and the technical papers / from the Mindgut lab." The page's own description, split before "from". | The proof. New field `plate` in `essays.json`. |
+| Questions, the plate's statement | "Questions we hear most, / answered." The page's own description, split at the comma. | The Questions page is not in the proof; it takes the same opening. |
+| Research, section labels | "Benchmark" and "Receipt" (new), beside the existing "Data Trust". | The proof's numbered section labels. |
+| Research, the receipt | "Both splits" marks a row whose two columns agree; the card reads "Download / Whitepaper / Forthcoming". | The proof. |
+| Research, the citation | One endnote for the page in place of a note on every figure. It lists every place in the paper the page's figures come from: "p.2 table; p.1 text; p.2 text". The proof's note stopped at "p.1 text"; one figure on the page is cited to p.2 text in the registry. | Figures registry. |
+| Research, under each headline figure | "End-to-End QA Accuracy", the receipt row's own label. The proof set it "End-to-end QA accuracy". | Kept the content's capitals; say if you want the proof's. |
+| Footer | "© 2026 The Impøssible Outcomes Company" over "MINDGUT™ · An IMPØSSIBLE Company"; links Terms, Privacy, Data Trust, hello@mindgut.io. The long legal paragraph is on Terms only, where it already was. | The brief, item 1. |
+| Footer, the car's text alternative | "The Mindgut mascot at the wheel of a lime rocket car with EVERYDAY along its side" | The proof. |
+| Retired labels | "A thermal field: the Helix.", "Mindgut · the Helix" (the heat-map's caption), "Mir · Face, embossed on green paper." and "Mir · Circuits, embossed on green paper." | The heat-map band and the embossed bands are gone. |
+

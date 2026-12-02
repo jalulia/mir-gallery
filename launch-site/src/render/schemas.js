@@ -5,12 +5,14 @@ const block = { type: 'object', required: ['type'], properties: { type: { enum: 
 const blocks = { type: 'array', items: block };
 const seo = { type: 'object', required: ['title', 'description'], properties: { title: str(70), description: str(160) } };
 const link = { type: 'object', required: ['label', 'target'], properties: { label: str(16), target: str() } };
+/* a plate's statement: the second clause is set a step quieter */
+const plate = { type: 'object', required: ['lead'], properties: { lead: str(90), rest: str(110) } };
 
 export const SCHEMAS = {
   figures: { type: 'object', required: ['figures'], properties: { figures: { type: 'array', items: { type: 'object', required: ['key', 'label', 'display', 'source', 'locator', 'status'],
     properties: { key: { type: 'string', pattern: '^[a-z0-9_]+(\\.[a-z0-9_]+)*$' }, label: str(), display: str(), status: { enum: ['unverified', 'verified', 'retired'] }, details_pending: { type: 'array', items: str() } } } } } },
-  settings: { type: 'object', required: ['nav', 'login_href', 'footer_attribution', 'footer_legal', 'data_trust', 'waitlist', 'analytics', 'indexing'],
-    properties: { nav: { type: 'array', items: link }, indexing: { type: 'boolean' }, login_href: { type: 'string', pattern: '^https://' },
+  settings: { type: 'object', required: ['nav', 'login_href', 'footer_attribution', 'footer_copyright', 'footer_car_alt', 'footer_links', 'data_trust', 'waitlist', 'analytics', 'indexing'],
+    properties: { nav: { type: 'array', items: link }, footer_links: { type: 'array', items: link }, footer_copyright: str(60), footer_attribution: str(60), footer_car_alt: str(140), indexing: { type: 'boolean' }, login_href: { type: 'string', pattern: '^https://' },
       data_trust: { type: 'object', required: ['label', 'points'], properties: { points: { type: 'array', items: str(80) } } },
       waitlist: { type: 'object', required: ['endpoint', 'open'], properties: { endpoint: str(), open: { type: 'boolean' } } } } },
   landing: { type: 'object', required: ['meta', 'hero', 'rel', 'tunnel', 'land', 'eye', 'paper', 'picture', 'stats', 'cove', 'sky', 'night', 'fin', 'cta', 'join', 'skip', 'floor'],
@@ -26,10 +28,10 @@ export const SCHEMAS = {
       skip: { type: 'object', required: ['enabled', 'label'], properties: { enabled: { type: 'boolean' }, label: str(16) } },
       floor: { type: 'object', required: ['statement', 'receipt', 'drawer'], properties: { statement: str(600) } },
     } },
-  faq: { type: 'object', required: ['groups', 'page'], properties: { page: { type: 'object', required: ['title', 'seo'], properties: { title: str(60), seo } }, groups: { type: 'array', items: { type: 'object', required: ['id', 'items'], properties: { id: { enum: ['product', 'benchmark'] },
+  faq: { type: 'object', required: ['groups', 'page'], properties: { page: { type: 'object', required: ['title', 'seo'], properties: { title: str(60), seo, plate } }, groups: { type: 'array', items: { type: 'object', required: ['id', 'items'], properties: { id: { enum: ['product', 'benchmark'] },
     items: { type: 'array', items: { type: 'object', required: ['slug', 'question', 'answer'], properties: { slug: { type: 'string', pattern: '^[a-z0-9-]+$' }, question: str(90), answer: blocks } } } } } } } },
-  research: { type: 'object', required: ['title', 'seo', 'lead', 'receipt'], properties: { seo, lead: blocks } },
-  essays: { type: 'object', required: ['title', 'seo', 'items'], properties: { seo, items: { type: 'array', items: { type: 'object', required: ['slug', 'kicker', 'title', 'dek', 'status', 'body'],
+  research: { type: 'object', required: ['title', 'seo', 'lead', 'receipt'], properties: { title: str(24), seo, plate, lead: blocks } },
+  essays: { type: 'object', required: ['title', 'seo', 'items'], properties: { title: str(24), seo, plate, items: { type: 'array', items: { type: 'object', required: ['slug', 'kicker', 'title', 'dek', 'status', 'body'],
     properties: { slug: { type: 'string', pattern: '^[a-z0-9-]+$' }, title: str(90), dek: str(200), status: { enum: ['published', 'forthcoming'] }, body: blocks } } } } },
   legal: { type: 'object', required: ['slug', 'title', 'body', 'updated', 'seo'], properties: { slug: { enum: ['terms', 'privacy'] }, body: blocks, seo } },
   whitepaper: { type: 'object', required: ['version', 'date', 'status', 'title', 'authors', 'abstract', 'body'], properties: { status: { enum: ['current', 'superseded'] }, abstract: blocks, body: blocks, authors: { type: 'array', items: str() } } },

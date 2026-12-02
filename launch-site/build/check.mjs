@@ -40,7 +40,7 @@ for (const f of readdirSync(join(SITE, 'content')).sort()) {
 /* 2 · the build runs, is reproducible, and the committed pages are current */
 let built = null, used = null;
 try {
-  const sources = { landing: read('src/landing/index.html'), main: read('src/landing/js/main.js'), isotype: read('assets/brand/mindgut-isotype-positive.svg'), hashes: load([join(SITE, 'content')]).hashes };
+  const sources = { landing: read('src/landing/index.html'), main: read('src/landing/js/main.js'), field: read('src/landing/js/field.js'), isotype: read('assets/brand/mindgut-isotype-positive.svg'), hashes: load([join(SITE, 'content')]).hashes };
   const run = () => { const { c, ctx } = assemble(docs); ctx.used = new Set(); return { map: pages(c, ctx, sources), used: ctx.used }; };
   const a = run(), b = run();
   built = a.map; used = a.used;
@@ -71,7 +71,7 @@ if (built) {
     let t = text(html);
     for (const l of locked) t = t.split(l).join(' ');
     for (const m of t.matchAll(/~?\$?\d[\d,.]*(?:–\d[\d,.]*)?\s?(?:%|×)|~\d[\d.]*\s?(?:s|ms)\b/g)) {
-      const tok = m[0].trim();
+      const tok = m[0].trim().replace(/\s+(?=[%×])/, '');   /* a figure and its sign may be set in separate spans */
       if (!verified.some((d) => d.includes(tok) || tok.includes(d))) say('FAIL', 'figures', `${p}: "${tok}" is not a verified figure in the registry`);
     }
     /* 5 · links: same tab, and every local target exists */
@@ -110,8 +110,10 @@ const protect = resolve(SITE, '../tools/protect.mjs');
 if (existsSync(protect) && !readFileSync(protect, 'utf8').includes("entry.name==='launch-site'")) say('FAIL', 'plaintext', 'tools/protect.mjs does not skip launch-site');
 
 /* 9 · color rules that a script can hold */
-for (const f of ['src/styles/site.css', 'src/styles/footer.css', 'src/styles/story-floor.css']) {
+for (const f of readdirSync(resolve(SITE, 'src/styles')).filter((n) => n.endsWith('.css')).map((n) => 'src/styles/' + n)) {
   const css = read(f);
+  /* no italics anywhere on the site's own sheets */
+  if (/font-style:\s*(italic|oblique)|font:\s*(italic|oblique)\b/.test(css.replace(/\/\*[\s\S]*?\*\//g, ''))) say('FAIL', 'type', `${f}: sets italic type`);
   const cream = (css.match(/#F4F0E6/gi) || []).length;
   if (cream) say('WARN', 'cream', `${f}: ${cream} use(s) of cream; each needs a reason in the receipt`);
   for (const banned of ['#ECEEEC', '#D0EC60', '#126B3D']) if (css.toUpperCase().includes(banned)) say('FAIL', 'color', `${f}: ${banned} is retired`);

@@ -120,8 +120,8 @@ check('drafts', /^Publish \d+ pages?$/.test(kept), `after a reload the drafts ar
   await page.locator('fieldset.blk').last().locator('input[type="text"], textarea').first().fill('What we collect');
   await page.waitForTimeout(2400);
   await page.click('button:has-text("Preview in Live page")');
-  await page.waitForFunction(() => document.querySelector('#page')?.contentDocument?.querySelector('.prose h2'), null, { timeout: 20000 });
-  const h2 = await page.evaluate(() => document.querySelector('#page').contentDocument.querySelector('.prose h2').textContent);
+  await page.waitForFunction(() => document.querySelector('#page')?.contentDocument?.querySelector('.doc-body h2'), null, { timeout: 20000 });
+  const h2 = await page.evaluate(() => document.querySelector('#page').contentDocument.querySelector('.doc-body h2').textContent);
   check('blocks', after === before + 1 && h2 === 'What we collect', `a heading block added in Content shows on the Privacy page’s preview (“${h2}”)`);
 }
 
@@ -180,9 +180,9 @@ check('drafts', /^Publish \d+ pages?$/.test(kept), `after a reload the drafts ar
 
 /* Unpublish, Archive and Restore: named buttons, a consequence in words, and the page follows */
 {
-  const rows = () => page.evaluate(() => document.querySelector('#page').contentDocument.querySelectorAll('.rows.notes > li').length);
-  const chips = () => page.evaluate(() => [...document.querySelector('#page').contentDocument.querySelectorAll('.rows.notes > li')].map((li) => (li.querySelector('a.row') ? 'link' : 'forthcoming')).join());
-  const notesReady = () => page.waitForFunction(() => document.querySelector('#page')?.contentDocument?.querySelector('.rows.notes'), null, { timeout: 30000 });
+  const rows = () => page.evaluate(() => document.querySelector('#page').contentDocument.querySelectorAll('ol.index > li').length);
+  const chips = () => page.evaluate(() => [...document.querySelector('#page').contentDocument.querySelectorAll('ol.index > li')].map((li) => (li.querySelector('a.ti-a') ? 'link' : 'forthcoming')).join());
+  const notesReady = () => page.waitForFunction(() => document.querySelector('#page')?.contentDocument?.querySelector('ol.index'), null, { timeout: 30000 });
   const toEssays = async () => { await page.click('#v-content'); await page.click('.col .list button:has-text("Essays")'); };
   const toPreview = async () => { await page.click('#v-live'); await page.click('.col .list button:has-text("Field Notes")'); await page.waitForTimeout(1300); await notesReady(); };
   await toEssays();
