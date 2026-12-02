@@ -17,7 +17,7 @@ export const LABELS = Object.fromEntries(Object.entries({
   'stats.figures.*.short': ['Short label'], 'join.label': ['Email label'],
   'join.name_label': ['Name label'], 'join.privacy': ['Privacy note'],
   'join.placeholder': ['Email placeholder'], 'join.msg': ['Form messages'],
-  'floor.statement': ['Product statement'], 'floor.glimpse': ['Workspace image'],
+  'floor.statement': ['Product statement'], 'floor.label': ['Section label'], 'floor.statement.lead': ['Statement, first words'], 'floor.statement.em': ['Statement, the rest'], 'floor.glimpse': ['Workspace image'],
   'floor.drawer': ['How it works drawer'], 'floor.receipt': ['Results receipt'],
   'rel.hadnt': ['We hadn’t'], 'rel.scared': ['And it scared us'], 'rel.stakes': ['Memories create stakes'],
   'rel.sanity': ['Stakes create sanity'], 'rel.reliable': ['Reliable intelligence'], 'rel.related': ['Everything is related'],

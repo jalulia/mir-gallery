@@ -93,3 +93,15 @@ Layout follows the proof `launch-site-interiors_V02`. Copy is unchanged except a
 | Footer, the car's text alternative | "The Mindgut mascot at the wheel of a lime rocket car with EVERYDAY along its side" | The proof. |
 | Retired labels | "A thermal field: the Helix.", "Mindgut · the Helix" (the heat-map's caption), "Mir · Face, embossed on green paper." and "Mir · Circuits, embossed on green paper." | The heat-map band and the embossed bands are gone. |
 
+
+## The Floor and the interiors, proof V03 (December 1, 2026)
+
+The Floor follows the proof `launch-site-interiors_V03/floor.html`. Copy is unchanged except as listed.
+
+| Where | What | Why |
+|---|---|---|
+| Floor, over the statement | "What It Is" (new field `floor.label`), the nav's own words. | The proof. |
+| Floor, the statement | Split into `lead` "An enduring second mind" and `em`, the rest, set in Regular at 60% tone. The words are unchanged. `floor.statement` is now a lead/emphasis pair, edited in the Workroom like the story's headlines. | The brief, item 10. |
+| Floor, the two figures | Labeled as on Research: the split's name over its token count ("LongMemEval_S / ~115K tokens"), taken from the receipt's columns. Under each, "End-to-end QA accuracy", the registry's label. One endnote line. | The proof. |
+| Floor, How It Works & FAQ | The drawer's four rows as an index. The "What you get" and "Three field books" sheets (`sheets.json`) no longer open on the Floor; their content is unchanged in `sheets.json` but is no longer shown on any page. "Question slips" now goes to the questions below it rather than opening a list. | The proof shows no sheets. Say if the sheets should come back. |
+| Floor, the questions | The non-archived product questions as slips; "Link to this question" is not shown on the Floor. | The proof. |

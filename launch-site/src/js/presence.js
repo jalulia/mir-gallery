@@ -8,7 +8,7 @@
    The wave moves slowly; it pauses off screen, in a hidden tab, and under reduced motion. */
 (function () {
   const hash = (a, b = 0) => { let n = Math.imul(a + 1, 374761393) + Math.imul(b + 1, 668265263); n = Math.imul(n ^ (n >>> 13), 1274126177); return ((n ^ (n >>> 16)) >>> 0) / 4294967295; };
-  const INK = { listening: [200, 226, 51, 1], reaching: [251, 251, 247, 0.62], rest: [200, 226, 51, 0.55] };
+  const INK = { listening: [200, 226, 51, 1], reaching: [251, 251, 247, 0.62], rest: [200, 226, 51, 0.7] };
   const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   function field(canvas) {
@@ -52,8 +52,9 @@
     function stop() { on = false; cancelAnimationFrame(raf); }
 
     layout(); draw(performance.now());
-    new IntersectionObserver((es) => (es[0].isIntersecting && !document.hidden ? start() : stop())).observe(plate);
-    document.addEventListener('visibilitychange', () => (document.hidden ? stop() : start()));
+    let seen = false;   /* on screen: a tab that comes back starts the field only if the plate is in view */
+    new IntersectionObserver((es) => { seen = es[0].isIntersecting; seen && !document.hidden ? start() : stop(); }).observe(plate);
+    document.addEventListener('visibilitychange', () => (document.hidden || !seen ? stop() : start()));
     let tm; addEventListener('resize', () => { clearTimeout(tm); tm = setTimeout(() => { layout(); draw(performance.now()); }, 150); });
     if (document.fonts) document.fonts.ready.then(() => { layout(); draw(performance.now()); });
   }

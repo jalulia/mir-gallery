@@ -38,11 +38,11 @@ try {
   await page.getByRole('button',{name:'Open on this device'}).click();await ready();
   check('clean state',await page.locator('#publish').isDisabled()&&/Live\. Visitors see/.test(await page.locator('#strip').innerText()));
   check('selected section',await page.locator('.field').count()===2&&!/Tier A|Tier B|Looked at all three/.test(await page.locator('#insp').innerText()));
-  await(await field('floor.statement')).fill('A workspace where your AI remembers you.');
+  await page.selectOption('#field-picker','floor.statement');await page.locator('.field[data-field="floor.statement"]').getByRole('textbox').nth(1).fill('where your AI remembers you.'); /* the statement is a lead and its quieter rest; this edits the rest */
   await(await field('hero.lead')).fill('Has an AI ever said to you');
   await page.waitForTimeout(1000);await ready();
   const rendered=await page.locator('#page').evaluate(f=>({statement:f.contentDocument.querySelector('.floor .statement').textContent,read:f.contentDocument.querySelector('#hero .lead').textContent,stage:f.contentDocument.querySelector('.hero-lead span').textContent}));
-  check('A-07 draft rendering',rendered.statement==='A workspace where your AI remembers you.'&&rendered.read===rendered.stage&&rendered.read==='Has an AI ever said to you');
+  check('A-07 draft rendering',rendered.statement==='An enduring second mind where your AI remembers you.'&&rendered.read===rendered.stage&&rendered.read==='Has an AI ever said to you');
   check('publish count',await page.locator('#publish').innerText()==='Publish 1 page');
   check('Tier B tooltip',/blocked.*check 3 widths/i.test(await page.locator('#publish').getAttribute('title')));
   await page.click('#publish');
@@ -98,9 +98,10 @@ try {
   await page.selectOption('#page-picker','');await page.getByRole('button',{name:'Fit',exact:true}).click();await field('floor.statement');await page.locator('.field[data-field="floor.statement"] .locate').click();await ready();
   const floor=page.frameLocator('#page').locator('.floor .statement');await floor.click();check('click to edit',await page.locator('.field.sel').getAttribute('data-field')==='floor.statement');
   await floor.dblclick();await page.keyboard.press('ControlOrMeta+a');await page.keyboard.type('A workspace that remembers.');await page.keyboard.press('Enter');
-  check('inline typing',await page.locator('.field[data-field="floor.statement"] textarea').inputValue()==='A workspace that remembers.',await page.locator('.field[data-field="floor.statement"] textarea').inputValue());
-  await floor.dblclick();await page.keyboard.type('zzz');await page.keyboard.press('Escape');check('inline Escape',await page.locator('.field[data-field="floor.statement"] textarea').inputValue()==='A workspace that remembers.',await page.locator('.field[data-field="floor.statement"] textarea').inputValue());
-  await page.click('#undo');await page.click('#redo');check('inline undo/redo',await page.locator('.field[data-field="floor.statement"] textarea').inputValue()==='A workspace that remembers.',await page.locator('.field[data-field="floor.statement"] textarea').inputValue());
+  /* the statement has two parts (lead and its quieter rest); compare their joined text */
+  check('inline typing',(await page.locator('.field[data-field="floor.statement"] textarea').evaluateAll(t=>t.map(x=>x.value).filter(Boolean).join(' ')))==='A workspace that remembers.',(await page.locator('.field[data-field="floor.statement"] textarea').evaluateAll(t=>t.map(x=>x.value).filter(Boolean).join(' '))));
+  await floor.dblclick();await page.keyboard.type('zzz');await page.keyboard.press('Escape');check('inline Escape',(await page.locator('.field[data-field="floor.statement"] textarea').evaluateAll(t=>t.map(x=>x.value).filter(Boolean).join(' ')))==='A workspace that remembers.',(await page.locator('.field[data-field="floor.statement"] textarea').evaluateAll(t=>t.map(x=>x.value).filter(Boolean).join(' '))));
+  await page.click('#undo');await page.click('#redo');check('inline undo/redo',(await page.locator('.field[data-field="floor.statement"] textarea').evaluateAll(t=>t.map(x=>x.value).filter(Boolean).join(' ')))==='A workspace that remembers.',(await page.locator('.field[data-field="floor.statement"] textarea').evaluateAll(t=>t.map(x=>x.value).filter(Boolean).join(' '))));
   await field('cove.title');await page.locator('.field[data-field="cove.title"] .locate').click();await page.waitForTimeout(500);
   const cove=page.frameLocator('#page').locator('.cove-title h2');await cove.locator('em').dblclick({force:true});await page.keyboard.press(process.platform==='darwin'?'Meta+ArrowDown':'Control+End');await page.keyboard.type('!');await page.keyboard.press('Enter');
   check('two-part inline text',await page.locator('.field[data-field="cove.title"]').getByRole('textbox',{name:'Emphasis',exact:true}).inputValue()==='has no intuition.!');

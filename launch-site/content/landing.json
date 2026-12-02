@@ -174,7 +174,11 @@
     "label": "Skip Intro"
   },
   "floor": {
-    "statement": "An enduring second mind where your thinking, files, and decisions compound into a living memory that stays with you, growing deeper through every project, model, and season.",
+    "label": "What It Is",
+    "statement": {
+      "lead": "An enduring second mind",
+      "em": "where your thinking, files, and decisions compound into a living memory that stays with you, growing deeper through every project, model, and season."
+    },
     "glimpse": null,
     "receipt": {
       "figures": [
