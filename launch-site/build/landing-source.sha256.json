@@ -1,12 +1,14 @@
 {
  "source": "Mindgut · Remember When · RB-V02 preview 7",
- "count": 47,
+ "edited": "December 2026, the story in Montserrat (LANDING_CHANGES in src/render/landing.js): js/chrome.js, js/main.js, styles.css changed; assets/fonts/montserrat-latin-wght-normal.woff2 added. assets/fonts/Archivo.woff2 stays as delivered and is no longer loaded.",
+ "count": 48,
  "files": {
   "assets/everyday-rocketcar-1000.webp": "62b5a83e3392603c9cc51d4cc03d26adeaff60b9018dc855abfc3e3cbe5c9aba",
   "assets/everyday-rocketcar-2000.webp": "33eac48841cd1589aa28d97c9e6c5a2725016a6edb02003aac798413b2af07db",
   "assets/everyday-rocketcar.webp": "03ca3e3fbbb4dbb0456eb49c49cd20855123d368c3bd2e37abc5b3588003fe52",
   "assets/fonts/Archivo.woff2": "1af1e6118db2371145b6a2e9687de22b281963c85f513d53ea41e89dcdb77504",
   "assets/fonts/JetBrainsMono-latin-wght.woff2": "18be452724bfdc236c074ca94a249a7f41a86752c7d04ab258ce9ed5651f6a7e",
+  "assets/fonts/montserrat-latin-wght-normal.woff2": "06b16db7a969135d48d38c49183be7fb88d4452e2a3011957c7851941f4e4879",
   "assets/icon.svg": "ee70010d733034ddca10bbbc7dfccbc3a3b29e3c0e7d83b73bfa1720c7285af9",
   "assets/logo.js": "fd5774461b04fc207e93fb8c6e37a5c77ef2356f3ec02c99074a66c0c179a11d",
   "assets/mindgut-type-white.webp": "68ebbf190b2071929aac36fe229e040864e78362a7bcae76b6652ddec7b85cdc",
@@ -41,13 +43,13 @@
   "assets/stills/tunnel_p.webp": "d17e1946f9f73f4800cd10ec4a9c49de4bdd26fb1963f37209a6f5749eec27a4",
   "index.html": "69dbe92ef4d80ae864e9521a99ced8a5a238a2d442f18fa6a6766a0e28b1bf45",
   "js/btn.js": "df5b9dd4d4e479df896d896a830927b2a21802452a143714353805ee03b7a065",
-  "js/chrome.js": "8f6107bf2c333890b0bd45ad0750d3f6d7e1ba198a59c270bc000ad2f63366ab",
+  "js/chrome.js": "14e5988ef6e343777fe20462b5e8fabd7a3a19c2329213e9232c0f58477d92c9",
   "js/field.js": "896132cff677413d81254f78467cc9accb896d6a286f5650839f61150ce591da",
   "js/frag.js": "e38f3e5e2527196f9b79a32b182997579996bff5a63acc1ed49e4d5bfb927c87",
-  "js/main.js": "7483488818104a2687be6a314c6b74fa64c97f6c6f96caad1f2053f44770fa1d",
+  "js/main.js": "e2634256c4ffe04285b0cce44285d5fc0dd1faf377f8faece5df4d789abda6b5",
   "js/ramps.js": "4aa47a5f4be1e57e9893348464c6847ea5ef16f5e2347a3aaa2b62a1a99dcbc9",
   "js/sdf.js": "ed2f6363ed5fa2d86eed1742cedde60a19f273431d8580888d35716b2de41efb",
   "js/sprites.js": "95bd34127a1bae53e5f49b27e3b7ba8804a3f021a478f9ed8604095c6d7a509e",
-  "styles.css": "cf9c3112a602a1cb5bc085c02b46a41b9b76dc54f5b42857b55e5e9925c501d4"
+  "styles.css": "fb9a98eaf1894da37ce9d7a4e2602b6e1c7737feebea09737e7c8ee03941f036"
  }
 }

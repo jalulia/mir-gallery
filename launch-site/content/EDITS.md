@@ -105,3 +105,16 @@ The Floor follows the proof `launch-site-interiors_V03/floor.html`. Copy is unch
 | Floor, the two figures | Labeled as on Research: the split's name over its token count ("LongMemEval_S / ~115K tokens"), taken from the receipt's columns. Under each, "End-to-end QA accuracy", the registry's label. One endnote line. | The proof. |
 | Floor, How It Works & FAQ | The drawer's four rows as an index. The "What you get" and "Three field books" sheets (`sheets.json`) no longer open on the Floor; their content is unchanged in `sheets.json` but is no longer shown on any page. "Question slips" now goes to the questions below it rather than opening a list. | The proof shows no sheets. Say if the sheets should come back. |
 | Floor, the questions | The non-archived product questions as slips; "Link to this question" is not shown on the Floor. | The proof. |
+
+## The story in Montserrat (December 2026)
+
+No words change. What changes in how they are set:
+
+| Where | What | Why |
+|---|---|---|
+| The whole story | Montserrat replaces Archivo. Headlines Medium, body Regular, emphasis SemiBold, labels SemiBold caps. | The brief, items 16 and 17. |
+| Park board, "In code." | Set as a caps label ("IN CODE.") in Montserrat SemiBold, not JetBrains Mono. | Decided December 1. |
+| Receipts frame, the percentages | The count (98.1%), the bars' values and the scale are Montserrat Medium. The source line under "We have receipts:", the bars' names and the sheet's digits stay JetBrains Mono. | Decided December 1. |
+| Sky lines (chrome) | Montserrat ExtraBold (800), not Medium. | Decided December 1: chrome needs the weight. |
+| Labels between the discs, "Introducing" on the last frame | Caps, tracked. | Labels are SemiBold caps (item 17). |
+| The opener's lead, "Have you ever heard an AI say" | Regular, about half its old size (at most 32px), and always clear of the bar; the mark in the top bar is 26 to 32px tall on every page (was 34 to 46). | Gaby's review note: the top-left corner felt crowded and heavy. |

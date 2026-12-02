@@ -22,6 +22,12 @@ export const LANDING_CHANGES = [
   'story/field.js (generated from js/field.js): the shader’s status is polled (KHR_parallel_shader_compile) instead of read at once; the buffer is at most 1.5 px to a CSS px; in Safari the program is first compiled and drawn in a worker (story/warm-worker.js)',
   'the hero’s still stands behind the type when the film takes over 0.7 s to be ready (a first visit in Safari), and the film then comes in without its opening grow',
   'the film’s scripts load through src/js/story-load.js: at once on the story’s own addresses, and on a Floor address only when the reader scrolls up or chooses Story',
+  'styles.css (edited in the source, December 2026): Montserrat in place of Archivo (--serif). Display and headlines Medium 500, body Regular 400, emphasis SemiBold 600 (never italic), labels SemiBold caps tracked .12 em. Each headline held to a width is its original clamp times its measured Montserrat ratio, so its lines break as they did',
+  'styles.css: no text-stroke anywhere; .t-copy .ew.stk and .t-copy .night.stk are gone (their outline fattened the letters and closed the “e”)',
+  'styles.css: the opener’s lead is Regular, about half its old size (16 to 32 px), and always clears the bar; the mark in the top bar is 26 to 32 px tall (was 34 to 46) on every page, so the top-left corner is not crowded or heavy',
+  'js/chrome.js: the sky lines are lettered in Montserrat ExtraBold 800 (were Archivo Black Expanded); 800, not Medium, so the chrome keeps the mass its bevel needs',
+  'js/main.js: “In code.” on the park’s board is a Montserrat SemiBold caps label (was JetBrains Mono)',
+  'styles.css: the percentages (the count, the bars’ values, the scale) are Montserrat Medium, the count at .9 of its size so it holds its place; the count’s source line, the bars’ names and the sheet’s digits stay in JetBrains Mono, by decision',
 ];
 
 /* The text every field shipped with. An anchor is a target's markup set with these. */
@@ -105,8 +111,8 @@ const tb = (s) => esc(s).replace('|', '<br class="tb">');
 const br = (s) => esc(s).replace(/ ?\| ?/g, '<br>');
 
 /* ---------- lines that must fit ----------
-   The story sets its large lines to a measure: a column's heading holds about 4.75 em, a large bar in the eye
-   about 4.6. A line longer than its measure would break wherever the browser chose, stranding a word. So an editor
+   The story sets its large lines to a measure: a column's heading holds about 5.65 em, a large bar in the eye
+   about 5.11 (in Montserrat, at the sizes styles.css re-fit from Archivo's 4.75 and 4.6). A line longer than its measure would break wherever the browser chose, stranding a word. So an editor
    can mark the breaks with "|", and a line that is then longer than its measure is set a little smaller, in steps
    of 5%, so that it holds. Widths are estimated from the letters; shipped lines are never touched. */
 function emWidth(text, weight) {
@@ -128,7 +134,7 @@ function stageParts(p, measure, joiner = ' ') {
 /* one bar of the eye: as shipped unless it is longer than the bar's measure */
 function eyeLine(text, shipped, big) {
   if (text === shipped) return tb(text);
-  const k = fitStep([[text.replace(/ ?\| ?/g, ' '), 'bar']], big ? 4.6 : 8.45);
+  const k = fitStep([[text.replace(/ ?\| ?/g, ' '), 'bar']], big ? 5.11 : 9.39);   /* the Archivo measures (4.6, 8.45) over the bar's Montserrat size factor, .90 */
   return k === 100 ? tb(text) : `<span class="fit" data-k="${k}">${tb(text)}</span>`;
 }
 const present = (p) => !!(p && (String(p.lead || '').trim() || String(p.em || '').trim()));
@@ -142,11 +148,11 @@ const TARGETS = [
   [1, (c) => `<span class="word w1" data-split="${esc(c.hero.title[0])}"></span>`],
   [1, (c) => `<span class="word w2" data-split="${esc(c.hero.title[1])}"></span>`],
   [1, (c) => `<h2>${flat(c.rel.hadnt.lead)} ${flat(c.rel.hadnt.em)}</h2>`],
-  [1, (c) => `<h2 class="display">${stageParts(c.rel.hadnt, 4.75)}</h2>`],
+  [1, (c) => `<h2 class="display">${stageParts(c.rel.hadnt, 5.65)}</h2>`],
   [1, (c) => `<p>${flat(c.rel.scared.lead)} ${flat(c.rel.scared.em)}</p>`],
-  [1, (c) => `<h2 class="display">${stageParts(c.rel.scared, 4.75)}</h2>`],
+  [1, (c) => `<h2 class="display">${stageParts(c.rel.scared, 5.65)}</h2>`],
   [1, (c) => `<p class="say">${flat(c.rel.stakes.lead)} ${flat(c.rel.stakes.em)}</p>`],
-  [1, (c) => `<h2 class="display">${stageParts(c.rel.stakes, 4.75)}</h2>`],
+  [1, (c) => `<h2 class="display">${stageParts(c.rel.stakes, 5.65)}</h2>`],
   [1, (c) => `<p class="say display">${esc(c.rel.stakes.lead)} <em>${esc(c.rel.stakes.em)}</em></p>`],
   [2, (c) => `<p>${esc(c.rel.stakes.sub)}</p>`],
   [1, (c) => `<p class="sub">${esc(c.rel.stakes.sub)}</p>`],
