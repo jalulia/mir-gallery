@@ -4,6 +4,8 @@ import { assemble, pages } from '../src/render/assemble.js';
 import { LANDING_FIELDS } from '../src/render/landing.js';
 import { SCHEMAS, validate } from '../src/render/schemas.js';
 import { labelFor, labelText } from './labels.js';
+import { importDialog } from './import-dialog.js';
+import { DOCS_SCOPE } from './document-import.js';
 
 const CFG = window.WORKROOM || {};
 /* ?device opens the Workroom on this device only, with no sign-in: for trying it out. It cannot publish. */
@@ -65,11 +67,17 @@ const S = {
 
 /* ---------- the store: the team database, or this device ---------- */
 const sb = TEAM ? window.supabase.createClient(CFG.supabaseUrl, CFG.supabaseKey) : null;
+let googleToken = null;
+sb?.auth.onAuthStateChange((event, session) => { if (event === 'SIGNED_OUT') googleToken = null; else if (session?.provider_token) googleToken = session.provider_token; });
 const local = {
   key: (id) => `mg-workroom:${id}`,
   read(id) { try { return JSON.parse(localStorage.getItem(local.key(id))); } catch { return null; } },
   write(id, v) { localStorage.setItem(local.key(id), JSON.stringify(v)); },
 };
+const IMPORT_PENDING = 'mg-workroom:pending-import';
+function pendingImport() {
+  try { const value = JSON.parse(sessionStorage.getItem(IMPORT_PENDING)); return value && Date.now() - value.at < 30 * 60 * 1000 ? value : null; } catch { return null; }
+}
 async function fetchJson(path) { const r = await fetch(SITE + path, { cache: 'no-store' }); return r.ok ? r.json() : null; }
 
 const store = {
@@ -261,7 +269,12 @@ async function signIn() {
 }
 async function boot() {
   if (!TEAM) return gate();
-  if (/[?#&]error=/.test(location.href)) { history.replaceState(null, '', location.pathname); return gate(/domain|impossibleoutcomes/i.test(decodeURIComponent(location.href)) ? 'domain' : 'google'); }
+  if (/[?#&]error=/.test(location.href)) {
+    const error = /domain|impossibleoutcomes/i.test(decodeURIComponent(location.href)) ? 'domain' : 'google', pending = pendingImport();
+    history.replaceState(null, '', location.pathname);
+    if (!pending) return gate(error);
+    sessionStorage.setItem(IMPORT_PENDING, JSON.stringify({ ...pending, error: true }));
+  }
   const { data } = await sb.auth.getSession();
   if (!data.session) return gate();
   const email = (data.session.user.email || '').toLowerCase();
@@ -277,6 +290,44 @@ async function start(me) {
   $('#app').replaceChildren(h('div', { class: 'gate' }, h('p', { class: 'mut' }, 'Opening…')));
   await store.load();
   shell(); paint();
+  const pending = pendingImport(); sessionStorage.removeItem(IMPORT_PENDING);
+  if (pending && pending.email === me.email) openImport(pending.type, pending.target, pending);
+}
+
+/* Import only commits after its preview. Google authorization returns to this same dialog. */
+function openImport(type = 'essay', target = null, resume = null) {
+  if (target) {
+    const doc = S.docs.get(target.docId), item = target.slug ? doc?.draft.items?.find(x => x.slug === target.slug) : doc?.draft;
+    if (!item) return alert('That page is no longer available. Open the page you want to import into.');
+    target = { ...target, title: item.title || 'Untitled page', bodyLength: item.body?.length || 0 };
+  }
+  let minor = 0; while (S.docs.has(`whitepaper-1.${minor}`)) minor++;
+  importDialog({ h, type, target, version: resume?.version || `1.${minor}`, resume,
+    getToken: async () => { if (!TEAM) return null; googleToken = (await sb.auth.getSession()).data.session?.provider_token || googleToken; return googleToken; },
+    connect: async pending => {
+      if (!TEAM) throw new Error('Sign in to the team Workroom to connect Google Docs. Upload file and Paste text work on this device.');
+      await saveNow();
+      if (dirty.size) throw new Error('Your changes have not saved yet. Resolve the save message, then connect Google Docs.');
+      sessionStorage.setItem(IMPORT_PENDING, JSON.stringify({ ...pending, email: S.me.email, at: Date.now() }));
+      const { error } = await sb.auth.signInWithOAuth({ provider: 'google', options: {
+        scopes: DOCS_SCOPE, redirectTo: location.origin + location.pathname,
+        queryParams: { hd: CFG.domain || 'impossibleoutcomes.co', login_hint: S.me.email, include_granted_scopes: 'true' },
+      } });
+      if (error) { sessionStorage.removeItem(IMPORT_PENDING); throw new Error('Google Docs could not connect. Try again, or use Upload file or Paste text.'); }
+    },
+    apply: async ({ type, title, version, blocks, target, mode }) => {
+      if (target) {
+        const doc = S.docs.get(target.docId), index = target.slug ? doc?.draft.items?.findIndex(x => x.slug === target.slug) : -1;
+        const item = target.slug ? doc?.draft.items?.[index] : doc?.draft;
+        if (!item) throw new Error('That page is no longer available. Cancel and choose another page.');
+        item.body = mode === 'append' ? [...(item.body || []), ...clone(blocks)] : clone(blocks);
+        S.doc = doc.id; S.section = doc.section;
+        if (index >= 0) S.expanded.add(`${doc.id}:items.${index}`);
+        touch(doc, { own: true });
+      } else await createPageDraft(type, title, version, blocks);
+      S.view = 'content'; S.raw = false; syncPages(); paint();
+    },
+  });
 }
 
 /* ---------- interface helpers (no persisted content) ---------- */
@@ -317,31 +368,35 @@ function syncPages() {
   for(const d of S.docs.values())if(d.id.startsWith('whitepaper-')&&!d.draft.archived)LIVE_PAGES.push({path:`research/whitepaper/${d.draft.version}/`,title:d.draft.title,docs:[d.id,'settings'],dynamic:true});
   for(const item of S.docs.get('essays')?.draft.items||[])if(item.status==='published'&&!item.archived)LIVE_PAGES.push({path:`essays/${item.slug}/`,title:item.title,docs:['essays','settings'],dynamic:true});
 }
+async function createPageDraft(type, title, version, body = []) {
+  if (type === 'essay') {
+    const doc = S.docs.get('essays'), index = doc.draft.items.length;
+    let slug = title.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'essay';
+    const base = slug; let suffix = 2; while (doc.draft.items.some(x => x.slug === slug)) slug = `${base}-${suffix++}`;
+    doc.draft.items.push({ slug, kicker: '', title: title.trim(), dek: '', status: 'forthcoming', date: null, authors: [], hero: null, body: clone(body) });
+    S.doc = 'essays'; S.section = 'Essays'; S.expanded.add(`essays:items.${index}`); touch(doc, { own: true });
+  } else {
+    if (!/^[a-z0-9][a-z0-9.-]*$/.test(version) || S.docs.has('whitepaper-' + version)) throw new Error('Use a unique version, such as 1.0 or 2.0.');
+    const id = 'whitepaper-' + version, draft = { version, date: new Date().toISOString().slice(0, 10), status: [...S.docs.values()].some(d => d.id.startsWith('whitepaper-') && d.draft.status === 'current' && !d.draft.archived) ? 'superseded' : 'current', title: title.trim(), authors: [], abstract: [], body: [], pdf: null };
+    const snap = JSON.stringify(draft); draft.body = clone(body);
+    if (TEAM) { const r = await sb.from('documents').insert({ id, type: 'whitepaper', title: title.trim(), draft }).select().single(); if (r.error) throw new Error(r.error.message); }
+    else local.write('ui-whitepapers', [...(local.read('ui-whitepapers') || []), id]);
+    const doc = { id, title: title.trim(), section: 'Whitepaper', draft, version: 1, live: null, status: 'draft', snap };
+    S.docs.set(id, doc); S.doc = id; S.section = 'Whitepaper'; touch(doc, { own: true });
+  }
+}
 function addPageDialog(defaultType='essay') {
   let type=defaultType,title='',version='1.0';
   const error=h('p',{class:'msg',role:'alert',hidden:true});
   const versionField=text(version,v=>version=v,null,'Version');versionField.hidden=type!=='whitepaper';
   const create=async()=>{
     if(!title.trim()){error.hidden=false;error.textContent='Give the page a title.';return;}
-    if(type==='essay'){
-      const doc=S.docs.get('essays'),index=doc.draft.items.length;
-      let slug=title.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'essay';
-      if(doc.draft.items.some(x=>x.slug===slug))slug+='-'+Date.now();
-      doc.draft.items.push({slug,kicker:'',title:title.trim(),dek:'',status:'forthcoming',date:null,authors:[],hero:null,body:[]});
-      S.doc='essays';S.section='Essays';S.expanded.add(`essays:items.${index}`);touch(doc,{own:true});
-    }else{
-      if(!/^[a-z0-9][a-z0-9.-]*$/.test(version)||S.docs.has('whitepaper-'+version)){error.hidden=false;error.textContent='Use a unique version, such as 1.0 or 2.0.';return;}
-      const id='whitepaper-'+version,draft={version,date:new Date().toISOString().slice(0,10),status:[...S.docs.values()].some(d=>d.id.startsWith('whitepaper-')&&d.draft.status==='current'&&!d.draft.archived)?'superseded':'current',title:title.trim(),authors:[],abstract:[],body:[],pdf:null};
-      if(TEAM){const r=await sb.from('documents').insert({id,type:'whitepaper',title:title.trim(),draft}).select().single();if(r.error){error.hidden=false;error.textContent=r.error.message;return;}}
-      else local.write('ui-whitepapers',[...(local.read('ui-whitepapers')||[]),id]);
-      const doc={id,title:title.trim(),section:'Whitepaper',draft,version:1,live:null,status:'draft',snap:JSON.stringify(draft)};
-      S.docs.set(id,doc);S.doc=id;S.section='Whitepaper';touch(doc,{own:true});
-    }
+    try { await createPageDraft(type,title,version); } catch(e) { error.hidden=false;error.textContent=e.message;return; }
     S.view='content';S.raw=false;dlg.close();dlg.remove();syncPages();paint();
   };
   const dlg=h('dialog',null,h('div',{class:'dlg'},h('div',{class:'dlg-h'},h('h2',null,'Add page'),h('p',{class:'mut'},'Start an essay or a whitepaper version. It stays a draft until you publish.')),
     h('div',{class:'dlg-b field-stack'},error,h('label',{class:'f'},h('span',null,'Page type'),h('select',{'aria-label':'Page type',onchange:e=>{type=e.target.value;versionField.hidden=type!=='whitepaper';autosize();}},h('option',{value:'essay',selected:type==='essay'},'Essay'),h('option',{value:'whitepaper',selected:type==='whitepaper'},'Whitepaper version'))),text('',v=>title=v,null,'Page title'),versionField),
-    h('div',{class:'dlg-f'},h('button',{class:'b',onclick:()=>{dlg.close();dlg.remove();}},'Cancel'),h('button',{class:'b',onclick:create},'Create draft'))));
+    h('div',{class:'dlg-f'},h('button',{class:'b',onclick:()=>{dlg.close();dlg.remove();}},'Cancel'),h('button',{class:'b',onclick:()=>{dlg.close();dlg.remove();openImport(type);}},'Import document'),h('button',{class:'b',onclick:create},'Create draft'))));
   document.body.append(dlg);dlg.showModal();autosize(dlg);
 }
 function pageFor(doc) { return LIVE_PAGES.find(p => p.docs[0] === doc.id) || LIVE_PAGES.find(p => p.docs.includes(doc.id)); }
@@ -380,6 +435,7 @@ function paintTop() {
       h('button', { class: 'b publish', id: 'publish', onclick: publishDialog }),
       h('details', { class: 'menu account' }, h('summary', { title: S.me.name || S.me.email }, S.me.name || S.me.email, ' ⌄'),
         h('div', { class: 'menu-list' }, h('p', { class: 'mut' }, TEAM ? S.me.email : 'Drafts are saved in this browser. Publishing is off.'),
+          h('a', { class: 'guide-link', href: './guide/Workroom-quickstart.pdf', target: '_blank', rel: 'noopener' }, 'Quickstart guide (PDF)'),
           TEAM ? h('button', { onclick: async () => { await saveNow(); await sb.auth.signOut(); gate(); } }, 'Sign out') : h('button', { onclick: () => { saveNow(); $('.account').open = false; } }, 'Save now')))));
   const n = publishCount();
   $('#v-live').setAttribute('aria-pressed', String(S.view === 'live')); $('#v-content').setAttribute('aria-pressed', String(S.view === 'content'));
@@ -749,6 +805,7 @@ function itemRow(v, path, doc) {
   const handle = icon('Drag to reorder (⌘↑ / ⌘↓)', '⠿', () => {}, { class: 'b icon drag-handle', draggable: 'true',
     ondragstart: e => { e.dataTransfer.setData('text/plain', `${doc.id}:${path}`); e.dataTransfer.effectAllowed = 'move'; } });
   const content = h('div', { class: 'item-body', hidden: !S.expanded.has(token) },
+    doc.id === 'essays' ? h('button', { class: 'b import-body', onclick: () => openImport('essay', { docId: doc.id, slug: v.slug }) }, 'Import document') : null,
     form(v, path, doc), typeof v.slug === 'string' ? archiveSwitch(v, path, doc) : null);
   const toggle = h('button', { class: 'item-toggle', 'aria-expanded': String(S.expanded.has(token)), onclick: () => {
     const open = !S.expanded.has(token); open ? S.expanded.add(token) : S.expanded.delete(token); content.hidden = !open; toggle.setAttribute('aria-expanded', String(open)); autosize(content);
@@ -1018,6 +1075,7 @@ function contentView() {
   const toolbar = h('div',{class:'content-toolbar'},h('button',{class:'b nav-toggle',onclick:()=>{S.navOpen=!S.navOpen;nav.classList.toggle('open',S.navOpen);},'aria-expanded':String(S.navOpen)},`${S.section} ⌄`),
     docs.length>1 ? h('select',{id:'document-picker','aria-label':'Document',onchange:e=>{S.doc=e.target.value;S.raw=false;S.field=null;paint();}},docs.map(d=>h('option',{value:d.id,selected:d.id===S.doc},d.title))) : h('span',{class:'lab'},S.section),
     ['Pages','Essays','Whitepaper'].includes(S.section)?h('button',{class:'b add-page',onclick:()=>addPageDialog(S.section==='Whitepaper'?'whitepaper':'essay')},'+ Add page'):null,
+    ['Essays','Whitepaper'].includes(S.section)?h('button',{class:'b import-document',onclick:()=>openImport(S.section==='Whitepaper'?'whitepaper':'essay')},'Import document'):null,
     page ? h('button',{class:'b text preview-toggle','aria-expanded':String(S.preview),onclick:()=>{S.preview=!S.preview;S.previewUser=true;paint();}},S.preview?'Hide preview':'Show preview') : null);
   const editor = h('section', { class:'col editor-col' },toolbar,h('div',{class:'editor'},panel(docs)));
   const preview = page && S.preview ? h('aside',{class:'content-preview','aria-label':'Live preview'},h('div',{class:'preview-heading'},h('span',{class:'lab'},'Live preview'),h('span',{class:'status-tag'},'Draft'),icon('Close preview','×',()=>{S.preview=false;S.previewUser=true;paint();})),h('div',{class:'frame',id:'frame'},h('iframe',{id:'page',title:'The page, drawn from the draft'}))) : null;
@@ -1046,7 +1104,7 @@ function panel(docs) {
     doc.live ? ['Discard changes',()=>{if(confirm(`Discard the unpublished changes to “${doc.title}”?`)){doc.draft=clone(doc.live);touch(doc,{own:true});paint();}}] : null,
   ];
   return [h('div',{class:'document-heading'},h('div',null,h('h1',null,doc.title),h('span',{class:'status-tag','data-state-for':doc.id},st.changed?'Unpublished changes':st.text)),h('div',{class:'row2'},doc.id==='faq'?h('button',{class:'b',id:'add-question',onclick:()=>document.querySelector('.add-item')?.click()},'+ Add question'):null,menu('Document options',actions))),
-    doc.id.startsWith('whitepaper-') ? archiveSwitch(doc.draft,'',doc) : null,
+    doc.id.startsWith('whitepaper-') ? h('div', { class: 'import-whitepaper' }, h('button', { class: 'b', onclick: () => openImport('whitepaper', { docId: doc.id }) }, 'Import into this page'), archiveSwitch(doc.draft,'',doc)) : null,
     S.raw && S.me.role==='owner' ? raw : form(doc.draft,'',doc,k=>k==='limits')];
 }
 function asyncTable(query, cols, empty, exportName) {
