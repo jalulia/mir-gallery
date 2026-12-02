@@ -1323,11 +1323,8 @@ vec3 heroDrawW(vec3 col, vec2 p, HWarp hw, vec2 c, float r, float S, float gr, f
   return col;
 }
 /* I to II: the disc stays. As the scroll carries I it takes its place and size as the first of II's discs (uOrb[0],
-   set by main.js), while the night and the mark leave as a plate thinning to the bare stock: on the sheet's screen
-   (PL-154's lattice), each dot of the plate shrinks and drops out at its own moment (a fixed blue-noise threshold,
-   so the plate thins evenly), read at its center, the ones against the disc last. Where the warp has moved the
-   light, the dots read the moved radius; and inside the title's letters, as they stood, they drop out sooner, so the title prints once more as bare stock in the thinning plate, the first of II's sheet. At
-   the end of I the frame is II's first */
+   set by main.js), while the night and the mark give way to the bare stock behind one soft front closing on the
+   disc's rim. At the end of I the frame is II's first */
 vec3 sHero(vec2 p, float pr, float gr, float w0){
   float it = uIntro*uIntro*(3.0 - 2.0*uIntro);
   float mv = smoothstep(0.12, 0.85, pr), f = smoothstep(0.20, 0.90, pr);
@@ -1335,20 +1332,11 @@ vec3 sHero(vec2 p, float pr, float gr, float w0){
   float r = max(mix(0.285*uHeroC.z*it, uOrb[0].z, mv), 1e-4);
   float zs = uHeroC.z;
   HWarp hw = heroWarp(p, c, it);
-  float bend = hw.rs - length(p - c);
-  float K = 1.0;
-  if (f > 0.0){
-    K = 0.0;
-    float cell = 7.146*uDpr/3.0;
-    vec2 o = floor(gl_FragCoord.xy), i0 = floor(o/cell);
-    for (int k = 0; k < 9; k++){
-      vec2 id = i0 + vec2(float(k % 3) - 1.0, float(k / 3) - 1.0);
-      vec2 cq = p + ((id + 0.5)*cell - o - 0.5)*w0;
-      float T = (1.0 - f)*(1.15 + 0.55*exp(-2.2*max(length(cq - c) + bend - r, 0.0)/CS_F))*(1.0 - 0.6*hw.P);
-      float g = clamp((T - 0.8*bn(id + 23.0))/0.35, 0.0, 1.0);
-      if (g > 0.0 && plOpen(o, id, g, cell)){ K = 1.0; break; }
-    }
-  }
+  /* the night gives way to the bare stock behind one soft front, a circle about the disc that closes on its rim:
+     outside it the stock, inside it the night at full strength, so nothing is ever half night and half paper but
+     the front's own narrow edge; a true circle, not bent by the warp */
+  float sf = 0.035, far = length(abs(c) + 0.5*uR/uUnit) - r;
+  float R = (1.0 - f)*(far + 2.0*sf) - sf, K = 1.0 - smoothstep(R - sf, R + sf, max(length(p - c) - r, 0.0));
   vec3 col = K > 0.0 ? heroNightW(p, hw, c, r, zs, gr, w0, it, uFront) : vec3(0.0);
   col = heroDrawW(col, p, hw, c, r, r*0.36/0.285, gr, w0, it, zs, K);
   /* the bare stock is the sheet, and carries its grain */

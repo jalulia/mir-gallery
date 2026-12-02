@@ -1007,8 +1007,8 @@
     if (!hw.up) { field.heroFields(hw.f); hw.up = true; }
     const pr = P.scene > 0 ? 1 : P.p, it = intro * intro * (3 - 2 * intro);
     const oE = HW_OUT.map((a) => it * (1 - ss(a, a + 0.2, pr))), oB = HW_OUT.map((a) => it * (1 - ss(a + 0.1, a + 0.6, pr)));
-    /* and its print: as its letters leave they stay in the thinning plate as bare stock, until the stock is everywhere */
-    const oP = HW_OUT.map((a) => ss(a + 0.04, a + 0.16, pr) * (1 - ss(0.55, 0.85, pr)));
+    /* no print of the letters into II: they leave clean, and the night fades to the stock on its own (sHero) */
+    const oP = [0, 0, 0];
     if (Math.max(...oE, ...oB, ...oP) < 0.001) return null;
     const r = dpr, tx = -mx * H * 0.022, ty = my * H * 0.022;   /* the title's parallax, as updatePlanes moves it */
     const words = new Float32Array(12);
@@ -1538,6 +1538,9 @@
     updatePlanes(S, 0, 0, k);
     settling = was;
     platesUpdate();
+    /* I's disc where it is set, and its warp, as in the live film */
+    P.heroC = heroC;
+    P.warp = hwFrame(P);
     render(P);
     railInk(S);
     placeWords(P);
