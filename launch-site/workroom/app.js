@@ -460,7 +460,8 @@ function loadFrame(keepPlace) {
   const place = keepPlace && typeof keepPlace === 'object' ? keepPlace : keepPlace && frame.contentWindow ? { y: frame.contentWindow.scrollY } : null;
   /* The draft is written into the page from inside the page's own window, so it keeps the page's address and its
      relative links and files resolve as they do on the site. */
-  html=html.replace('<head>',`<head><base href="${SITE+S.page}">`);
+  const base=(SITE+S.page).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');
+  html=html.replace('<head>',`<head><base href="${base}">`);
   const write = () => {
     const w = frame.contentWindow;
     frame.onload = () => {
