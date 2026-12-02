@@ -26,7 +26,7 @@ a { text-decoration-thickness: 1px; text-underline-offset: 3px; }
 .hd a, .hd summary { pointer-events: auto; }
 /* the lockup, its mark where the story's small mark stands; white over a plate, ink over the sheet */
 .hd-logo { position: relative; display: flex; align-items: center; flex: none; height: 42px; }   /* the bar is its pill's height, as the story's is; the mark may stand a hair taller */
-.hd-logo img { display: block; height: clamp(30px, 2.6vw, 38px); width: auto; max-width: none; }
+.hd-logo img { display: block; height: clamp(26px, 2.2vw, 32px); width: auto; max-width: none; }
 .hd-logo picture { display: block; transition: opacity .25s; }
 .hd-logo .on-ink { position: absolute; left: 0; top: 50%; translate: 0 -50%; opacity: 0; }
 /* once the page has moved under the bar the lettering tucks away and the mark stands alone, as in the story */

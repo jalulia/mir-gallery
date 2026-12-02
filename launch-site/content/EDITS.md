@@ -113,6 +113,8 @@ No words change. What changes in how they are set:
 | Where | What | Why |
 |---|---|---|
 | The whole story | Montserrat replaces Archivo. Headlines Medium, body Regular, emphasis SemiBold, labels SemiBold caps. | The brief, items 16 and 17. |
-| Park board, "In code." | Set as a caps label ("IN CODE.") in Montserrat SemiBold, not JetBrains Mono. | Decided December 1: the one mono use to change. The count, its source line, the chart and the sheet's digits stay mono. |
+| Park board, "In code." | Set as a caps label ("IN CODE.") in Montserrat SemiBold, not JetBrains Mono. | Decided December 1. |
+| Receipts frame, the percentages | The count (98.1%), the bars' values and the scale are Montserrat Medium. The source line under "We have receipts:", the bars' names and the sheet's digits stay JetBrains Mono. | Decided December 1. |
+| Sky lines (chrome) | Montserrat Bold, not Medium. | Decided December 1: chrome needs the weight. |
 | Labels between the discs, "Introducing" on the last frame | Caps, tracked. | Labels are SemiBold caps (item 17). |
-| The opener's lead, "Have you ever heard an AI say" | Smaller and Regular; the mark in the top bar is smaller on every page. | Review note: the top-left corner felt crowded and heavy. |
+| The opener's lead, "Have you ever heard an AI say" | Regular, about half its old size (at most 32px), and always clear of the bar; the mark in the top bar is 26 to 32px tall on every page (was 34 to 46). | Gaby's review note: the top-left corner felt crowded and heavy. |

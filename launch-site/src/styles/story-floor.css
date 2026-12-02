@@ -27,10 +27,10 @@
 /* ---------- until the ™ files arrive (MARK_ONLY in src/render/util.js) ----------
    Top left, the isotype stands in for the lettering, at the size of the mark the bar switches to on scroll.
    The last frame keeps the story's own lettering at its original size. */
-.hud-type.is-iso img { width: clamp(30px, 2.6vw, 38px); }
+.hud-type.is-iso img { width: clamp(26px, 2.2vw, 32px); }
 @media (max-width: 819px) { .hud-type.is-iso img { width: 34px; } }
 /* the lockup on arrival: its mark the size of the small mark the bar switches to, so the one becomes the other in place */
-.hud-type.is-lockup img { display: block; height: clamp(30px, 2.6vw, 38px); width: auto; max-width: none; }
+.hud-type.is-lockup img { display: block; height: clamp(26px, 2.2vw, 32px); width: auto; max-width: none; }
 .fin-word.is-source, :is(html:not(.js), .static) .read .word.is-source { width: min(84vw, 142vh); }
 .tall .fin-word.is-source { width: min(88vw, 760px); }
 
