@@ -49,6 +49,16 @@ select public.launch_seed_owner('<your address at impossibleoutcomes.co>', '<you
 3. Authentication → URL Configuration: add `https://jalulia.github.io/mir-gallery/launch-site/workroom/` (and the production address later) to the redirect list.
 4. Authentication → Hooks → Before User Created: choose the Postgres function `public.launch_hook_before_user_created`. If the hook is not offered on the plan, skip it: a trigger and row-level security already keep anyone outside the domain from reading or writing anything, and they see only the sign-in error.
 
+### Google Docs imports (same Google Cloud project as sign-in)
+
+Enable the **Google Docs API** (`docs.googleapis.com`) in the Cloud project that owns the Workroom's Google OAuth client. Add `https://www.googleapis.com/auth/documents.readonly` to that client's consent screen / Data Access configuration. Keep the existing Internal audience and redirect URL. This is read access; no Drive write scope, API key, service account or new Supabase secret is needed.
+
+Editors connect only when they choose to import a Google Docs link. The Workroom saves pending draft changes, requests this additional scope through the existing Google sign-in, and returns to the import preview. If Google's token has expired, it asks them to connect again. Tokens are used in the browser, sent only to Google's Docs API, and are never included in content, import-resume metadata, or activity logs. The import uses the text without unaccepted suggestions and does not modify the original document or its sharing settings.
+
+Check once with a company account: import a private Doc the editor can access, then try one they cannot access. The first should preview; the second should explain the access problem. If Workspace restricts app scopes, the Workspace admin may need to allow this scope. Upload file and Paste text work without enabling the Google Docs API.
+
+References checked 2026-12-01: [Google Docs get](https://developers.google.com/workspace/docs/api/reference/rest/v1/documents/get), [Google Docs scopes](https://developers.google.com/workspace/docs/api/auth), [Supabase provider tokens](https://supabase.com/docs/guides/auth/social-sign-in#provider-tokens). Supabase does not refresh Google provider tokens automatically.
+
 ## 3 · Functions and secrets (owner)
 
 ```bash

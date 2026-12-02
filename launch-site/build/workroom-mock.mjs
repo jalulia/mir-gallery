@@ -10,7 +10,7 @@ export async function mockTeam(context,role='owner') {
 function install(content,role) {
   const copy=x=>JSON.parse(JSON.stringify(x));
   const rows={editors:[{email:'editor@example.test',name:'Local test',role,active:true}],documents:Object.entries(content).filter(([id])=>!['figures','media','downloads'].includes(id)).map(([id,draft])=>({id,type:id.split('-')[0],title:({landing:'Landing and Floor',essays:'Field Notes',faq:'Questions',sheets:'Floor drawer: What you get, Field books',research:'Research','legal-privacy':'Privacy','legal-terms':'Terms',settings:'Settings'})[id]||draft.title,draft:copy(draft),draft_version:1,status:'draft'})),figures:copy(content.figures.figures),downloads:[],media:[],activity:[],events:[]};
-  window.__mock={calls:[],uploads:[],rows,published:false};
+  window.__mock={calls:[],uploads:[],rows,published:false,oauth:[],providerToken:null};
   const realFetch=window.fetch;
   window.fetch=(input,init)=>{
     const url=new URL(typeof input==='string'?input:input.url,location.href),id=url.pathname.match(/\/content\/([^/]+)\.json$/)?.[1];
@@ -29,7 +29,7 @@ function install(content,role) {
       return Promise.resolve({data:copy(this.one?selected[0]||null:selected),error:null}).then(resolve,reject);
     }catch(e){return Promise.reject(e).then(resolve,reject);}}
   }
-  const client={from:table=>new Query(table),rpc:async(name,body)=>({data:null,error:null}),auth:{getSession:async()=>({data:{session:{user:{email:'editor@example.test'}}}}),onAuthStateChange:()=>{},signOut:async()=>{},signInWithOAuth:async()=>({})},storage:{from:bucket=>({upload:async(path,file)=>{window.__mock.uploads.push({bucket,path,size:file.size});return {error:null};}})},functions:{invoke:async(name,{body})=>{
+  const client={from:table=>new Query(table),rpc:async(name,body)=>({data:null,error:null}),auth:{getSession:async()=>({data:{session:{user:{email:'editor@example.test'},provider_token:window.__mock.providerToken}}}),onAuthStateChange:()=>{},signOut:async()=>{},signInWithOAuth:async options=>{window.__mock.oauth.push(options);return {error:window.__mock.oauthError||null};}},storage:{from:bucket=>({upload:async(path,file)=>{window.__mock.uploads.push({bucket,path,size:file.size});return {error:null};}})},functions:{invoke:async(name,{body})=>{
     window.__mock.calls.push({name,body});
     if(name==='publish'){for(const id of body.document_ids){const doc=rows.documents.find(d=>d.id===id);content[id]=copy(doc.draft);doc.published_at=new Date().toISOString();doc.published_by='editor@example.test';}content.downloads={items:copy(rows.downloads.filter(d=>!d.archived))};content.figures={figures:copy(rows.figures)};window.__mock.published=true;return {data:{job_id:'local-only-job'},error:null};}
     if(name==='publish-status')return {data:{status:'live'},error:null};return {data:{},error:null};
