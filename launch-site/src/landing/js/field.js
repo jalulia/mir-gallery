@@ -128,6 +128,7 @@ void main(){ gl_Position = vec4(a, 0.0, 1.0); }`;
       if (G.slow >= 2) { G.slow = 0; B.k++; B.devW = B.devH = 0; fit(); }
     }
 
+    const HERO0 = new Float32Array([0, 0.01, 1]), ZERO3 = new Float32Array(3);
     const api = {
       gl,
       ready: false,
@@ -158,6 +159,10 @@ void main(){ gl_Position = vec4(a, 0.0, 1.0); }`;
         /* IV's two board faces (unit 8), printed by main.js */
         tex(8, 1, 1, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4));
         if (U.uBoard) gl.uniform1i(U.uBoard, 8);
+        /* I's warp: five small fields of the title (units 9 to 13), drawn by main.js (heroFields) */
+        for (let u = 9; u <= 13; u++) tex(u, 1, 1, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([0, 0, 0, 255]));
+        if (U.uWEdge) { gl.uniform1i(U.uWEdge, 9); gl.uniform1i(U.uWBub, 10); gl.uniform1i(U.uWSx, 11); gl.uniform1i(U.uWSy, 12); }
+        if (U.uWRaw) gl.uniform1i(U.uWRaw, 13);
         gl.uniform3f(U.uFix, fix[0], fix[1], fix[2]);
         gl.uniform2f(U.uEyeC, logo.eyeC[0], logo.eyeC[1]);
         if (U.uEyeC2 && logo.eyeC2) gl.uniform2f(U.uEyeC2, logo.eyeC2[0], logo.eyeC2[1]);
@@ -181,6 +186,17 @@ void main(){ gl_Position = vec4(a, 0.0, 1.0); }`;
         gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, cv);
         gl.generateMipmap(gl.TEXTURE_2D);
         gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+      },
+      /* I's warp: the title's five fields (main.js heroFields): three canvases, two slope arrays */
+      heroFields(f) {
+        gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
+        gl.activeTexture(gl.TEXTURE9); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, f.E);
+        gl.activeTexture(gl.TEXTURE10); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, f.B);
+        gl.activeTexture(gl.TEXTURE11); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, f.gw, f.gh, 0, gl.RGBA, gl.UNSIGNED_BYTE, f.gx);
+        gl.activeTexture(gl.TEXTURE12); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, f.gw, f.gh, 0, gl.RGBA, gl.UNSIGNED_BYTE, f.gy);
+        gl.activeTexture(gl.TEXTURE13); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, f.R);
+        if (U.uWSr) { gl.uniform2f(U.uWSr, f.R.width, f.R.height); gl.uniform3fv(U.uWNR, f.nR); }
+        if (U.uWSz) { gl.uniform4f(U.uWSz, f.E.width, f.E.height, f.B.width, f.B.height); gl.uniform2f(U.uWSg, f.gw, f.gh); gl.uniform3fv(U.uWNE, f.nE); gl.uniform3fv(U.uWNB, f.nB); }
       },
       /* the headline mask: a canvas, drawn by main.js from the words themselves */
       plateMask(cv) {
@@ -233,6 +249,12 @@ void main(){ gl_Position = vec4(a, 0.0, 1.0); }`;
         if (U.uBd && P.bd) gl.uniform4fv(U.uBd, P.bd);
         if (U.uBdS && P.bdS) gl.uniform4fv(U.uBdS, P.bdS);
         if (U.uPlateR && P.plateR) { gl.uniform4fv(U.uPlateR, P.plateR); gl.uniform1f(U.uPlateA, P.plateA); }   /* the headline plate */
+        if (U.uHeroC) gl.uniform3fv(U.uHeroC, P.heroC || HERO0);
+        if (U.uWO) {
+          const w = P.warp;
+          if (!w) { gl.uniform3fv(U.uWO, ZERO3); gl.uniform3fv(U.uWOE, ZERO3); if (U.uWP) gl.uniform3fv(U.uWP, ZERO3); }
+          else { gl.uniform3fv(U.uWO, w.oB); gl.uniform3fv(U.uWOE, w.oE); if (U.uWP) gl.uniform3fv(U.uWP, w.oP); gl.uniform4fv(U.uWW, w.words); gl.uniform4fv(U.uWA, w.a); gl.uniform4fv(U.uWB, w.b); gl.uniform4fv(U.uWC, w.c); gl.uniform2fv(U.uWShift, w.shift); }
+        }
         if (U.uLineR && P.lineR) { gl.uniform4fv(U.uLineR, P.lineR); gl.uniform1f(U.uLineA, P.lineA); }   /* the sky's line that is up */
         gl.drawArrays(gl.TRIANGLES, 0, 3);
       },

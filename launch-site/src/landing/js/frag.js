@@ -1212,16 +1212,130 @@ vec3 heroBody(vec3 col, vec2 p, float pr, float gr, float w0, float it, float zs
   float r = max(0.285*it*exp(pr*5.2)*zs, 1e-4);
   return heroDraw(col, p, vec2(0.0, 0.01) + uM*0.012, r, S, pr, gr, w0, it, zs, 1.0);
 }
+/* ---------- I's warp (Julia's hero tool, V08): each line of the title is a bubble in the disc's light ----------
+   As a line opens it pushes the light out from behind itself, past the radius where the night is dark enough for
+   white type at the contrast she set, so the title stays white and readable; the rings it pushes squeeze into the
+   bubble's skin and bend, swirl and split around it. main.js draws the title into four small fields once per
+   layout (heroFields; units 9 to 12), each line in its own channel (r the lead, g "Remember", b "When?"): the
+   title grown by its margin, read tight (uWEdge) and wide (uWBub), and the set title's slope across and down
+   (uWSx, uWSy; 0.5 is flat). Each frame it sends how open each line is and where it stands. Scrolling on, the
+   letters leave and their impression stays in the light a while, rounding as it heals. */
+uniform sampler2D uWEdge, uWBub, uWSx, uWSy, uWRaw;
+uniform vec2 uWSr;       /* the set letters' field size (uWRaw, unit 13: the title as set, fine, for its print) */
+uniform vec3 uWNR;       /* each line's peak in it */
+uniform vec4 uWSz;       /* the edge field's size and the bubble field's, in texels */
+uniform vec2 uWSg;       /* the slope fields' size */
+uniform vec3 uWNE, uWNB; /* each line's peak in the edge and bubble fields */
+uniform vec4 uWW[3];     /* each line: center and half size, buffer px, y up */
+uniform vec3 uWO, uWOE;  /* each line's bubble, and its letter-scale bend, open 0 to 1 */
+uniform vec3 uWP;        /* each line's print: how strongly its letters stay in the plate as it thins, 0 to 1 */
+uniform vec4 uWA;        /* the parting radius (u, at the full intro), the leap's barrel, its reach (line sizes), its vortex (rad) */
+uniform vec4 uWB;        /* the glyph push (CSS px at 1440 wide), swirl (rad), drift, the drift's scale (CSS px at 1440 wide) */
+uniform vec4 uWC;        /* the color split, motion, speed, the disc's zoom */
+uniform vec2 uWShift;    /* the title's parallax, buffer px, y up */
+uniform vec3 uHeroC;     /* I's disc at rest: its center (u) and zoom */
+/* a smooth (B-spline) read of a small field in four taps, so its slope has no creases at any scale */
+vec4 wBsp(sampler2D t, vec2 uv, vec2 ts){
+  vec2 st = uv*ts - 0.5, i = floor(st), f = st - i, f2 = f*f, f3 = f2*f;
+  vec2 w0 = (1.0 - 3.0*f + 3.0*f2 - f3)/6.0, w1 = (4.0 - 6.0*f2 + 3.0*f3)/6.0, w2 = (1.0 + 3.0*f + 3.0*f2 - 3.0*f3)/6.0, w3 = f3/6.0;
+  vec2 s0 = w0 + w1, s1 = w2 + w3, t0 = (i - 0.5 + w1/s0)/ts, t1 = (i + 1.5 + w3/s1)/ts;
+  return s0.y*(s0.x*texture(t, t0) + s1.x*texture(t, vec2(t1.x, t0.y))) + s1.y*(s0.x*texture(t, vec2(t0.x, t1.y)) + s1.x*texture(t, t1));
+}
+/* the end of the tunnel, p(1 + k r^2) with its vortex, about one line, as far as that line is open */
+vec2 wLeap(vec2 q, vec4 W, float o, float k, float a){
+  if (W.z < 1.0 || o < 0.001) return q;
+  vec2 d = q - W.xy, rr = d/(W.zw*uWA.z);
+  float r2 = dot(rr, rr), f = exp(-0.5*r2)*o;
+  return W.xy + rot(a*f)*d*(1.0 + k*r2*f);
+}
+/* where the night is read for this pixel: along dir at radius rs from the disc's center c (u), red and blue at rs -/+ ks */
+struct HWarp { vec2 dir; float rs; float ks; float P; };
+HWarp heroWarp(vec2 p, vec2 c, float it){
+  HWarp h;
+  vec2 rel0 = p - c; float r0 = length(rel0);
+  h.dir = rel0/max(r0, 1e-5); h.rs = r0; h.ks = 0.0; h.P = 0.0;
+  if (max(max(max(uWO.x, uWO.y), uWO.z), max(max(max(uWOE.x, uWOE.y), uWOE.z), max(max(uWP.x, uWP.y), uWP.z))) < 0.001) return h;
+  vec2 fc = gl_FragCoord.xy, fs = fc - uWShift, uv = vec2(fs.x/uR.x, 1.0 - fs.y/uR.y);
+  float T = gT*uWC.z, m = uWC.y*sin(T*0.9), k1440 = uR.x/1440.0;
+  /* the leap lens; its vortex turns the other way here than in the tool, whose y runs down */
+  float k = uWA.y*(1.0 + 0.3*m), a = -(uWA.w + 0.5*m);
+  vec2 q = wLeap(wLeap(wLeap(fc, uWW[0], uWOE.x, k, a), uWW[1], uWOE.y, k, a), uWW[2], uWOE.z, k, a);
+  /* the glyph lens: the letters' own slope */
+  vec3 gx = wBsp(uWSx, uv, uWSg).rgb*2.0 - 1.0, gy = wBsp(uWSy, uv, uWSg).rgb*2.0 - 1.0;
+  q += vec2(dot(gx, uWOE), -dot(gy, uWOE))*uWB.x*k1440*(1.0 + 0.25*m);
+  /* the parting: the letters and their margin go first, the bubble around them heals after */
+  vec3 fe = wBsp(uWEdge, uv, uWSz.xy).rgb/uWNE, fb = wBsp(uWBub, uv, uWSz.zw).rgb/uWNB;
+  vec3 le = smoothstep(0.06, 0.5, fe);
+  if (max(max(uWP.x, uWP.y), uWP.z) > 0.001){ vec3 pp = smoothstep(0.25, 0.6, wBsp(uWRaw, uv, uWSr).rgb/uWNR)*uWP; h.P = max(pp.x, max(pp.y, pp.z)); }
+  vec3 bw = max(le*uWOE, smoothstep(0.04, 0.6, fb)*uWO);
+  float B = max(bw.x, max(bw.y, bw.z));
+  vec2 rel = (q - 0.5*uR)/uUnit - c;
+  float r = length(rel), R0 = max(uWA.x*it, 1e-4);
+  float dr = (max(r, R0) - r)*B, skin = 4.0*B*(1.0 - B);
+  /* the skin: swirl with depth, a slow drift along the edge, the color split */
+  vec2 np = fc/(uWB.w*k1440) + vec2(0.0, T*0.08);
+  float n1 = vn(np) + 0.5*vn(np*2.03 + 7.1), n2 = vn(np + 13.7) + 0.5*vn(np*2.03 + 3.3);
+  h.rs = r + dr + uWB.z*(n1/1.5 - 0.5)*skin*0.35*R0;
+  float an = (uWB.y + 0.4*m)*dr/R0 + uWB.z*(n2/1.5 - 0.5)*skin*1.2;
+  h.dir = rot(an)*(rel/max(r, 1e-5));
+  h.ks = uWC.x*(0.06*dr + 0.009*uWC.w*skin + 0.04*length(q - fc)/uUnit);
+  return h;
+}
+/* heroLight by radius d from the disc's center */
+float heroLightR(float d, float r, float zs){
+  float x = max(d - r, 0.0)/zs;
+  return 0.62*exp(-x/0.035) + (0.40*exp(-x/0.20) + 0.04*exp(-x/0.50))*heroRing(x);
+}
+/* heroNight, read where the warp says: the light and the swells at the bent point, red and blue split; the stars and
+   the pointer's warmth stay on the screen */
+vec3 heroNightW(vec2 p, HWarp hw, vec2 c, float r, float zs, float gr, float w0, float it, float fr){
+  vec2 pw = c + hw.dir*hw.rs;
+  float sw = 0.10*(fbm(pw*1.3 + vec2(0.0, gT*0.015)) - 0.50) + 0.05*exp(-length(p - uM)*2.6) + gr*0.02;
+  vec3 col;
+  if (hw.ks < 1e-6){
+    col = heat(heroLightR(hw.rs, r, zs)*it*(1.0 - smoothstep(fr - w0, fr + w0, hw.rs)) + sw);
+  } else {
+    vec3 rr = vec3(max(hw.rs - hw.ks, 0.0), hw.rs, hw.rs + hw.ks);
+    vec3 L = vec3(heroLightR(rr.x, r, zs), heroLightR(rr.y, r, zs), heroLightR(rr.z, r, zs))*it*(1.0 - smoothstep(fr - w0, fr + w0, rr));
+    col = vec3(heat(L.x + sw).r, heat(L.y + sw).g, heat(L.z + sw).b);
+  }
+  col += vec3(1.0)*stars(p, w0)*0.55*it;
+  return col;
+}
+/* heroDraw, read where the warp says: the echo rings by the bent radius, so they bend with the light, and the disc
+   at the bent point, so its rim gives way to the title too; the mark is never bent */
+vec3 heroDrawW(vec3 col, vec2 p, HWarp hw, vec2 c, float r, float S, float gr, float w0, float it, float zs, float K){
+  float d = max(hw.rs - r, 0.0)/S;
+  float ph = log(d + 0.045)*4.2 - gT*0.09;
+  float fw = 4.2/(d + 0.045)*(w0/S);
+  float line = (1.0 - smoothstep(0.0, fw*1.4, abs(fract(ph) - 0.5)))*(1.0 - smoothstep(0.2, 0.5, fw));
+  float lit = 0.3 + 0.7*exp(-length(p - uM)*1.6);
+  float reach = 1.0 - smoothstep(uFront - w0, uFront + w0, hw.rs);
+  col += heat(heroLightR(hw.rs, r, zs) + 0.30)*line*exp(-d*0.9)*smoothstep(0.0, 0.02, d)*lit*0.30*it*reach
+       *heroRing(max(hw.rs - r, 0.0)/zs);
+  if (K < 1.0) col = mix(PAPER*(1.0 - 0.02*fbm(p*2.2)), col, K);
+  vec4 o = orb(c + hw.dir*hw.rs, c, r, 7.0, 1.7, gr, w0);
+  col = mix(col, o.rgb, o.a);
+  vec4 m = mark((p - c)/S, min(w0/S, 0.03), PAPER, INK, blinkT());
+  float ma = it*K;
+  col = mix(col, PAPER, m.a*smoothstep(0.0, 0.55, ma));
+  col = mix(col, m.rgb, m.a*smoothstep(0.45, 1.0, ma));
+  return col;
+}
 /* I to II: the disc stays. As the scroll carries I it takes its place and size as the first of II's discs (uOrb[0],
    set by main.js), while the night and the mark leave as a plate thinning to the bare stock: on the sheet's screen
    (PL-154's lattice), each dot of the plate shrinks and drops out at its own moment (a fixed blue-noise threshold,
-   so the plate thins evenly), read at its center, the ones against the disc last. At the end of I the frame is II's
-   first */
+   so the plate thins evenly), read at its center, the ones against the disc last. Where the warp has moved the
+   light, the dots read the moved radius; and inside the title's letters, as they stood, they drop out sooner, so the title prints once more as bare stock in the thinning plate, the first of II's sheet. At
+   the end of I the frame is II's first */
 vec3 sHero(vec2 p, float pr, float gr, float w0){
   float it = uIntro*uIntro*(3.0 - 2.0*uIntro);
   float mv = smoothstep(0.12, 0.85, pr), f = smoothstep(0.20, 0.90, pr);
-  vec2 c = mix(vec2(0.0, 0.01) + uM*0.012, uOrb[0].xy, mv);
-  float r = max(mix(0.285*it, uOrb[0].z, mv), 1e-4);
+  vec2 c = mix(uHeroC.xy + uM*0.012, uOrb[0].xy, mv);
+  float r = max(mix(0.285*uHeroC.z*it, uOrb[0].z, mv), 1e-4);
+  float zs = uHeroC.z;
+  HWarp hw = heroWarp(p, c, it);
+  float bend = hw.rs - length(p - c);
   float K = 1.0;
   if (f > 0.0){
     K = 0.0;
@@ -1230,13 +1344,13 @@ vec3 sHero(vec2 p, float pr, float gr, float w0){
     for (int k = 0; k < 9; k++){
       vec2 id = i0 + vec2(float(k % 3) - 1.0, float(k / 3) - 1.0);
       vec2 cq = p + ((id + 0.5)*cell - o - 0.5)*w0;
-      float T = (1.0 - f)*(1.15 + 0.55*exp(-2.2*max(length(cq - c) - r, 0.0)/CS_F));
+      float T = (1.0 - f)*(1.15 + 0.55*exp(-2.2*max(length(cq - c) + bend - r, 0.0)/CS_F))*(1.0 - 0.6*hw.P);
       float g = clamp((T - 0.8*bn(id + 23.0))/0.35, 0.0, 1.0);
       if (g > 0.0 && plOpen(o, id, g, cell)){ K = 1.0; break; }
     }
   }
-  vec3 col = K > 0.0 ? heroNight(p, c, r, 1.0, gr, w0, it, 0.0, uFront) : vec3(0.0);
-  col = heroDraw(col, p, c, r, r*0.36/0.285, 0.0, gr, w0, it, 1.0, K);
+  vec3 col = K > 0.0 ? heroNightW(p, hw, c, r, zs, gr, w0, it, uFront) : vec3(0.0);
+  col = heroDrawW(col, p, hw, c, r, r*0.36/0.285, gr, w0, it, zs, K);
   /* the bare stock is the sheet, and carries its grain */
   return grainPass(col, GRAIN_SHEET*f);
 }

@@ -1,6 +1,6 @@
 {
  "source": "Mindgut · Remember When · RB-V02 preview 7",
- "edited": "December 2026, the story in Montserrat (LANDING_CHANGES in src/render/landing.js): js/chrome.js, js/frag.js, js/main.js, styles.css changed; assets/fonts/montserrat-latin-wght-normal.woff2 added. assets/fonts/Archivo.woff2 stays as delivered and is no longer loaded.",
+ "edited": "December 2026, the story in Montserrat (LANDING_CHANGES in src/render/landing.js): js/chrome.js, js/frag.js, js/main.js, styles.css changed; assets/fonts/montserrat-latin-wght-normal.woff2 added. assets/fonts/Archivo.woff2 stays as delivered and is no longer loaded. Then the hero warp (Julia's hero tool, V08): js/field.js, js/frag.js, js/main.js changed.",
  "count": 48,
  "files": {
   "assets/everyday-rocketcar-1000.webp": "62b5a83e3392603c9cc51d4cc03d26adeaff60b9018dc855abfc3e3cbe5c9aba",
@@ -44,9 +44,9 @@
   "index.html": "69dbe92ef4d80ae864e9521a99ced8a5a238a2d442f18fa6a6766a0e28b1bf45",
   "js/btn.js": "df5b9dd4d4e479df896d896a830927b2a21802452a143714353805ee03b7a065",
   "js/chrome.js": "14e5988ef6e343777fe20462b5e8fabd7a3a19c2329213e9232c0f58477d92c9",
-  "js/field.js": "896132cff677413d81254f78467cc9accb896d6a286f5650839f61150ce591da",
-  "js/frag.js": "570636b181fb3a62a37b1cc92a305246804941d1db95ba9068211f5a9b58ff31",
-  "js/main.js": "813b1bbf193ccb2e23b1e2485e7cc09e33eb6b828dd6ebc2b26f5999d58847ce",
+  "js/field.js": "5b40e84b5c35d7b7ac6f8d35ef57bb30d2867c292279bae0879c5741bf94d5e2",
+  "js/frag.js": "32619abdb3769ea69c4bd3b47d98ef74f97156a083d889400aa321a71f242a3d",
+  "js/main.js": "fae6ca1d80812e0457d76d00aa9268fc412ff1d25169c1e43aeb6f4dadfd57bf",
   "js/ramps.js": "4aa47a5f4be1e57e9893348464c6847ea5ef16f5e2347a3aaa2b62a1a99dcbc9",
   "js/sdf.js": "ed2f6363ed5fa2d86eed1742cedde60a19f273431d8580888d35716b2de41efb",
   "js/sprites.js": "95bd34127a1bae53e5f49b27e3b7ba8804a3f021a478f9ed8604095c6d7a509e",

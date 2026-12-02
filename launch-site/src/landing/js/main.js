@@ -512,6 +512,7 @@
     root.classList.toggle('tall', tall);
     /* twice: the words' heights under the threes depend on the width the first pass gives them */
     layTall(); setDuo(); layTall(); setDuo();
+    layHero();
     layStats();
     layBoards();
     measure();
@@ -883,8 +884,8 @@
     const it = introNow * introNow * (3 - 2 * introNow), pr = P.scene > 0 ? 1 : P.p;
     /* the disc goes to its place as II's first (sHero in frag.js) */
     const to = keyTriads(1, 0), mv = ss(0.12, 0.85, pr);
-    const cx = W / 2 + lerp(mxNow * 0.012, to[0], mv) * U, cy = H / 2 - lerp(0.01 + myNow * 0.012, to[1], mv) * U;
-    const rd = lerp(0.285 * it, to[2], mv);
+    const cx = W / 2 + lerp(heroC[0] + mxNow * 0.012, to[0], mv) * U, cy = H / 2 - lerp(heroC[1] + myNow * 0.012, to[1], mv) * U;
+    const rd = lerp(0.285 * heroC[2] * it, to[2], mv);
     /* the ink reaches past the rim over the hot band of the disc's light (heroLight in frag.js: orange, yellow, lime,
        teal), where white would not read; white takes over where it has cooled to cobalt, 0.075 U out (both at 3:1 or
        more for type this large, with the night's swells) */
@@ -893,11 +894,129 @@
     const ma = Math.round(10 * it * (1 - ss(0.20, 0.90, pr)));
     const st = heroK.parentNode.style;
     st.setProperty('--dx', cx.toFixed(1) + 'px'); st.setProperty('--dy', cy.toFixed(1) + 'px');
-    st.setProperty('--dr', Math.max(0, r).toFixed(1) + 'px');
+    /* with the warp the light is pushed out from behind the title, so it stays white all over: no ink copy */
+    st.setProperty('--dr', WARP ? '0px' : Math.max(0, r).toFixed(1) + 'px');
     st.setProperty('--mw', sw.toFixed(1) + 'px'); st.setProperty('--mh', S.toFixed(1) + 'px');
     st.setProperty('--mx', (cx - sw / 2).toFixed(1) + 'px'); st.setProperty('--my', (cy - S / 2).toFixed(1) + 'px');
     if (ma !== silStep) { silStep = ma; st.setProperty('--sil', silUrls[ma]); }
   }
+
+  /* ---------- I: the opener as Julia set it, and its warp (her hero tool, V08 "Tuned") ----------
+     The title and the disc are placed as she set them at 1440 x 900, 820 x 1180 and 390 x 844; between those the
+     opener follows the window's shape. Each line: how it holds (left, center or right) and where, its top, as % of
+     the window, its size as % of the width, its weight, tracking and line-height, and (the lead on a phone) its
+     width; the lead centered on the disc. The disc: its center as % of the window, and its zoom Z (radius 0.285 Z, mark 0.36 Z, the light's depth
+     scale Z, all in U). ?warp=0 shows the opener as it was. */
+  const WARP = !/[?&]warp=0/.test(location.search);
+  const HERO_SET = [
+    { a: 390 / 844, lead: ['center', 50, 141 / 8.44, 21.1 / 3.9, 700, -0.01, 1.15, 218 / 3.9], w1: ['left', 20 / 3.9, 270 / 8.44, 47 / 3.9, 600, -0.045, 0.92, 0], w2: ['right', 20 / 3.9, 632 / 8.44, 64 / 3.9, 700, -0.045, 0.92, 0], disc: [50, 476 / 8.44, 1.841] },
+    { a: 820 / 1180, lead: ['center', 50, 186 / 11.8, 29.1 / 8.2, 700, -0.01, 1.15, 0], w1: ['left', 48 / 8.2, 304 / 11.8, 116 / 8.2, 600, -0.045, 0.92, 0], w2: ['right', 48 / 8.2, 886 / 11.8, 139 / 8.2, 700, -0.045, 0.92, 0], disc: [50, 648 / 11.8, 1.099] },
+    { a: 1440 / 900, lead: ['center', 740 / 14.4, 165 / 9, 37 / 14.4, 700, -0.01, 1.15, 0], w1: ['left', 72 / 14.4, 324 / 9, 100 / 14.4, 600, -0.045, 0.92, 0], w2: ['right', 72 / 14.4, 653 / 9, 120 / 14.4, 700, -0.045, 0.92, 0], disc: [740 / 14.4, 540 / 9, 0.99] },
+  ];
+  const heroC = [0, 0.01, 1];
+  function layHero() {
+    if (!WARP) return;
+    const a = W / H, S = HERO_SET;
+    let i = 0; while (i < S.length - 2 && a > S[i + 1].a) i++;
+    const t = clamp((a - S[i].a) / (S[i + 1].a - S[i].a));
+    const at = (k) => S[i][k].map((v, j) => (typeof v !== 'number' ? (t < 0.5 ? v : S[i + 1][k][j]) : (j === 7 && (!v || !S[i + 1][k][j])) ? (t < 0.5 ? v : S[i + 1][k][j]) : lerp(v, S[i + 1][k][j], t)));
+    const put = (el, [hold, x, top, fs, wt, tr, lh, w]) => {
+      if (!el) return;
+      const st = el.style, px = (v) => v.toFixed(1) + 'px';
+      st.top = px(top * H / 100); st.bottom = 'auto'; st.fontSize = (fs * W / 100).toFixed(2) + 'px';
+      st.fontWeight = wt; st.fontStretch = '100%'; st.letterSpacing = tr + 'em'; st.lineHeight = lh;
+      st.width = w ? px(w * W / 100) : ''; st.whiteSpace = w ? 'normal' : 'nowrap';
+      st.left = hold === 'right' ? 'auto' : px(x * W / 100); st.right = hold === 'right' ? px(x * W / 100) : 'auto';
+      st.translate = hold === 'center' ? '-50% 0' : 'none'; st.textAlign = hold === 'center' ? 'center' : 'left';
+    };
+    put($('.hero-lead'), at('lead'));
+    $$('.hero-title').forEach((h) => { put(h.querySelector('.w1'), at('w1')); put(h.querySelector('.w2'), at('w2')); });
+    const d = at('disc');
+    heroC[0] = (d[0] * W / 100 - W / 2) / U; heroC[1] = -(d[1] * H / 100 - H / 2) / U; heroC[2] = d[2];
+    hw.dirty = true;
+  }
+
+  /* the warp's settings; px are CSS px at 1440 wide */
+  const HW = { contrast: 10, reach: 1, margin: 0.13, edge: 12, bubble: 82, leap: -0.55, leapR: 0.62, vortex: 1.2, push: 150, lensScale: 46, swirl: 2.2, drift: 1.5, driftScale: 130, split: 1.6, motion: 1, speed: 1.1 };
+  /* when each line leaves (as I's share; the lead first, then the letters of "Remember", then "When?", as their planes'
+     holds have them): its letters and their margin let the light back over the next 0.2; its bubble, the title's
+     impression in the light, heals from 0.1 to 0.6 after */
+  const HW_OUT = [0.06, 0.10, 0.12];
+  const hw = { dirty: true, up: false, f: null, boxes: [null, null, null], xd: 0 };
+  const HW_RM = matchMedia('(prefers-reduced-motion: reduce)');
+  /* frag.js heat() and heroLight(), to find where the light past the rim falls to a quarter of the luminance white
+     type allows at the contrast ratio: the parting radius is that far out (in the depth scale), times reach */
+  const HTJ = [[0.043, 0.039, 0.071], [0.031, 0.075, 0.290], [0.110, 0.420, 1.000], [0.224, 0.902, 0.769], [0.714, 0.902, 0.329], [0.965, 0.937, 0.133], [1.000, 0.616, 0.180]], HTSJ = [0, 0.18, 0.40, 0.53, 0.66, 0.84, 1];
+  const heatJ = (t) => { t = clamp(t); for (let i = 1; i < 7; i++) if (t <= HTSJ[i]) { const k = (t - HTSJ[i - 1]) / (HTSJ[i] - HTSJ[i - 1]); return HTJ[i].map((c, j) => lerp(HTJ[i - 1][j], c, k)); } return HTJ[6]; };
+  const lightJ = (x) => 0.62 * Math.exp(-x / 0.035) + (0.40 * Math.exp(-x / 0.20) + 0.04 * Math.exp(-x / 0.50)) * (1 - ss(0.24, 0.46, x));
+  const lumJ = (c) => 0.2126 * c[0] ** 2.2 + 0.7152 * c[1] ** 2.2 + 0.0722 * c[2] ** 2.2;
+  { const Lt = 1.05 / HW.contrast - 0.05; let x = 0; while (x < 0.6 && lumJ(heatJ(lightJ(x))) > Lt * 0.25) x += 0.002; hw.xd = x; }
+  const hwScaled = (src, w, h) => { const c = document.createElement('canvas'); c.width = Math.max(1, w); c.height = Math.max(1, h); const x = c.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(src, 0, 0, c.width, c.height); return c; };
+  /* a field at a scale (CSS px at 1440 wide): box-filtered by halving to 1440/scale texels across, with each channel's peak */
+  function hwShrink(src, scale) {
+    const tw = Math.max(3, Math.min(src.width, Math.round(1440 / scale)));
+    let cur = src; while (cur.width / 2 >= tw) cur = hwScaled(cur, Math.round(cur.width / 2), Math.round(cur.height / 2));
+    const out = hwScaled(cur, tw, Math.max(2, Math.round(src.height * tw / src.width)));
+    const d = out.getContext('2d').getImageData(0, 0, out.width, out.height).data, pk = [1, 1, 1];
+    for (let i = 0; i < d.length; i += 4) for (let c = 0; c < 3; c++) if (d[i + c] > pk[c]) pk[c] = d[i + c];
+    return { c: out, d, w: out.width, h: out.height, pk: pk.map((v) => v / 255) };
+  }
+  function hwBuild() {
+    const lines = [$('.hero-lead'), heroW.querySelector('.w1'), heroW.querySelector('.w2')];
+    if (lines.some((e) => !e)) return;
+    const q = 2, CH = ['#f00', '#0f0', '#00f'];
+    const mk = () => { const c = document.createElement('canvas'); c.width = Math.ceil(W / q); c.height = Math.ceil(H / q); const x = c.getContext('2d'); x.fillStyle = '#000'; x.fillRect(0, 0, c.width, c.height); x.globalCompositeOperation = 'lighter'; x.lineJoin = 'round'; x.scale(1 / q, 1 / q); return [c, x]; };
+    const [raw, rx] = mk(), [grown, gx] = mk();
+    /* measured where they rest: the planes' parallax and wipes taken off for the moment */
+    const pls = lines.flatMap((l) => [l, ...l.querySelectorAll('.pl')]), saved = pls.map((e) => [e.style.transform, e.style.clipPath]);
+    pls.forEach((e) => { e.style.transform = 'none'; e.style.clipPath = 'none'; });
+    const rg = document.createRange();
+    hw.boxes = lines.map((l, li) => {
+      const cs = getComputedStyle(l), fs = parseFloat(cs.fontSize);
+      rx.font = gx.font = `${cs.fontWeight} ${fs}px Montserrat`; rx.fillStyle = gx.fillStyle = gx.strokeStyle = CH[li]; gx.lineWidth = 2 * HW.margin * fs;
+      const asc = rx.measureText('H').fontBoundingBoxAscent || fs * 0.97;
+      const tw = document.createTreeWalker(l, NodeFilter.SHOW_TEXT);
+      let n, x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+      while ((n = tw.nextNode())) for (let i = 0; i < n.length; i++) {
+        if (/\s/.test(n.data[i])) continue;
+        rg.setStart(n, i); rg.setEnd(n, i + 1); const rc = rg.getClientRects()[0]; if (!rc) continue;
+        rx.fillText(n.data[i], rc.left, rc.top + asc); gx.fillText(n.data[i], rc.left, rc.top + asc); if (gx.lineWidth > 0) gx.strokeText(n.data[i], rc.left, rc.top + asc);
+        x0 = Math.min(x0, rc.left); y0 = Math.min(y0, rc.top); x1 = Math.max(x1, rc.right); y1 = Math.max(y1, rc.bottom);
+      }
+      return x1 > x0 ? [x0, y0, x1, y1] : null;
+    });
+    pls.forEach((e, i) => { e.style.transform = saved[i][0]; e.style.clipPath = saved[i][1]; });
+    const E = hwShrink(grown, HW.edge), B = hwShrink(grown, HW.bubble), G = hwShrink(raw, HW.lensScale), Rw = hwShrink(raw, 3);
+    /* the set title's slope, across and down, per line (0.5 is flat): made here once, not read four extra times a pixel */
+    const sx = new Uint8Array(G.w * G.h * 4), sy = new Uint8Array(G.w * G.h * 4);
+    const v = (x, y, c) => G.d[(Math.min(G.h - 1, Math.max(0, y)) * G.w + Math.min(G.w - 1, Math.max(0, x))) * 4 + c] / 255 / G.pk[c];
+    for (let y = 0; y < G.h; y++) for (let x = 0; x < G.w; x++) {
+      const i = (y * G.w + x) * 4;
+      for (let c = 0; c < 3; c++) { sx[i + c] = Math.round(127.5 + 127.5 * clamp(v(x + 1, y, c) - v(x - 1, y, c), -1, 1)); sy[i + c] = Math.round(127.5 + 127.5 * clamp(v(x, y + 1, c) - v(x, y - 1, c), -1, 1)); }
+      sx[i + 3] = sy[i + 3] = 255;
+    }
+    hw.f = { E: E.c, B: B.c, R: Rw.c, gx: sx, gy: sy, gw: G.w, gh: G.h, nE: E.pk, nB: B.pk, nR: Rw.pk };
+    hw.dirty = false; hw.up = false;
+  }
+  /* each frame: how open each line is, where it stands, and the settings */
+  function hwFrame(P) {
+    if (!WARP) return null;
+    if (hw.dirty && field && field.ready) hwBuild();
+    if (!hw.f || !field || !field.ready) return null;
+    if (!hw.up) { field.heroFields(hw.f); hw.up = true; }
+    const pr = P.scene > 0 ? 1 : P.p, it = intro * intro * (3 - 2 * intro);
+    const oE = HW_OUT.map((a) => it * (1 - ss(a, a + 0.2, pr))), oB = HW_OUT.map((a) => it * (1 - ss(a + 0.1, a + 0.6, pr)));
+    /* and its print: as its letters leave they stay in the thinning plate as bare stock, until the stock is everywhere */
+    const oP = HW_OUT.map((a) => ss(a + 0.04, a + 0.16, pr) * (1 - ss(0.55, 0.85, pr)));
+    if (Math.max(...oE, ...oB, ...oP) < 0.001) return null;
+    const r = dpr, tx = -mx * H * 0.022, ty = my * H * 0.022;   /* the title's parallax, as updatePlanes moves it */
+    const words = new Float32Array(12);
+    hw.boxes.forEach((b, i) => { if (b) words.set([((b[0] + b[2]) / 2 + tx) * r, (H - (b[1] + b[3]) / 2 - ty) * r, (b[2] - b[0]) / 2 * r, (b[3] - b[1]) / 2 * r], i * 4); });
+    const mo = HW_RM.matches ? 0 : HW.motion;
+    return { oE, oB, oP, words, shift: [tx * r, -ty * r], a: [(0.285 + hw.xd) * HW.reach * heroC[2], HW.leap, HW.leapR, HW.vortex], b: [HW.push, HW.swirl, HW.drift, HW.driftScale], c: [HW.split, mo, HW.speed, heroC[2]] };
+  }
+  if (WARP) root.classList.add('warp');
+  if (document.fonts) document.fonts.ready.then(() => { layHero(); hw.dirty = true; });
 
   /* ---------- a stipple under headline copy that sits on busy art ----------
      For each such headline (the park's and the cove's) its words are drawn once into a small canvas, in their own
@@ -1559,7 +1678,10 @@
     const e = endOf(s);
     const P = params(s);
     P.front = P.id === 'hero' ? frontOf() : 99;
-    printTitle(P.front);
+    /* with the warp the title is simply there; it is not printed by the light's front */
+    printTitle(WARP ? 99 : P.front);
+    P.heroC = heroC;
+    P.warp = hwFrame(P);
     const stop = e >= 0 ? ss(0.86, 0.985, e) : 0;
     if (!held) tEnd += dt * (1 - stop);
     P.fg = run ? 0 : 1 - ss(2.5, 6, sVel);
