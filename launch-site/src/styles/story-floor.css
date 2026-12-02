@@ -53,9 +53,13 @@
 
 /* ---------- over the Floor, the bar is the one the other pages carry ----------
    The lockup stands at the top left and the waitlist button stands flooded, as on Research and Field Notes, so
-   nothing in the bar moves from page to page. */
+   nothing in the bar moves from page to page. Once the Floor has moved under the bar the lettering tucks away. */
 body.at-floor .hud-id { --type: 1 !important; --mark: 0 !important; }
 body.at-floor .hud-type, body.at-floor .hud-id .hud-mark { transition: opacity .35s, transform .35s; }
+@media (min-width: 520px) {
+  .hud-type.is-lockup img { clip-path: inset(0 0 0 0); transition: clip-path .4s cubic-bezier(.2, .8, .2, 1); }
+  body.at-floor:not(.floor-top) .hud-type.is-lockup img { clip-path: inset(0 79.5% 0 0); }   /* the mark alone once the Floor has moved */
+}
 body.at-floor .hud-cta { color: var(--ink); }
 body.at-floor .hud-cta.sm canvas { clip-path: circle(150% at calc(100% - 21px) 50%); }
 body.at-floor .hud-cta .knob { transform: translateX(3px); }
@@ -76,6 +80,12 @@ body.at-floor .hud-cta .knob { transform: translateX(3px); }
 .skip-intro:focus-visible { outline: 2px solid var(--lime); outline-offset: 3px; box-shadow: 0 0 0 6px var(--ink); }
 body.at-floor .skip-intro { opacity: 0; visibility: hidden; }
 @media (pointer: coarse) { .skip-intro { height: 44px; } }
+/* on a phone the pill is a size smaller and sits lower, clear of a caption's last line; the area that takes a touch
+   stays 44px tall */
+@media (max-width: 519px) {
+  .skip-intro { height: 34px; padding: 0 12px; gap: 6px; font-size: 12.5px; bottom: calc(14px + env(safe-area-inset-bottom, 0px)); }
+  .skip-intro::before { content: ""; position: absolute; inset: -5px -4px; }
+}
 
 /* ---------- after the film ---------- */
 .after { position: relative; z-index: 6; --ft-font: var(--serif); margin-left: calc(-1 * var(--gl)); margin-right: calc(-1 * var(--gr)); }

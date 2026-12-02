@@ -26,9 +26,14 @@ a { text-decoration-thickness: 1px; text-underline-offset: 3px; }
 .hd a, .hd summary { pointer-events: auto; }
 /* the lockup, its mark where the story's small mark stands; white over a plate, ink over the sheet */
 .hd-logo { position: relative; display: flex; align-items: center; flex: none; height: 42px; }   /* the bar is its pill's height, as the story's is; the mark may stand a hair taller */
-.hd-logo img { display: block; height: clamp(34px, 3vw, 46px); width: auto; max-width: none; transition: opacity .25s; }
+.hd-logo img { display: block; height: clamp(34px, 3vw, 46px); width: auto; max-width: none; }
 .hd-logo picture { display: block; transition: opacity .25s; }
 .hd-logo .on-ink { position: absolute; left: 0; top: 50%; translate: 0 -50%; opacity: 0; }
+/* once the page has moved under the bar the lettering tucks away and the mark stands alone, as in the story */
+@media (min-width: 520px) {
+  .hd-logo img { clip-path: inset(0 0 0 0); transition: clip-path .4s var(--ez); }
+  .hd.is-down .hd-logo img { clip-path: inset(0 79.5% 0 0); }
+}
 .hd.over-ink .hd-logo .on-ink { opacity: 1; }
 .hd.over-ink .hd-logo .on-sheet { opacity: 0; }
 .hd-nav { margin-left: auto; margin-right: 8px; display: flex; align-items: center; gap: clamp(14px, 1.8vw, 26px); height: 42px; padding: 0 20px; border-radius: 999px; background: var(--bar-ink); color: var(--bar-white); font: 500 14.5px/1 var(--bar-font); letter-spacing: -.01em; box-shadow: inset 0 0 0 1px rgba(250, 250, 247, .16); }

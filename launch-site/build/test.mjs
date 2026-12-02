@@ -1,8 +1,9 @@
 /* Browser acceptance tests for the public site.
-   node test.mjs --base http://localhost:4173 [--only axe|nav|nojs|cookies]
+   node test.mjs --base http://localhost:4173 [--only axe|nav|pill|load|nojs|cookies]
    axe      0 serious or critical findings on every template at 390 / 820 / 1440 (A-12)
    nav      every nav item and Skip Intro reach their targets from every frame, in the same tab; /#floor loads the
             Floor without building or playing the story (A-17)
+   pill     on a phone, no line of the film's type sits under the Skip Intro pill
    nojs     every public page reads in full with JavaScript off (A-14)
    cookies  no page sets a cookie or writes to storage (A-19) */
 import { chromium } from 'playwright-core';
@@ -96,6 +97,37 @@ if (!ONLY || ONLY === 'nav') {
     const sTop = await sub.evaluate(() => Math.round(document.getElementById('floor').getBoundingClientRect().top));
     if (!sub.url().endsWith('/#floor') || Math.abs(sTop) > 2) miss(`research → What It Is: ${sub.url()}, Floor top at ${sTop}`);
     if (ok) pass('A-17', `@${w}: nav, Join Waitlist and Skip Intro reach their targets from ${SCENES.length} frames, same tab; /#floor lands on the Floor`);
+    await ctx.close();
+  }
+}
+
+if (!ONLY || ONLY === 'pill') {
+  /* on a phone, no line of the film's type sits under the Skip Intro pill, or within 4px of it, in any frame */
+  for (const [w, h] of [[390, 844], [360, 740]]) {
+    const ctx = await browser.newContext({ viewport: { width: w, height: h }, hasTouch: true, isMobile: true });
+    const page = await ctx.newPage();
+    await page.goto(BASE + '/', { waitUntil: 'load' }); await ready(page); await page.waitForTimeout(900);
+    const under = [];
+    for (const sc of ['hero:0', 'rel:+1.2', 'rel:+2.6', 'rel:+3.8', 'rel:+5.45', 'rel:+6.6', 'tunnel:0.3', 'land:0.30', 'eye:0.5', 'paper:+1.05', 'stats:0.62', 'cove:0.40', 'sky:0.34']) {
+      await page.evaluate((x) => { window.LI.jump(window.LI.at(x)); window.LI.set({ intro: 1, hold: true, settle: true }); }, sc); await page.waitForTimeout(400);
+      const hit = await page.evaluate(() => {
+        const pill = document.querySelector('.skip-intro').getBoundingClientRect(), out = [];
+        const tw = document.createTreeWalker(document.querySelector('main'), NodeFilter.SHOW_TEXT);
+        for (let n; (n = tw.nextNode());) {
+          if (!n.textContent.trim()) continue;
+          let o = 1; for (let e = n.parentElement; e && e !== document.body; e = e.parentElement) { const cs = getComputedStyle(e); o *= cs.visibility === 'hidden' ? 0 : +cs.opacity; }
+          if (o < 0.3) continue;
+          const r = document.createRange(); r.selectNodeContents(n);
+          for (const q of r.getClientRects()) if (q.width > 2 && q.right > pill.left - 4 && q.left < pill.right + 4 && q.bottom > pill.top - 4 && q.top < pill.bottom + 4) { out.push(n.textContent.trim().slice(0, 32)); break; }
+        }
+        return out;
+      });
+      if (hit.length) under.push(`${sc}: “${hit[0]}”`);
+    }
+    const tap = await page.evaluate(() => { const a = document.querySelector('.skip-intro'), r = a.getBoundingClientRect(), b = getComputedStyle(a, '::before'); return r.height + (b.content !== 'none' ? -2 * parseFloat(b.top) : 0); });
+    if (under.length) fail('pill', `@${w}: type under the Skip Intro pill at ${under.join('; ')}`);
+    else if (tap < 44) fail('pill', `@${w}: the pill takes a touch over only ${tap}px`);
+    else pass('pill', `@${w}: no type under the Skip Intro pill in 13 frames; it takes a touch over ${tap}px`);
     await ctx.close();
   }
 }

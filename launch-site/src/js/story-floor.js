@@ -60,6 +60,7 @@
   function watch() {
     var on = floor.getBoundingClientRect().top < innerHeight * 0.92;
     d.body.classList.toggle('at-floor', on);
+    d.body.classList.toggle('floor-top', on && floor.getBoundingClientRect().top > -24);   /* the lockup shows until the Floor moves under the bar */
     if (on && !seen) { seen = true; if (window.MG_TRACK) window.MG_TRACK('floor_or_nav'); }
   }
   /* going up from the Floor: the film is wanted */

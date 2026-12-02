@@ -17,3 +17,5 @@ To restore: copy `protect.mjs.orig` over `tools/protect.mjs`.
 The embossed bands (`assets/brand/emboss/`) are no longer shown on any page. The files stay where they are.
 
 To restore: move `thermal.js` back to `src/js/` and load it before `src/js/site.js`.
+
+| `launch-site/assets/brand/green-stock.jpg` | `green-stock.jpg` | The footer's stock is now painted at the screen's own pixels (`src/js/paper.js`); stretched across a wide screen the photograph went soft. Nothing loads this file. To restore: move it back and set it as `.back`'s background in `src/styles/footer.css`. |
