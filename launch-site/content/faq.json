@@ -4,6 +4,10 @@
     "seo": {
       "title": "Questions · Mindgut",
       "description": "Questions we hear most, answered."
+    },
+    "plate": {
+      "lead": "Questions we hear most,",
+      "rest": "answered."
     }
   },
   "groups": [

@@ -98,7 +98,7 @@ const store = {
       S.media = (await sb.from('media').select('*').eq('archived', false)).data || [];
       S.downloads = (await sb.from('downloads').select('*').eq('archived', false)).data || [];
     } else { S.figures = local.read('figures')?.figures || liveFigs; S.downloads = local.read('downloads')?.items || []; }
-    S.sources = { landing: await (await fetch(SITE + 'src/landing/index.html')).text(), main: await (await fetch(SITE + 'src/landing/js/main.js')).text(), isotype: await (await fetch(SITE + 'assets/brand/mindgut-isotype-positive.svg')).text() };
+    S.sources = { landing: await (await fetch(SITE + 'src/landing/index.html')).text(), main: await (await fetch(SITE + 'src/landing/js/main.js')).text(), field: await (await fetch(SITE + 'src/landing/js/field.js')).text(), isotype: await (await fetch(SITE + 'assets/brand/mindgut-isotype-positive.svg')).text() };
   },
   /* a save names the version it started from; if someone saved first, the database refuses it */
   async save(doc) {

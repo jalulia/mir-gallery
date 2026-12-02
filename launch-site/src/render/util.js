@@ -46,8 +46,23 @@ export function citation(f) {
 }
 
 /* A figure in running text or in a metric: its display string, with the citation on hover and focus. */
+/* A page that keeps endnotes (ctx.notes, a list) cites each source once: note() files the figure under its source
+   and answers that source's number. */
+export function note(ctx, key) {
+  const f = figure(ctx, key);
+  let i = ctx.notes.findIndex((n) => n.source === f.source);
+  if (i < 0) i = ctx.notes.push({ source: f.source, loc: [], at: '', pending: false }) - 1;
+  const n = ctx.notes[i];
+  for (const l of String(f.locator || '').split(/;\s*/)) if (l && !n.loc.includes(l)) n.loc.push(l);
+  if ((f.verified_at || '') > n.at) n.at = f.verified_at;
+  if (f.details_pending && f.details_pending.length) n.pending = true;
+  return i + 1;
+}
+export const noteText = (n) => `${n.source}, ${n.loc.join('; ')}.${n.at ? ` Confirmed ${longDate(n.at)}.` : ''}${n.pending ? ' Methods detail to follow.' : ''}`;
+
 export function figureRef(ctx, key) {
   const f = figure(ctx, key);
+  if (ctx.notes) { note(ctx, key); return `<span class="tnum" data-figure="${esc(key)}">${esc(f.display)}</span>`; }
   return `<span class="fig" tabindex="0" data-figure="${esc(key)}">${esc(f.display)}<span class="fig-cite" role="note">${esc(citation(f))}</span></span>`;
 }
 
@@ -70,11 +85,17 @@ export const ARROW = '<svg class="arr" viewBox="0 0 16 12" aria-hidden="true" fo
    Workroom show the isotype alone, and the story's last frame keeps its own lettering. When the ™ files replace the
    ones in staging-r/, point the paths below at them and set this to false. */
 export const MARK_ONLY = true;
+/* The top bar is the exception (Julia, 2026-12-01): it carries the mark and the lettering together, from Antares'
+   horizontal lockup with the viewBox narrowed so the ® falls outside it (the .nomark files). */
+export const BAR_LOCKUP = true;
 
 export const BRAND = {
   lockup: 'assets/brand/staging-r/mindgut-lockup-horizontal-positive.svg',
   lockupOnBlack: 'assets/brand/staging-r/mindgut-lockup-horizontal-on-black.svg',
   wordmarkWhite: 'assets/brand/staging-r/mindgut-wordmark-white.svg',
+  lockupNomark: 'assets/brand/mindgut-lockup-positive.nomark.svg',
+  lockupNomarkOnBlack: 'assets/brand/mindgut-lockup-on-black.nomark.svg',
+  lockupNomarkRatio: 10128 / 1962,
   isotype: 'assets/brand/mindgut-isotype-positive.svg',
   isotypeOnBlack: 'assets/brand/mindgut-isotype-on-black.svg',
   lockupRatio: 10423 / 1962,

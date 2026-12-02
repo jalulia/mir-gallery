@@ -42,5 +42,9 @@
   "labels": {
     "forthcoming": "Forthcoming",
     "read": "Read"
+  },
+  "plate": {
+    "lead": "The long essays and the technical papers",
+    "rest": "from the Mindgut lab."
   }
 }

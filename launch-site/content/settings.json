@@ -30,6 +30,8 @@
   "login_href": "https://mindgut.io/login",
   "contact_email": "hello@mindgut.io",
   "footer_attribution": "MINDGUT™ · An IMPØSSIBLE Company",
+  "footer_copyright": "© 2026 The Impøssible Outcomes Company",
+  "footer_car_alt": "The Mindgut mascot at the wheel of a lime rocket car with EVERYDAY along its side",
   "footer_legal": "© 2026 The Impøssible Outcomes Company. All rights reserved. Mindgut™ and Mir™ are trademarks of The Impøssible Outcomes Company. All third-party model, software, and benchmark names are trademarks of their respective owners; Mindgut is an independent architecture and is not affiliated with or endorsed by them.",
   "footer_links": [
     {
@@ -39,12 +41,12 @@
     {
       "label": "Privacy",
       "target": "privacy/"
+    },
+    {
+      "label": "Data Trust",
+      "target": "research/#trust"
     }
   ],
-  "footer_field": {
-    "caption": "Mindgut · the Helix",
-    "seed": 7
-  },
   "data_trust": {
     "label": "Data Trust",
     "points": [

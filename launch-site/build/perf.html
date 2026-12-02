@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Story page: main-thread check</title>
+<style>
+  body { margin: 0; font: 14px/1.5 ui-monospace, Menlo, monospace; background: #0B0B0B; color: #FBFBF7; }
+  #out { padding: 16px 20px; white-space: pre-wrap; }
+  iframe { display: block; width: 100vw; height: 100vh; border: 0; }
+  .ok { color: #C8E233; } .bad { color: #ff8a7a; }
+</style>
+</head>
+<body>
+<div id="out">Measuring the story page for 10 seconds at each address. Keep this window in front.</div>
+<!-- For any browser, Safari included (it has no long-task API and no automation without a setting):
+     loads the story page at / and at /#floor in a frame the size of this window, and for 10 seconds after each
+     load records every gap in the main thread (a 16 ms timer that comes back late) and every WebGL draw call, with
+     whether the Floor filled the screen when it was made. The frame shares this page's thread, so the timer here
+     sees what the story does there. Results show below and are sent to this server as a GET to /__perf. -->
+<script>
+(async function () {
+  var out = document.getElementById('out'), LIMIT = 200, SECONDS = 10, results = [];
+  /* ?base=<folder> measures another copy of the site; ?paths=a,b other addresses; ?watch reloads when build/.perf-run changes */
+  var Q = new URLSearchParams(location.search), BASE = Q.get('base') || '../', PATHS = (Q.get('paths') || ',#floor').split(',');
+  function run(path) {
+    return new Promise(function (done) {
+      var f = document.createElement('iframe'), gaps = [], slow = [], marks = [], draws = 0, covered = 0, patched = false, t0 = performance.now(), last = t0;
+      var vis = function () { marks.push((document.hidden ? 'HIDDEN' : 'shown') + '@' + Math.round(performance.now() - t0)); };
+      document.addEventListener('visibilitychange', vis);
+      if (document.hidden) vis();
+      var beat = setInterval(function () { var n = performance.now(), g = n - last - 16; if (g > 50) gaps.push(Math.round(g) + '@' + Math.round(last - t0)); last = n; }, 16);
+      /* the frame's WebGL is wrapped as soon as its document exists, before its scripts run */
+      var hook = setInterval(function () {
+        var w = f.contentWindow;
+        try {
+          if (!w || !w.document || w.location.href === 'about:blank' || w.__hooked) return;
+          w.__hooked = true; patched = true;
+          if (Q.has('cold')) w.MG_COLD = (1e-7 * (1 + Math.random())).toExponential(6);   /* the page's own warm-up worker is given the same constant */
+          var isCovered = function () { var fl = w.document.getElementById('floor'); return !!fl && fl.getBoundingClientRect().top <= 0; };
+          [w.WebGL2RenderingContext, w.WebGLRenderingContext].forEach(function (C) {
+            if (!C) return;
+            /* every call is timed: one that holds the thread for over 30 ms is named, with when it was made */
+            Object.getOwnPropertyNames(C.prototype).forEach(function (k) {
+              var d = Object.getOwnPropertyDescriptor(C.prototype, k);
+              if (!d || typeof d.value !== 'function') return;
+              var o = d.value, isDraw = k === 'drawArrays' || k === 'drawElements';
+              /* ?cold: the shader is changed by an amount no eye can see (a constant far below one 8-bit level), so the
+                 browser has never compiled this exact program and cannot answer from its cache: a first visit's cost */
+              if (k === 'shaderSource' && Q.has('cold')) { C.prototype[k] = function (sh, src) { return o.call(this, sh, String(src).replace(/O = vec4\(col, 1\.0\);\s*\}\s*$/, 'O = vec4(col + vec3(' + w.MG_COLD + '), 1.0);\n}\n')); }; return; }
+              C.prototype[k] = function () {
+                if (isDraw) { draws++; if (draws === 1) marks.push('first draw@' + Math.round(performance.now() - t0)); if (isCovered()) covered++; }
+                var a = performance.now(), r = o.apply(this, arguments), ms = performance.now() - a;
+                if (ms > 30) slow.push(k + (k === 'getParameter' || k === 'getProgramParameter' || k === 'getShaderParameter' || k === 'getExtension' ? '(' + arguments[arguments.length - 1] + ')' : '') + ' ' + Math.round(ms) + '@' + Math.round(a - t0));
+                return r;
+              };
+            });
+          });
+          var gc = w.HTMLCanvasElement.prototype.getContext;
+          w.HTMLCanvasElement.prototype.getContext = function (kind) { var a = performance.now(), r = gc.apply(this, arguments), ms = performance.now() - a; if (ms > 30) slow.push('getContext(' + kind + ') ' + Math.round(ms) + '@' + Math.round(a - t0)); return r; };
+          var seen = setInterval(function () { try { if (w.document.body && w.document.body.classList.contains('ready')) { marks.push('ready@' + Math.round(performance.now() - t0)); clearInterval(seen); } } catch (e) { clearInterval(seen); } }, 16);
+        } catch (e) { /* not ready */ }
+      }, 1);
+      document.body.insertBefore(f, out);
+      f.src = path;
+      setTimeout(function () {
+        clearInterval(beat); clearInterval(hook); document.removeEventListener('visibilitychange', vis);
+        var w = f.contentWindow, c = w.document.getElementById('gl'), fl = w.document.getElementById('floor');
+        var worst = gaps.reduce(function (m, g) { return Math.max(m, parseInt(g, 10)); }, 0);
+        var r = { path: path.replace(BASE, '/'), worst: worst, gaps: gaps.join(' ') || 'none', slow: slow.join(' | ') || 'none', marks: marks.join(' '), scrollY: Math.round(w.scrollY), warmed: w.LI && w.LI.warmed ? JSON.stringify(w.LI.warmed) : '', held: !!(w.LI && w.LI.held), cls: w.document.documentElement.className, draws: draws, covered: covered, hooked: patched, canvas: c ? c.width + 'x' + c.height : '', win: w.innerWidth + 'x' + w.innerHeight, dpr: window.devicePixelRatio, floorTop: fl ? Math.round(fl.getBoundingClientRect().top) : null, built: !!(w.LI && w.LI.jump), hidden: document.hidden || /HIDDEN/.test(marks.join(' ')) };
+        f.remove();
+        done(r);
+      }, SECONDS * 1000);
+    });
+  }
+  for (var p of PATHS) { results.push(await run(BASE + p)); await new Promise(function (r) { setTimeout(r, 500); }); }
+  var lines = [navigator.userAgent, ''];
+  results.forEach(function (r) {
+    var ok = r.worst <= LIMIT && r.covered === 0 && !r.hidden;
+    lines.push('<span class="' + (ok ? 'ok' : 'bad') + '">' + (ok ? 'PASS' : 'FAIL') + '</span>  ' + r.path + '   longest main-thread gap ' + r.worst + ' ms (limit ' + LIMIT + '); gaps over 50 ms: ' + r.gaps);
+    lines.push('      WebGL calls that held the thread over 30 ms: ' + r.slow + (r.marks ? '   [' + r.marks + ']' : ''));
+    lines.push('      WebGL draws ' + r.draws + ', of which ' + r.covered + ' while the Floor filled the screen; story canvas ' + r.canvas + ' in a ' + r.win + ' window at ' + r.dpr + 'x' + (r.path.indexOf('floor') > 0 ? '; Floor top at ' + r.floorTop + 'px, film ' + (r.built ? 'built' : 'not built') : '') + (r.hidden ? '; THE WINDOW WAS HIDDEN, run again in front' : ''));
+  });
+  out.innerHTML = lines.join('\n');
+  if (Q.has('watch')) { var tok = null; setInterval(function () { fetch('.perf-run?' + Date.now()).then(function (r) { return r.ok ? r.text() : ''; }).then(function (t) { if (tok === null) tok = t; else if (t !== tok) { var u = t.trim(); if (/^[?]/.test(u)) location.search = u; else location.reload(); } }).catch(function () {}); }, 1500); }
+  try { fetch('/__perf?ua=' + encodeURIComponent(navigator.userAgent.replace(/^.*?(Version\/[\d.]+ Safari|Chrome\/[\d.]+|Firefox\/[\d.]+).*$/, '$1')) + '&q=' + encodeURIComponent(location.search) + '&r=' + encodeURIComponent(JSON.stringify(results))).catch(function () {}); } catch (e) { /* the numbers are on the page */ }
+})();
+</script>
+</body>
+</html>

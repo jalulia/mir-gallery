@@ -1,4 +1,4 @@
-/* Shared page behavior: menus, copy buttons, figure citations, row reveals, the footer field, the waitlist form and
+/* Shared page behavior: menus, copy buttons, figure citations, row reveals, the top bar's mark, the waitlist form and
    the three analytics events. Everything here is an enhancement: each page reads in full without it. */
 (function () {
   'use strict';
@@ -68,31 +68,11 @@
   /* a row's title becomes the next page's title where the browser can carry it across */
   $$('a.row').forEach(function (a) { a.addEventListener('click', function () { var t = a.querySelector('.row-t'); if (t) t.style.viewTransitionName = 'page-title'; }); });
 
-  /* ---------- the footer field ---------- */
-  var cv = d.querySelector('.ft-cv'), TH = window.MG_THERMAL;
-  if (cv && TH) {
-    var cb = d.querySelector('.ft-cb'), mk = d.querySelector('.ft-mk'), T = null, raf = 0, built = 0;
-    var build = function () {
-      var r = cv.getBoundingClientRect(); if (r.width < 40) return;
-      var dpr = Math.min(window.devicePixelRatio || 1, 2), W = Math.round(r.width * dpr), H = Math.round(r.height * dpr);
-      if (W === built) return;
-      built = W; cv.width = W; cv.height = H;
-      T = TH.field(W, H, +cv.dataset.seed || 7, Math.max(4.3, r.width / 96));
-      if (cb) TH.bar(cb);
-      draw();
-    };
-    var draw = function () {
-      raf = 0; if (!T) return;
-      var r = cv.getBoundingClientRect(), rev = RM ? 0 : Math.max(0, Math.min(1, 1 - r.top / innerHeight));
-      var ph = rev * .6;
-      TH.paint(cv, T, ph);
-      if (mk) mk.style.left = ((ph % 1) * 100).toFixed(2) + '%';
-    };
-    var near = function () { var r = cv.getBoundingClientRect(); return r.top < innerHeight * 2.5 && r.bottom > -innerHeight; };
-    var tick = function () { if (!near()) return; if (!T) build(); else if (!RM && !raf) raf = requestAnimationFrame(draw); };
-    addEventListener('scroll', tick, { passive: true });
-    addEventListener('resize', function () { clearTimeout(cv._t); cv._t = setTimeout(function () { if (near()) build(); }, 250); });
-    setTimeout(tick, 300);
+  /* ---------- the top bar's mark: white while a plate is under it, ink over the sheet ---------- */
+  var bar = d.querySelector('.hd'), plate = d.querySelector('.plate');
+  if (bar && plate) {
+    var over = function () { var b = bar.getBoundingClientRect(); bar.classList.toggle('over-ink', plate.getBoundingClientRect().bottom > b.top + b.height / 2); };
+    addEventListener('scroll', over, { passive: true }); addEventListener('resize', over); over();
   }
 
   /* ---------- the waitlist: name and email, sent to the endpoint in Settings; only a 2xx is a sign-up ---------- */

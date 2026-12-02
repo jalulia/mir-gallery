@@ -77,9 +77,21 @@
   },
   "downloads": [],
   "sections": {
+    "benchmark": "Benchmark",
+    "receipt": "Receipt",
     "whitepaper": "Whitepaper",
     "downloads": "Downloads",
     "kit": "Verification kit",
     "faq": "Benchmark questions"
+  },
+  "plate": {
+    "lead": "Mir on the LongMemEval benchmark:",
+    "rest": "the results, the protocol, and what it takes to check them."
+  },
+  "labels": {
+    "both": "Both splits",
+    "download": "Download",
+    "read": "Read",
+    "forthcoming": "Forthcoming"
   }
 }

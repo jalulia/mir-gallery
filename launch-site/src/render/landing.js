@@ -1,7 +1,7 @@
 /* The landing story. The source page (src/landing/index.html) is the template: each editable line is found by the
    exact markup it shipped with and set again from content, so shipped content gives the source page back, changed
    only where LANDING_CHANGES says. Pure: (source HTML, content, ctx) → HTML string. */
-import { esc, href, figure, citation, ARROW, BRAND, MARK_ONLY } from './util.js';
+import { esc, href, figure, citation, ARROW, BRAND, MARK_ONLY, BAR_LOCKUP } from './util.js';
 import { ADVANCE } from './story-metrics.js';
 import { blocks, faqItem } from './blocks.js';
 import { footer, navLinks } from './site.js';
@@ -11,13 +11,17 @@ export const LANDING_CHANGES = [
   'head: description, robots, favicon (the isotype), added stylesheet',
   'runtime files are read from src/landing/; js/main.js is the generated story/main.js',
   'top bar: the site nav beside the wordmark; the button reads the nav label and goes to the Floor form',
-  'the wordmark: until the ™ files arrive (MARK_ONLY in util.js), the top-left image is Antares’ isotype and the last frame keeps the story’s own lettering; then both are his white wordmark',
+  'the wordmark: the top-left image is Antares’ horizontal lockup in white with its viewBox narrowed so the ® falls outside it (BAR_LOCKUP in util.js); until the ™ files arrive (MARK_ONLY) the last frame keeps the story’s own lettering',
   'the one-field form on the last frame is replaced by the Floor’s two-field form',
   'the mark: the story’s character, the small mark at its top left and the mark among the discs are drawn from Antares’ isotype (story/logo.js, generated from assets/brand/mindgut-isotype-positive.svg)',
   'after the film: the Floor, the footer, and the Skip Intro pill',
   'head: the scroll track’s height is given in CSS from the first paint, so the Floor never stands at the top while the story loads',
   'the four counts and the chart link come from the Figures registry',
   'story/main.js: the address past the film is the Floor’s, and a Floor address opens on the last frame',
+  'story/main.js: the frame loop rests while the Floor covers the film or the tab is hidden; the mark’s fields are worked out in a worker; the page is ready when the program has linked',
+  'story/field.js (generated from js/field.js): the shader’s status is polled (KHR_parallel_shader_compile) instead of read at once; the buffer is at most 1.5 px to a CSS px; in Safari the program is first compiled and drawn in a worker (story/warm-worker.js)',
+  'the hero’s still stands behind the type when the film takes over 0.7 s to be ready (a first visit in Safari), and the film then comes in without its opening grow',
+  'the film’s scripts load through src/js/story-load.js: at once on the story’s own addresses, and on a Floor address only when the reader scrolls up or chooses Story',
 ];
 
 /* The text every field shipped with. An anchor is a target's markup set with these. */
@@ -327,7 +331,9 @@ export function landingPage(source, c, ctx) {
   const iso = MARK_ONLY ? ' is-iso' : '';
   /* the story's own lettering for the last frame; it carries no ® (the top-left lettering does, so that place takes the isotype) */
   const own = 'src="src/landing/assets/mindgut-wordmark.webp" alt="Mindgut" width="1766" height="218"';
-  html = once(html, '<span class="hud-type"><img src="assets/mindgut-type-white.webp" alt="Mindgut" width="1002" height="221">', `<span class="hud-type${iso}"><img ${wm(1002)}>`, 'the top-left wordmark');
+  /* top left on arrival: the lockup, white, without the ® (BAR_LOCKUP in util.js); the isotype alone where the bar is narrow */
+  const lock = `<picture><source media="(max-width: 519px)" srcset="${BRAND.isotypeOnBlack}" width="${Math.round(46 * BRAND.isotypeRatio)}" height="46"><img src="${BRAND.lockupNomarkOnBlack}" alt="Mindgut" width="${Math.round(46 * BRAND.lockupNomarkRatio)}" height="46"></picture>`;
+  html = once(html, '<span class="hud-type"><img src="assets/mindgut-type-white.webp" alt="Mindgut" width="1002" height="221">', BAR_LOCKUP ? `<span class="hud-type is-lockup">${lock}` : `<span class="hud-type${iso}"><img ${wm(1002)}>`, 'the top-left wordmark');
   html = once(html, '<img class="word" src="assets/mindgut-wordmark.webp" alt="Mindgut" width="1766" height="218" loading="lazy">', MARK_ONLY ? `<img class="word is-source" ${own} loading="lazy">` : `<img class="word" ${wm(1766)} loading="lazy">`, 'the reading copy’s wordmark');
   html = once(html, '<img class="fin-word" src="assets/mindgut-wordmark.webp" alt="Mindgut" width="1766" height="218">', MARK_ONLY ? `<img class="fin-word is-source" ${own}>` : `<img class="fin-word" ${wm(1766)}>`, 'the last frame’s wordmark');
 
@@ -341,6 +347,15 @@ export function landingPage(source, c, ctx) {
   html = html.replace(/<script src="(assets\/logo\.js|js\/(?:ramps|sdf|sprites|frag|field|chrome|btn)\.js)"><\/script>/g, '<script src="src/landing/$1"></script>');
   html = once(html, '<script src="js/main.js"></script>', '<script src="story/main.js"></script>', 'the main script');
   if (ctx.storyMark) html = once(html, '<script src="src/landing/assets/logo.js"></script>', '<script src="story/logo.js"></script>', 'the mark’s script');
+  if (ctx.storyField) html = once(html, '<script src="src/landing/js/field.js"></script>', '<script src="story/field.js"></script>', 'the field’s script');
+  /* the film's scripts are handed to a loader: on a Floor address they wait until the reader goes up to the film */
+  {
+    const tags = [...html.matchAll(/<script src="((?:story|src\/landing)\/[^"]+)"><\/script>\n/g)].filter((m) => !m[1].endsWith('/btn.js'));
+    if (tags.length !== 8) throw new Error(`Landing source: expected the film’s 8 scripts, found ${tags.length}.`);
+    const first = tags[0].index, last = tags[tags.length - 1];
+    if (html.slice(first, last.index + last[0].length) !== tags.map((m) => m[0]).join('')) throw new Error('Landing source: the film’s scripts are not in one run.');
+    html = html.slice(0, first) + `<script src="src/js/story-load.js" data-files="${tags.map((m) => m[1]).join(' ')}" data-worker="story/logo-worker.js"${ctx.storyField ? ' data-warm="story/warm-worker.js"' : ''}></script>\n` + html.slice(last.index + last[0].length);
+  }
   if (/(?:src|href)="(?:assets|js)\//.test(html.replace(/="assets\/brand\//g, '="brand/'))) throw new Error('Landing source: a runtime path was left unprefixed.');
 
   /* after the film */
@@ -354,7 +369,6 @@ ${footer(ctx)}
 </div>${skip}`, 'the scroll track');
   html = once(html, '<script src="src/landing/js/btn.js"></script>', `<script src="src/landing/js/btn.js"></script>
 <script>window.MG_SITE = ${JSON.stringify(cfg).replace(/</g, '\\u003c')};</script>
-<script src="src/js/thermal.js" defer></script>
 <script src="src/js/site.js" defer></script>
 <script src="src/js/story-floor.js" defer></script>`, 'the button script');
   return html;
@@ -367,6 +381,165 @@ export function storyScreens(main) {
   const lens = [...scenes[1].matchAll(/len: (STAGE\.len|[\d.]+)/g)].map((m) => (m[1] === 'STAGE.len' ? +stage[1] : +m[1]));
   if (lens.length < 2 || lens.some((n) => !(n > 0))) throw new Error('Story script: the scenes’ lengths could not be read.');
   return lens.reduce((a, b) => a + b, 0);
+}
+
+/* js/field.js as the page runs it (story/field.js). Three changes, each for the reader's main thread:
+   the program's status is read when the browser says it has finished (KHR_parallel_shader_compile, polled a frame
+   at a time) instead of straight after compiling, which held the page for as long as the compile took; the buffer
+   is never more than 1.5 pixels to a CSS pixel; and load() waits for the program, then says when the field is ready. */
+export function storyField(source) {
+  let out = source;
+  out = once(out, `      gl.compileShader(s);
+      if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) {
+        console.error('shader compile failed:\\n' + gl.getShaderInfoLog(s));
+        return null;
+      }
+      return s;`, `      gl.compileShader(s);   /* its status is read with the program's, once the link has finished (finish, below) */
+      return s;`, 'the shader compile check');
+  /* the compile itself starts when the warm-up has finished (LI.warm, src/js/story-load.js): see start(), below */
+  out = once(out, `    const vs = compile(gl.VERTEX_SHADER, VERT), fs = compile(gl.FRAGMENT_SHADER, LI.FRAG);
+    if (!vs || !fs) return null;
+    const prog = gl.createProgram();
+    gl.attachShader(prog, vs); gl.attachShader(prog, fs);
+    gl.bindAttribLocation(prog, 0, 'a');
+`, `    let vs = null, fs = null;
+    const prog = gl.createProgram();
+    gl.bindAttribLocation(prog, 0, 'a');
+`, 'the compile');
+  out = once(out, `    gl.linkProgram(prog);
+    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) {
+      console.error('program link failed:\\n' + gl.getProgramInfoLog(prog));
+      return null;
+    }
+    gl.useProgram(prog);
+`, `    /* Asking for COMPILE_STATUS or LINK_STATUS makes the browser finish the work there and then, on the main thread.
+       Where it can compile off the thread it says when it is done; until then nothing here waits on it. Without the
+       extension the status is read as before, one task after this one. */
+    const par = gl.getExtension('KHR_parallel_shader_compile');
+    let linked = false;
+    const queued = [];
+    function finish() {
+      if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) {
+        console.error('program link failed:\\n' + gl.getProgramInfoLog(prog) + '\\n' + (gl.getShaderInfoLog(vs) || '') + '\\n' + (gl.getShaderInfoLog(fs) || ''));
+        api.failed = true;
+        if (api.onfail) api.onfail(new Error('program link failed')); else if (api.onlost) api.onlost();
+        return;
+      }
+      gl.useProgram(prog);
+      const n = gl.getProgramParameter(prog, gl.ACTIVE_UNIFORMS);
+      for (let i = 0; i < n; i++) {
+        const info = gl.getActiveUniform(prog, i);
+        U[info.name.replace(/\\[0\\]$/, '')] = gl.getUniformLocation(prog, info.name);
+      }
+      linked = true;
+      for (const f of queued.splice(0)) f();
+    }
+    function poll() {
+      if (gl.isContextLost()) return;
+      if (!par || gl.getProgramParameter(prog, par.COMPLETION_STATUS_KHR)) finish(); else requestAnimationFrame(poll);
+    }
+    /* Safari compiles on the calling thread whatever is asked of it, and builds the Metal pipeline at the first draw:
+       on a first visit that held the page for over five seconds. There the same program is first compiled and drawn
+       once in a worker (LI.warm); the system keeps the result, and this compile and the first draw then cost what a
+       return visit costs. Elsewhere LI.warm is already settled and this runs at once. */
+    function start() {
+      if (gl.isContextLost()) return;
+      vs = compile(gl.VERTEX_SHADER, VERT); fs = compile(gl.FRAGMENT_SHADER, LI.FRAG);
+      gl.attachShader(prog, vs); gl.attachShader(prog, fs);
+      gl.linkProgram(prog);
+      setTimeout(poll, 0);
+    }
+`, 'the program link check');
+  out = once(out, `    const U = {};
+    const n = gl.getProgramParameter(prog, gl.ACTIVE_UNIFORMS);
+    for (let i = 0; i < n; i++) {
+      const info = gl.getActiveUniform(prog, i);
+      U[info.name.replace(/\\[0\\]$/, '')] = gl.getUniformLocation(prog, info.name);
+    }
+`, `    const U = {};   /* filled by finish() */
+`, 'the uniform table');
+  /* the buffer: at most 1.5 px to a CSS px. Where whole device pixels would be more (a 2x screen at k = 1), the
+     buffer is 1.5 times the window and the browser scales it up */
+  out = once(out, `      const cw = Math.max(2, Math.ceil(dw / B.k)), ch = Math.max(2, Math.ceil(dh / B.k));`,
+    `      const lim = D / B.k > 1.5 + 1e-6;
+      const cw = lim ? Math.max(2, Math.round(B.cssW * 1.5)) : Math.max(2, Math.ceil(dw / B.k)), ch = lim ? Math.max(2, Math.round(B.cssH * 1.5)) : Math.max(2, Math.ceil(dh / B.k));`, 'the buffer size');
+  out = once(out, `      canvas.style.width = B.k > 1 ? (cw * B.k) / D + 'px' : '';
+      canvas.style.height = B.k > 1 ? (ch * B.k) / D + 'px' : '';
+      canvas.style.imageRendering = B.k > 1 ? 'pixelated' : '';
+      api.ratio = D / B.k;`, `      canvas.style.width = B.k > 1 && !lim ? (cw * B.k) / D + 'px' : '';
+      canvas.style.height = B.k > 1 && !lim ? (ch * B.k) / D + 'px' : '';
+      canvas.style.imageRendering = B.k > 1 && !lim ? 'pixelated' : '';
+      api.ratio = lim ? cw / B.cssW : D / B.k;`, 'the buffer ratio');
+  out = once(out, `      load(logo, ramps, fix, sprites) {
+`, `      load(logo, ramps, fix, sprites) {
+        if (!linked) { queued.push(() => api.load(logo, ramps, fix, sprites)); return; }
+`, 'the texture load');
+  out = once(out, `        api.ready = true;
+      },`, `        api.ready = true;
+        if (api.onready) api.onready();
+      },`, 'the ready flag');
+  out = once(out, `    return api;
+  };
+})();`, `    Promise.resolve(LI.warm).then(start, start);
+    return api;
+  };
+})();`, 'the wrapper’s end');
+  return out;
+}
+
+/* The warm-up (story/warm-worker.js): the film's program, compiled, linked and drawn once on a small canvas in a
+   worker, so the system's shader cache holds it before the page compiles it. Its vertex shader is read from
+   js/field.js; its fragment shader is js/frag.js itself. */
+export function storyWarm(fieldSource) {
+  const vert = fieldSource.match(/const VERT = `([\s\S]*?)`;/);
+  if (!vert) throw new Error('Story script: the vertex shader was not found.');
+  return `/* Generated. Compiles and draws the film's program once, off the page's thread (see story/field.js, start). */
+self.window = self;
+importScripts('../src/landing/js/frag.js');
+self.onmessage = function (e) {
+  var t0 = Date.now();
+  try {
+    /* build/perf.html's first-visit test passes a number: the same invisible constant it adds on the page, so that
+       neither compile can be answered from a cache */
+    var frag = e.data ? self.LI.FRAG.replace(/O = vec4\\(col, 1\\.0\\);\\s*\\}\\s*$/, 'O = vec4(col + vec3(' + e.data + '), 1.0);\\n}\\n') : self.LI.FRAG;
+    var gl = new OffscreenCanvas(64, 64).getContext('webgl2', { antialias: false, alpha: false, powerPreference: 'high-performance' });
+    if (!gl) throw new Error('no webgl2 in a worker');
+    var sh = function (type, src) { var s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); return s; };
+    var prog = gl.createProgram();
+    gl.bindAttribLocation(prog, 0, 'a');
+    gl.attachShader(prog, sh(gl.VERTEX_SHADER, ${JSON.stringify(vert[1])}));
+    gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, frag));
+    gl.linkProgram(prog);
+    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw new Error('link failed');
+    gl.useProgram(prog);
+    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+    gl.enableVertexAttribArray(0);
+    gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+    gl.viewport(0, 0, 64, 64);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+    gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4));   /* waits until the draw has really been made */
+    self.postMessage({ ok: true, ms: Date.now() - t0 });
+  } catch (e) { self.postMessage({ ok: false, error: String(e), ms: Date.now() - t0 }); }
+};
+`;
+}
+
+/* The mark's three distance fields take about half a second to work out. A worker does it where one can
+   (story/logo-worker.js); src/js/story-load.js falls back to the page's own thread where it cannot. */
+export function storyWorker(markPath) {
+  return `/* Generated. Works out the mark's fields (src/landing/js/sdf.js, LI.buildLogo) off the page's thread. */
+self.window = self;
+self.document = { createElement: function () { return new OffscreenCanvas(1, 1); } };
+importScripts(${JSON.stringify(markPath)}, '../src/landing/js/sdf.js');
+self.onmessage = function () {
+  try {
+    var L = self.LI.buildLogo(), bufs = [];
+    [L.tex, L.ftex, L.ntex].forEach(function (a) { if (a && a.buffer && bufs.indexOf(a.buffer) < 0) bufs.push(a.buffer); });
+    self.postMessage(L, bufs);
+  } catch (e) { self.postMessage({ error: String(e) }); }
+};
+`;
 }
 
 /* js/main.js, with the four counts set from the registry and the film told where the Floor begins. */
@@ -389,5 +562,66 @@ export function storyScript(source, c, ctx) {
   let out = source.slice(0, a) + '  ' + stats + '\n' + source.slice(b + '  };\n'.length);
   out = once(out, `    if (id === 'hero') id = '';\n`, `    if (id === 'hero') id = '';\n    /* past the film the address is the Floor's */\n    if (scrollY > (TOTAL + 0.5) * SH) { if (!/^#(floor|floor-form|how-it-works|q-)/.test(location.hash)) setHash('floor', true); return; }\n`, 'the address writer');
   out = once(out, `pg = h === 'join' ? { at: TOTAL } : pageOf[h];`, `pg = /^(floor|how-it-works|q-)/.test(h) ? { at: TOTAL } : pageOf[h];   /* the Floor's addresses open on the last frame */`, 'the arrival address');
+  /* built late, under a reader already at the Floor (src/js/story-load.js): take the place they are at, and no opening */
+  out = once(out, `    if (pg) { scrollTo(0, pg.at * SH); s = sR = prevS = lastT = pg.at; }`, `    if (LI.late) { s = sR = prevS = lastT = clamp(scrollY / SH, 0, TOTAL); intro = printT = 1; }
+    else if (pg) { scrollTo(0, pg.at * SH); s = sR = prevS = lastT = pg.at; }`, 'the arrival place');
+  /* the loop rests while the Floor covers the film or the tab is hidden */
+  out = once(out, `  function frame(now) {
+    if (mode === 'static') return;
+    requestAnimationFrame(frame);`, `  /* The film is drawn full-screen behind everything. Once the Floor has covered it, or the tab is hidden, a frame
+     drawn is a frame nobody sees: the loop stops there and starts again on the way back. */
+  const afterEl = document.querySelector('.after');
+  let resting = false;
+  const covered = () => document.hidden || (!!afterEl && afterEl.getBoundingClientRect().top <= 0);
+  function wake() { if (mode === 'static' || !resting || covered()) return; resting = false; last = performance.now(); requestAnimationFrame(frame); }
+  addEventListener('scroll', wake, { passive: true });
+  addEventListener('resize', wake);
+  document.addEventListener('visibilitychange', wake);
+  function frame(now) {
+    if (mode === 'static') return;
+    if (covered()) { resting = true; return; }
+    requestAnimationFrame(frame);`, 'the frame loop');
+  out = once(out, `  function render(P) {
+    if (!field || !field.ready) return;`, `  function render(P) {
+    if (!field || !field.ready) return;
+    if (afterEl && afterEl.getBoundingClientRect().top <= 0) return;   /* covered by the Floor */`, 'the draw');
+  /* the mark's fields off the thread, and ready when the program has linked */
+  out = once(out, `    setTimeout(() => {
+      try {
+        const t0 = performance.now();
+        const logo = LI.buildLogo();
+        const cs = logo.eyeR / 0.6;
+        field.load(logo, LI.buildRamps(), [logo.eyeC[0] / (1 - cs), logo.eyeC[1] / (1 - cs), cs], LI.buildSprites());
+        LI.logo = { eyeC: logo.eyeC, eyeR: logo.eyeR, cs, ms: Math.round(performance.now() - t0) };
+        setDigits();
+      } catch (err) {
+        console.error('field build failed', err);
+        enterStatic();
+      }
+      ready = true;
+      drawn = -1;
+      document.body.classList.add('ready');
+    }, 60);`, `    setTimeout(() => {
+      const t0 = performance.now();
+      let told = false;
+      /* where the hero's still has been standing in for a slow start (LI.held, story-load.js), the film comes in as
+         it stands there, without the opening it would otherwise grow from (the picture and the headline's print) */
+      const done = () => { if (told) return; told = true; if (LI.held) intro = printT = 1; ready = true; drawn = -1; document.body.classList.add('ready'); };
+      const fail = (err) => { console.error('field build failed', err); if (mode !== 'static') enterStatic(); done(); };
+      field.onfail = fail;
+      if (field.failed) { fail(new Error('program link failed')); return; }
+      const use = (logo) => {
+        const cs = logo.eyeR / 0.6;
+        let up = false;
+        /* the field is ready once its program has linked (story/field.js): the digits, the headline masks and the
+           boards' faces are set then, as they are when the faces load */
+        field.onready = () => { if (up) return; up = true; setDigits(); for (const q of plateOf) q.mask = null; plateUp = null; BOARD.cv = null; BOARD.up = false; done(); };
+        field.load(logo, LI.buildRamps(), [logo.eyeC[0] / (1 - cs), logo.eyeC[1] / (1 - cs), cs], LI.buildSprites());
+        LI.logo = { eyeC: logo.eyeC, eyeR: logo.eyeR, cs, ms: Math.round(performance.now() - t0) };
+        if (field.ready) field.onready();
+      };
+      /* the mark's fields: in a worker where there is one (src/js/story-load.js), on this thread where there is not */
+      (LI.logoOffThread ? LI.logoOffThread() : Promise.reject(new Error('no worker'))).catch(() => LI.buildLogo()).then(use).catch(fail);
+    }, 60);`, 'the field build');
   return out;
 }

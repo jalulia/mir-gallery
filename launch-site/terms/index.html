@@ -12,6 +12,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="../assets/brand/mindgut-isotype-positive.svg" type="image/svg+xml">
 <link rel="preload" href="../assets/fonts/montserrat-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../src/styles/proof.css">
 <link rel="stylesheet" href="../src/styles/site.css">
 <link rel="stylesheet" href="../src/styles/footer.css">
 <script>document.documentElement.classList.add('js');</script>
@@ -19,40 +20,33 @@
 <body class="p-legal">
 <a class="skip" href="#main">Skip to content</a>
 <header class="hd">
-  <a class="hd-logo is-iso" href="../"><img src="../assets/brand/mindgut-isotype-positive.svg" alt="Mindgut" width="34" height="33"></a>
+  <a class="hd-logo" href="../"><picture class="on-sheet"><source media="(max-width: 519px)" srcset="../assets/brand/mindgut-isotype-positive.svg" width="47" height="46"><img src="../assets/brand/mindgut-lockup-positive.nomark.svg" alt="Mindgut" width="237" height="46"></picture><picture class="on-ink" aria-hidden="true"><source media="(max-width: 519px)" srcset="../assets/brand/mindgut-isotype-on-black.svg" width="47" height="46"><img src="../assets/brand/mindgut-lockup-on-black.nomark.svg" alt="" width="237" height="46"></picture></a>
   <nav class="hd-nav" aria-label="Site"><a href="../#hero">Story</a><a href="../#floor">What It Is</a><a href="../research/">Research</a><a href="../essays/">Field Notes</a><a href="https://mindgut.io/login">Sign In</a></nav>
   <div class="hd-right">
     <details class="hd-menu"><summary><span>Menu</span></summary><nav aria-label="Site menu"><a href="../#hero">Story</a><a href="../#floor">What It Is</a><a href="../research/">Research</a><a href="../essays/">Field Notes</a><a href="https://mindgut.io/login">Sign In</a></nav></details>
-    <a class="btn sm" href="../#floor-form" data-ev="nav"><span>Join Waitlist</span><span class="knob"><svg class="arr" viewBox="0 0 16 12" aria-hidden="true" focusable="false"><path d="M1 6h13M9.5 1.5 14 6l-4.5 4.5"/></svg></span></a>
+    <a class="btn sm flood" href="../#floor-form" data-ev="nav"><span class="btn-l">Join Waitlist</span><span class="knob" aria-hidden="true"><svg class="arr" viewBox="0 0 16 12" aria-hidden="true" focusable="false"><path d="M1 6h13M9.5 1.5 14 6l-4.5 4.5"/></svg></span></a>
   </div>
 </header>
-<main id="main">
-<div class="wrap reader">
-  <h1 class="h1 rd-h">Private Beta Terms</h1>
-  <p class="rd-by">Updated December 1, 2026</p>
-  <article class="prose solo">
+<main id="main" class="bare">
+<section class="sec wrap doc">
+  <h1 class="display doc-title stop">Private Beta Terms</h1>
+  <div class="grid">
+    <dl class="doc-meta"><dt class="label">Updated</dt><dd>December 1, 2026</dd></dl>
+    <div class="doc-body">
 <p>© 2026 The Impøssible Outcomes Company. All rights reserved. Mindgut™ and Mir™ are trademarks of The Impøssible Outcomes Company. All third-party model, software, and benchmark names are trademarks of their respective owners; Mindgut is an independent architecture and is not affiliated with or endorsed by them.</p>
-  </article>
-</div>
-</main>
-<footer class="ft" id="footer">
-  <div class="ft-field">
-    <canvas class="ft-cv" data-seed="7" role="img" aria-label="A thermal field: the Helix."></canvas>
-    <div class="ft-bar" aria-hidden="true"><p class="lab">Mindgut · the Helix</p><canvas class="ft-cb"></canvas><div class="ft-ax"><span class="ft-mk"></span></div><div class="ft-tk"><span>0</span><span>.2</span><span>.4</span><span>.6</span><span>.8</span><span>1</span></div></div>
+    </div>
   </div>
-  <div class="ft-in">
-    <a class="ft-logo is-iso" href="../"><img src="../assets/brand/mindgut-isotype-on-black.svg" alt="Mindgut" width="44" height="43" loading="lazy"></a>
-    <nav class="ft-nav" aria-label="Footer"><a href="../terms/">Terms</a><a href="../privacy/">Privacy</a><a href="mailto:hello@mindgut.io">hello@mindgut.io</a></nav>
-    <details class="trust">
-      <summary><span>Data Trust</span></summary>
-      <ul><li>100% user ownership</li><li>Zero model training</li><li>$0 deterministic CPU indexing</li><li>Strict isolation with one-click export and delete</li></ul>
-    </details>
-    <p class="ft-att">MINDGUT™ · An IMPØSSIBLE Company</p>
-    <p class="ft-legal">© 2026 The Impøssible Outcomes Company. All rights reserved. Mindgut™ and Mir™ are trademarks of The Impøssible Outcomes Company. All third-party model, software, and benchmark names are trademarks of their respective owners; Mindgut is an independent architecture and is not affiliated with or endorsed by them.</p>
+</section>
+</main>
+<footer class="back" id="footer" aria-label="Site footer">
+  <div class="racecar"><img src="../src/landing/assets/everyday-rocketcar-1000.webp" srcset="../src/landing/assets/everyday-rocketcar-1000.webp 1000w, ../src/landing/assets/everyday-rocketcar-2000.webp 2000w" sizes="(max-width: 720px) 84vw, 34vw" alt="The Mindgut mascot at the wheel of a lime rocket car with EVERYDAY along its side" width="1000" height="374" loading="lazy"></div>
+  <div class="colophon">
+    <p>© 2026 The Impøssible Outcomes Company<br>MINDGUT™ · An IMPØSSIBLE Company</p>
+    <nav class="links" aria-label="Footer"><a href="../terms/">Terms</a><a href="../privacy/">Privacy</a><a href="../research/#trust">Data Trust</a><a href="mailto:hello@mindgut.io">hello@mindgut.io</a></nav>
   </div>
 </footer>
 <script>window.MG_SITE = {"waitlist":{"endpoint":"https://qrrqlvxpglqwzydhdyth.supabase.co/functions/v1/waitlist","method":"POST","json":true,"open":false},"analytics":"https://qrrqlvxpglqwzydhdyth.supabase.co/functions/v1/event","path":"terms/"};</script>
-<script src="../src/js/thermal.js" defer></script>
+<script src="../src/landing/js/btn.js" defer></script>
 <script src="../src/js/site.js" defer></script>
 </body>
 </html>

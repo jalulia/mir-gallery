@@ -29,7 +29,7 @@ export function load(dirs = [join(SITE, 'content'), OVERLAY].filter(Boolean)) {
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const { docs, hashes } = load();
   const { c, ctx } = assemble(docs);
-  const sources = { landing: readFileSync(join(SITE, 'src/landing/index.html'), 'utf8'), main: readFileSync(join(SITE, 'src/landing/js/main.js'), 'utf8'), isotype: readFileSync(join(SITE, 'assets/brand/mindgut-isotype-positive.svg'), 'utf8'), hashes };
+  const sources = { landing: readFileSync(join(SITE, 'src/landing/index.html'), 'utf8'), main: readFileSync(join(SITE, 'src/landing/js/main.js'), 'utf8'), field: readFileSync(join(SITE, 'src/landing/js/field.js'), 'utf8'), isotype: readFileSync(join(SITE, 'assets/brand/mindgut-isotype-positive.svg'), 'utf8'), hashes };
   const built = pages(c, ctx, sources);
   if (OUT !== SITE) {
     mkdirSync(OUT, { recursive: true });

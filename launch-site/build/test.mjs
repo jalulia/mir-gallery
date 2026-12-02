@@ -2,7 +2,7 @@
    node test.mjs --base http://localhost:4173 [--only axe|nav|nojs|cookies]
    axe      0 serious or critical findings on every template at 390 / 820 / 1440 (A-12)
    nav      every nav item and Skip Intro reach their targets from every frame, in the same tab; /#floor loads the
-            Floor without playing the story (A-17)
+            Floor without building or playing the story (A-17)
    nojs     every public page reads in full with JavaScript off (A-14)
    cookies  no page sets a cookie or writes to storage (A-19) */
 import { chromium } from 'playwright-core';
@@ -83,15 +83,16 @@ if (!ONLY || ONLY === 'nav') {
     /* a direct address: the Floor, with the film never having played a frame before it */
     const direct = await ctx.newPage();
     await direct.addInitScript(() => { window.__seen = []; const t = setInterval(() => { if (window.LI && document.body && document.body.dataset.scene) { const s = document.body.dataset.scene; if (window.__seen[window.__seen.length - 1] !== s) window.__seen.push(s); } }, 16); setTimeout(() => clearInterval(t), 6000); });
-    await direct.goto(BASE + '/#floor', { waitUntil: 'load' }); await ready(direct); await direct.waitForTimeout(1200);
-    const d = await direct.evaluate(() => ({ top: Math.round(document.getElementById('floor').getBoundingClientRect().top), seen: window.__seen }));
+    await direct.goto(BASE + '/#floor', { waitUntil: 'load' }); await direct.waitForTimeout(1500);
+    const d = await direct.evaluate(() => ({ top: Math.round(document.getElementById('floor').getBoundingClientRect().top), seen: window.__seen, built: !!(window.LI && window.LI.jump) }));
+    if (d.built) miss('/#floor: the film was built before the reader went up to it');
     if (Math.abs(d.top) > 2) miss(`/#floor: Floor top at ${d.top}`);
     if (d.seen.some((x) => x !== 'space')) miss(`/#floor: the film showed ${d.seen.join(' → ')} on the way`);
     /* from a site page, the nav reaches the Floor on the landing */
     const sub = await ctx.newPage();
     await sub.goto(BASE + '/research/', { waitUntil: 'load' });
     if (w < 820) await sub.click('.hd-menu summary');
-    await sub.click(`${w < 820 ? '.hd-menu nav' : '.hd-nav'} a:text-is("What It Is")`); await sub.waitForLoadState('load'); await ready(sub); await sub.waitForTimeout(900);
+    await sub.click(`${w < 820 ? '.hd-menu nav' : '.hd-nav'} a:text-is("What It Is")`); await sub.waitForLoadState('load'); await sub.waitForTimeout(1200);
     const sTop = await sub.evaluate(() => Math.round(document.getElementById('floor').getBoundingClientRect().top));
     if (!sub.url().endsWith('/#floor') || Math.abs(sTop) > 2) miss(`research → What It Is: ${sub.url()}, Floor top at ${sTop}`);
     if (ok) pass('A-17', `@${w}: nav, Join Waitlist and Skip Intro reach their targets from ${SCENES.length} frames, same tab; /#floor lands on the Floor`);
