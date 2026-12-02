@@ -11,7 +11,7 @@
   const LI = (window.LI = window.LI || {});
   const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
   const hex = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255);
-  const FACE = (px) => `700 ${px.toFixed(3)}px Montserrat`;   /* Bold: chrome needs the mass to carry its bevel (the rest of the story's display type is Medium) */
+  const FACE = (px) => `800 ${px.toFixed(3)}px Montserrat`;   /* ExtraBold: chrome needs the mass to carry its bevel (the rest of the story's display type is Medium) */
 
   /* what each line reflects, from the inks of its own scene */
   const ENV = {

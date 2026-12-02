@@ -25,7 +25,7 @@ export const LANDING_CHANGES = [
   'styles.css (edited in the source, December 2026): Montserrat in place of Archivo (--serif). Display and headlines Medium 500, body Regular 400, emphasis SemiBold 600 (never italic), labels SemiBold caps tracked .12 em. Each headline held to a width is its original clamp times its measured Montserrat ratio, so its lines break as they did',
   'styles.css: no text-stroke anywhere; .t-copy .ew.stk and .t-copy .night.stk are gone (their outline fattened the letters and closed the “e”)',
   'styles.css: the opener’s lead is Regular, about half its old size (16 to 32 px), and always clears the bar; the mark in the top bar is 26 to 32 px tall (was 34 to 46) on every page, so the top-left corner is not crowded or heavy',
-  'js/chrome.js: the sky lines are lettered in Montserrat Bold (were Archivo Black Expanded); Bold, not Medium, so the chrome keeps the mass its bevel needs',
+  'js/chrome.js: the sky lines are lettered in Montserrat ExtraBold 800 (were Archivo Black Expanded); 800, not Medium, so the chrome keeps the mass its bevel needs',
   'js/main.js: “In code.” on the park’s board is a Montserrat SemiBold caps label (was JetBrains Mono)',
   'styles.css: the percentages (the count, the bars’ values, the scale) are Montserrat Medium, the count at .9 of its size so it holds its place; the count’s source line, the bars’ names and the sheet’s digits stay in JetBrains Mono, by decision',
 ];
