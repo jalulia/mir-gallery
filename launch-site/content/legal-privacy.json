@@ -9,7 +9,55 @@
   "body": [
     {
       "type": "paragraph",
-      "text": "We read every note personally and never share your email or use it for marketing spam."
+      "text": "Mindgut™ is built by The Impøssible Outcomes Company LLC (“IMPØSSIBLE,” “we,” “us,” or “our”). Our privacy posture is simple: your work and your memory belong to you, never train anyone’s AI models, and are never sold or shared for advertising."
+    },
+    {
+      "type": "heading",
+      "level": 2,
+      "text": "1. What We Collect"
+    },
+    {
+      "type": "paragraph",
+      "text": "**Waitlist & Account Information:** When you join the waitlist or sign in to a Private Beta account, we collect your name, email address, and any note you choose to share with us. We read every note personally and never sell, rent, or share your email address or use it for marketing spam."
+    },
+    {
+      "type": "paragraph",
+      "text": "**Workspace & Memory Data:** When you use Mindgut, the messages, files, and drafts you create or upload are stored inside your private, isolated account workspace and memory file solely to provide your continuous working environment."
+    },
+    {
+      "type": "paragraph",
+      "text": "**Connected Tools (Optional):** If you explicitly choose to connect external tools (such as Google Workspace or Slack), Mindgut accesses those services strictly using your authorized credentials to perform the actions you request. You can revoke access at any time."
+    },
+    {
+      "type": "heading",
+      "level": 2,
+      "text": "2. How Your Data Is Processed (Zero Training Policy)"
+    },
+    {
+      "type": "paragraph",
+      "text": "**No Training on Your Work:** Neither The Impøssible Outcomes Company nor our underlying commercial model providers (Anthropic, OpenAI, Google Cloud Vertex AI, xAI) use your prompts, files, outputs, or memory to train or fine-tune foundation AI models."
+    },
+    {
+      "type": "paragraph",
+      "text": "**Deterministic CPU Memory Indexing:** Your memory structure is indexed deterministically on CPU without sending your archive to third-party summarization models or external vector-database services."
+    },
+    {
+      "type": "heading",
+      "level": 2,
+      "text": "3. Storage, Isolation & Security"
+    },
+    {
+      "type": "paragraph",
+      "text": "Each user’s memory and workspace files are isolated in a dedicated per-account environment with zero cross-account memory sharing. All data is encrypted in transit (TLS) and at rest."
+    },
+    {
+      "type": "heading",
+      "level": 2,
+      "text": "4. Your Rights: Inspect, Export & Delete"
+    },
+    {
+      "type": "paragraph",
+      "text": "Your memory is a portable file that belongs to you. At any time, you may inspect your memory file, export a full copy to your local machine, or request immediate, permanent deletion of your account and all associated memory and workspace files by writing to [hello@mindgut.io](mailto:hello@mindgut.io)."
     }
   ]
 }

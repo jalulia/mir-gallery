@@ -102,7 +102,8 @@ export const LANDING_FIELDS = [
   { id: 'join.privacy', label: 'Form · line under the form', kind: 'text', floor: true, sel: ['.wl-priv'] },
   { id: 'skip', label: 'Skip Intro (on or off, and its label)', kind: 'map', sel: ['.skip-intro'] },
   { id: 'floor.label', label: 'Floor · label over the statement', kind: 'text', floor: true, frame: '18', sel: ['.floor .keep .label'] },
-  { id: 'floor.statement', label: 'Floor · product statement (lead, then the quieter rest)', kind: 'parts', floor: true, frame: '18', sel: ['.floor .statement'] },
+  { id: 'floor.statement', label: 'Floor · headline', kind: 'text', floor: true, frame: '18', sel: ['.floor .statement'] },
+  { id: 'floor.body', label: 'Floor · the paragraph under the headline', kind: 'text', floor: true, frame: '18', sel: ['.floor .fbody'] },
   { id: 'floor.glimpse', label: 'Floor · workspace still', kind: 'image', floor: true, frame: '18', sel: ['.floor .glimpse'] },
   { id: 'floor.receipt', label: 'Floor · the receipt', kind: 'map', floor: true, frame: '18', sel: ['.floor .figs', '.floor .more'] },
   { id: 'floor.drawer', label: 'Floor · How It Works & FAQ rows', kind: 'map', floor: true, frame: '18', sel: ['.how .rows'] },
@@ -295,13 +296,14 @@ export function floor(c, ctx) {
   const g = F.glimpse && ctx.media?.[F.glimpse];
   if (g && (!g.alt || !g.reviewed)) throw new Error('The Floor’s workspace still needs alt text and a reviewed mark before it can publish.');
   const still = g ? `<figure class="glimpse"><img src="${esc(g.variants[2000])}" srcset="${esc(g.variants[1000])} 1000w, ${esc(g.variants[2000])} 2000w" sizes="(max-width: 900px) 92vw, 60vw" alt="${esc(g.alt)}" width="${g.width}" height="${g.height}" loading="lazy"></figure>` : '';
-  const st = typeof F.statement === 'string' ? { lead: F.statement, em: '' } : F.statement;
+  const st = typeof F.statement === 'string' ? { lead: F.statement, em: '' } : F.statement;   /* a headline, or a lead with a quieter rest */
   return `<section class="floor" id="floor" aria-labelledby="floor-h">
   <div class="floor-head">
     <canvas data-state="rest" aria-hidden="true"></canvas>
     <div class="keep" data-keep-clear>
       <span class="label">${esc(F.label || 'What It Is')}</span>
       <h2 class="statement" id="floor-h">${esc(st.lead)}${st.em ? ` <em>${esc(st.em)}</em>` : ''}</h2>
+      ${F.body ? `<p class="fbody">${esc(F.body)}</p>` : ''}
     </div>
   </div>
   <div class="floor-mid">
