@@ -124,21 +124,26 @@ body.ready #gl { opacity: 1; }
   font-size: var(--hl); font-weight: 400; letter-spacing: -.015em; line-height: 1;
 }
 .hero-lead span { display: inline-block; }
-/* On a tall screen the title frames the disc as one group: "Remember" stands a gap over the disc's lit edge, "When?"
-   the same gap under it, both on the page's side margins, and the lead sits on "Remember" as on a wide screen. The
-   disc rests at the middle (cy = 50% - .01 U) with its lit edge .36 U out (heroDisc in main.js); the gap is .11 U.
-   With a line-height of .8 the title's baseline is .7585 em into its box and its cap top .0585 em. */
+/* On a tall screen the title frames the disc. "Remember" and its lead are one block, set in the middle of the room
+   between the top bar (and the rail under it) and the disc's lit edge, never more than .2 U from that edge; "When?"
+   stands the same distance under the disc, so the two words hold the disc between them evenly. The disc rests at the
+   middle (cy = 50% - .01 U) with its lit edge .36 U out (heroDisc in main.js; --U is a hundredth of U).
+   Montserrat at a line-height of .8 (the title): baseline .7585 em into its box, cap top .0585 em, caps .70 em.
+   At a line-height of 1 (the lead): baseline .8585 em, descenders .2 em under it. The lead's baseline stands .84 of its
+   size over the title's cap top, so its descenders clear the caps by two thirds of its size. */
 .tall {
-  /* the title's size, and never wider than the page's side margins allow ("Remember" sets 5.45 em) */
   --hf: min(calc(clamp(76px, min(19.5vw, 37.7 * var(--U)), 415px) * 0.87), calc((100vw - 2 * max(4.5vw, 16px)) / 5.45));
+  --hl: clamp(18px, 4.8vw, 30px);
   --hcy: calc(50dvh - 1 * var(--U));
-  --hedge: calc(47 * var(--U));   /* .36 U to the lit edge and a gap of .11 U (--U is a hundredth of U) */
-  --hw1: calc(var(--hcy) - var(--hedge) - .7585 * var(--hf));
+  --hdt: calc(var(--hcy) - 36 * var(--U));
+  --htop: calc(2.4dvh + 58px);   /* the foot of the top bar's row and, on a phone, the rail under it */
+  --hg: min(calc(20 * var(--U)), calc((var(--hdt) - var(--htop) - 1.54 * var(--hl) - .7 * var(--hf)) / 2));
+  --hw1: calc(var(--hdt) - var(--hg) - .7585 * var(--hf));
 }
 .tall .hero-title { font-size: var(--hf); }
 .tall .hero-title .w1 { top: var(--hw1); left: max(4.5vw, var(--gl)); }
-.tall .hero-title .w2 { top: calc(var(--hcy) + var(--hedge) - .0585 * var(--hf)); bottom: auto; right: max(4.5vw, var(--gr)); }
-.tall .hero-lead { left: calc(max(4.5vw, var(--gl)) + .085 * var(--hf) - .075 * var(--hl)); top: calc(var(--hw1) + .0585 * var(--hf) - 1.39 * var(--hl)); --hl: clamp(17px, 4.6vw, 30px); }
+.tall .hero-title .w2 { top: calc(var(--hcy) + 36 * var(--U) + var(--hg) - .0585 * var(--hf)); bottom: auto; right: max(4.5vw, var(--gr)); }
+.tall .hero-lead { font-size: var(--hl); left: calc(max(4.5vw, var(--gl)) + .085 * var(--hf) - .075 * var(--hl)); top: calc(var(--hw1) + .0585 * var(--hf) - 1.7 * var(--hl)); }
 
 /* ---------- II ---------- */
 .blk { width: min(34vw, 470px); color: var(--ink); }
