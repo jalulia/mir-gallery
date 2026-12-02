@@ -117,7 +117,7 @@ No words change. What changes in how they are set:
 | Receipts frame, the percentages | The count (98.1%) is Montserrat Bold with a small raised %, aligned with the heading block; the bars' values are Bold, the scale Medium. The bars are one green ramp (deep green, sage, lime) in place of dark green, teal and purple. The source line under "We have receipts:", the bars' names and the sheet's digits stay JetBrains Mono. | Decided December 1. |
 | Sky lines (chrome) | Montserrat ExtraBold (800), not Medium. | Decided December 1: chrome needs the weight. |
 | Labels between the discs, "Introducing" on the last frame | Caps, tracked. | Labels are SemiBold caps (item 17). |
-| The opener's lead, "Have you ever heard an AI say" | Regular, at most 34px, set just above "Remember" and grouped with it rather than with the bar; on a phone or tablet the title frames the disc, "Remember" and "When?" an equal gap over and under it; the mark in the top bar is 26 to 32px tall on every page (was 34 to 46). | Gaby's review note: the top-left corner felt crowded and heavy. |
+| The opener's lead, "Have you ever heard an AI say" | Bold, centered over the disc: 37px on one line at 1440 × 900, 29.1px on one line at 820 × 1180, 21.1px on two lines ("Have you ever" / "heard an AI say") at 390 × 844, and in proportion between. "Remember" and "When?" and the disc stand where Julia set them in her hero tool, and the title is white throughout, with the disc's light pushed out from behind it. The mark in the top bar is 26 to 32px tall on every page (was 34 to 46). | Gaby's review note (the top-left corner felt crowded and heavy), then Julia's hero tool (V08). |
 
 ## Copy from "Mindgut — Landing Page Copy — RB-V02 preview 7" (December 1, 2026)
 
