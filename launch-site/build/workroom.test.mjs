@@ -40,12 +40,12 @@ await shot('workroom-2-live-page');
 
 /* edit a Tier A field (the Floor statement) and a Tier B field (the hero lead) */
 const fill = async (field, value, nth = 0) => { const el = page.locator(`.field[data-field="${field}"]`).locator('input[type="text"], textarea').nth(nth); await el.fill(value); };
-await fill('floor.statement', 'A workspace where your AI remembers you.');
+await fill('floor.statement', 'where your AI remembers you.', 1);   /* the statement is a lead and its quieter rest; this edits the rest */
 await fill('hero.lead', 'Has an AI ever said to you');
 await page.waitForTimeout(2600);
 await page.waitForFunction(() => { const w = document.querySelector('#page')?.contentWindow; return w && w.document.body && w.document.body.classList.contains('ready') && w.document.querySelector('.floor .statement'); }, null, { timeout: 40000 });
 const preview = await page.evaluate(() => { const d = document.querySelector('#page').contentDocument; return { statement: d.querySelector('.floor .statement').textContent, read: d.querySelector('#hero .lead').textContent, stage: d.querySelector('.hero-lead span').textContent }; });
-check('A-07', preview.statement === 'A workspace where your AI remembers you.' && preview.read === 'Has an AI ever said to you' && preview.stage === 'Has an AI ever said to you', `preview drawn from the draft: Floor statement, and the hero lead in both the reading copy and the stage`);
+check('A-07', preview.statement === 'An enduring second mind where your AI remembers you.' && preview.read === 'Has an AI ever said to you' && preview.stage === 'Has an AI ever said to you', `preview drawn from the draft: Floor statement, and the hero lead in both the reading copy and the stage`);
 const after = await page.evaluate(() => ({ publish: document.querySelector('#publish').textContent, disabled: document.querySelector('#publish').disabled, strip: document.querySelector('#strip').innerText, save: document.querySelector('#save').textContent, state: document.querySelector('.list button[aria-current="true"] .state').textContent }));
 check('clarity', !after.disabled && /^Publish 1 page$/.test(after.publish) && /^Editing a draft\. Visitors see/.test(after.strip) && /unpublished changes \(2\)/.test(after.state) && /Saved/.test(after.save), `after two edits: “${after.publish}”, “${after.state}”, save state “${after.save}”; the word Publish appears only on the button`);
 await shot('workroom-3-editing');
@@ -129,17 +129,19 @@ check('drafts', /^Publish \d+ pages?$/.test(kept), `after a reload the drafts ar
 {
   const ready = () => page.waitForFunction(() => { const w = document.querySelector('#page')?.contentWindow; return w && w.document.body && w.document.body.classList.contains('ready') && w.document.querySelector('[data-wr-path]'); }, null, { timeout: 40000 });
   const value = (field, nth = 0) => page.locator(`.field[data-field="${field}"]`).locator('input[type="text"], textarea').nth(nth).inputValue();
+  /* the Floor statement is a lead/emphasis pair: read it as the page shows it */
+  const pair = async (field) => `${await value(field, 0)} ${await value(field, 1)}`;
   await page.click('#v-live'); await page.click('.col .list button:has-text("Landing and Floor")');
   await page.click('.widths button:has-text("Fit")');   /* unscaled, so the test's clicks land where a person's would */
   await ready();
   const f = page.frameLocator('#page');
   const MAC = process.platform === 'darwin', LINE_END = MAC ? 'Meta+ArrowRight' : 'End', TEXT_END = MAC ? 'Meta+ArrowDown' : 'Control+End';
   await page.locator('.field[data-field="floor.statement"] button:has-text("Show on the Floor")').click();
-  const before = await value('floor.statement');
+  const before = await pair('floor.statement');
   await f.locator('.floor .statement').click(); await page.keyboard.press(TEXT_END); await page.keyboard.type(' Typed on the page.'); await page.keyboard.press('Enter');
-  const typed = await value('floor.statement');
+  const typed = await pair('floor.statement');
   await f.locator('.floor .statement').click(); await page.keyboard.type('zzz'); await page.keyboard.press('Escape');
-  const afterEsc = await value('floor.statement');
+  const afterEsc = await pair('floor.statement');
   await page.waitForTimeout(1200); await ready();
   const shown = await page.evaluate(() => document.querySelector('#page').contentDocument.querySelector('.floor .statement').textContent);
   check('typing', typed === before + ' Typed on the page.' && afterEsc === typed && shown === typed, `a click on the Floor statement edits it in place; Enter saves (“…${typed.slice(-22)}”); Esc leaves it as it was`);
@@ -156,8 +158,8 @@ check('drafts', /^Publish \d+ pages?$/.test(kept), `after a reload the drafts ar
   /* undo and redo walk the steps back and forward */
   const undoTitle = await page.locator('#undo').getAttribute('title');
   await page.click('#undo'); await page.waitForTimeout(300); const u1 = await value('join.privacy');
-  await page.click('#undo'); await page.waitForTimeout(300); const u2 = await value('floor.statement');
-  await page.click('#redo'); await page.waitForTimeout(300); const r1 = await value('floor.statement');
+  await page.click('#undo'); await page.waitForTimeout(300); const u2 = await pair('floor.statement');
+  await page.click('#redo'); await page.waitForTimeout(300); const r1 = await pair('floor.statement');
   await page.click('#redo'); await page.waitForTimeout(300); const r2 = await value('join.privacy');
   check('undo', /^Undo: Landing and Floor · Form · line under the form/.test(undoTitle) && !u1.endsWith('three.') && u2 === typed && r1 === typed + ' One.' && r2.endsWith(' Two three.'), `Undo names what it will undo (“${undoTitle}”), steps back through both edits, and Redo brings them back` + (process.env.DEBUG ? ' ' + JSON.stringify({ u1: u1.slice(-30), u2: u2.slice(-30), typed: typed.slice(-30), r1: r1.slice(-30), r2: r2.slice(-30) }) : ''));
   await page.waitForTimeout(1300); await ready();

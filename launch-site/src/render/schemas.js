@@ -26,7 +26,7 @@ export const SCHEMAS = {
       stats: { type: 'object', required: ['head', 'caption', 'figures', 'link'], properties: { figures: { type: 'array', minItems: 4, maxItems: 4, items: { type: 'object', required: ['key', 'top', 'sub', 'short', 'kind', 'read'], properties: { kind: { enum: ['recall', 'answers'] } } } } } },
       cta: { type: 'object', required: ['label'], properties: { label: str(21) } },
       skip: { type: 'object', required: ['enabled', 'label'], properties: { enabled: { type: 'boolean' }, label: str(16) } },
-      floor: { type: 'object', required: ['statement', 'receipt', 'drawer'], properties: { statement: str(600) } },
+      floor: { type: 'object', required: ['statement', 'receipt', 'drawer'], properties: { label: str(24), statement: { type: 'object', required: ['lead', 'em'], properties: { lead: str(60), em: str(540) } } } },
     } },
   faq: { type: 'object', required: ['groups', 'page'], properties: { page: { type: 'object', required: ['title', 'seo'], properties: { title: str(60), seo, plate } }, groups: { type: 'array', items: { type: 'object', required: ['id', 'items'], properties: { id: { enum: ['product', 'benchmark'] },
     items: { type: 'array', items: { type: 'object', required: ['slug', 'question', 'answer'], properties: { slug: { type: 'string', pattern: '^[a-z0-9-]+$' }, question: str(90), answer: blocks } } } } } } } },

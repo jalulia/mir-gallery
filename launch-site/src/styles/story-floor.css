@@ -52,17 +52,20 @@
 .fit[data-k="40"] { zoom: 0.40; }
 
 /* ---------- over the Floor, the bar is the one the other pages carry ----------
-   The lockup stands at the top left and the waitlist button stands flooded, as on Research and Field Notes, so
-   nothing in the bar moves from page to page. Once the Floor has moved under the bar the lettering tucks away. */
+   The lockup stands at the top left, as on Research and Field Notes, so nothing in the bar moves from page to page.
+   Once the Floor has moved under the bar the lettering tucks away. */
 body.at-floor .hud-id { --type: 1 !important; --mark: 0 !important; }
 body.at-floor .hud-type, body.at-floor .hud-id .hud-mark { transition: opacity .35s, transform .35s; }
 @media (min-width: 520px) {
   .hud-type.is-lockup img { clip-path: inset(0 0 0 0); transition: clip-path .4s cubic-bezier(.2, .8, .2, 1); }
   body.at-floor:not(.floor-top) .hud-type.is-lockup img { clip-path: inset(0 79.5% 0 0); }   /* the mark alone once the Floor has moved */
 }
-body.at-floor .hud-cta { color: var(--ink); }
-body.at-floor .hud-cta.sm canvas { clip-path: circle(150% at calc(100% - 21px) 50%); }
-body.at-floor .hud-cta .knob { transform: translateX(3px); }
+/* The Floor is black, so the button rests there as the bar's ink pill with its lime knob and floods on hover; the
+   Floor's own submit is the view's one green. (The film floods it on the last frame, body.at-end; the Floor undoes
+   that.) */
+body.at-floor .hud-cta:not(:hover, :focus-visible) { color: var(--white); }
+body.at-floor .hud-cta.sm:not(:hover, :focus-visible) canvas { clip-path: circle(16px at calc(100% - 21px) 50%); }
+body.at-floor .hud-cta:not(:hover, :focus-visible) .knob { transform: none; }
 
 /* ---------- arriving at the Floor ----------
    The film is not built until the reader goes up to it (src/js/story-load.js). Its last frame's still stands in
@@ -87,109 +90,117 @@ body.at-floor .skip-intro { opacity: 0; visibility: hidden; }
   .skip-intro::before { content: ""; position: absolute; inset: -5px -4px; }
 }
 
-/* ---------- after the film ---------- */
-.after { position: relative; z-index: 6; --ft-font: var(--serif); margin-left: calc(-1 * var(--gl)); margin-right: calc(-1 * var(--gr)); }
+/* ---------- after the film: the Floor ----------
+   The proof's floor.html (launch-site-interiors_V03), in the interiors' system: Montserrat only (Medium headlines,
+   Regular body, SemiBold caps labels), a 12-column grid, hairlines, one green (the submit). The film's own faces stay
+   in the film. */
+.after { position: relative; z-index: 6; --ft-font: var(--fl-font); margin-left: calc(-1 * var(--gl)); margin-right: calc(-1 * var(--gr)); }
 body.at-floor .rail { opacity: 0; pointer-events: none; }
-.floor { background: var(--ink); color: var(--white); font-family: var(--serif); --fg: clamp(20px, 4.2vw, 60px); }
-.floor-in { padding: clamp(104px, 16vh, 180px) var(--fg) clamp(64px, 8vw, 120px); display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: clamp(16px, 2.4vw, 36px); row-gap: clamp(48px, 6vw, 96px); }
-.floor .statement { grid-column: 1 / -1; margin: 0; max-width: 19em; font-size: clamp(30px, 4.5vw, 70px); font-weight: 300; line-height: 1.02; letter-spacing: -.03em; text-wrap: balance; }
+.floor { --fl-font: "Montserrat", "Helvetica Neue", Arial, sans-serif; --fl-ink: #0B0B0B; --fl-sheet: #FBFBF7; --fl-lime: #C8E233;
+  --line: rgba(251, 251, 247, .16); --line-strong: rgba(251, 251, 247, .85); --mute: rgba(251, 251, 247, .6);
+  --gut: clamp(20px, 5vw, 96px); --gap: clamp(16px, 2vw, 28px);
+  position: relative; isolation: isolate; overflow: hidden; background: var(--fl-ink); color: var(--fl-sheet); font: 400 17px/1.55 var(--fl-font); font-feature-settings: "kern"; -webkit-font-smoothing: antialiased; }
+.after { --fl-font: "Montserrat", "Helvetica Neue", Arial, sans-serif; }
+.floor a { color: inherit; }
+.floor .grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gap); }
+.floor .label { font: 600 11px/1.3 var(--fl-font); letter-spacing: .14em; text-transform: uppercase; font-feature-settings: "tnum"; }
+.floor :focus-visible { outline: 2px solid var(--fl-lime); outline-offset: 3px; box-shadow: none; }
+
+/* the statement, over the PL-55 rest field (src/js/presence.js), which fades around it */
+.floor-head { position: relative; isolation: isolate; padding: calc(clamp(56px, 7vw, 112px) + 64px) var(--gut) clamp(48px, 6vw, 96px); }
+.floor-head > canvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; }
+.floor .keep { display: block; max-width: 1040px; }
+.floor .keep .label { color: var(--mute); display: block; margin-bottom: clamp(18px, 2vw, 28px); }
+.floor .statement { font: 500 clamp(30px, 3.7vw, 58px)/1.08 var(--fl-font); letter-spacing: -.032em; margin: 0; max-width: none; text-wrap: balance; }
+.floor .statement em { font-style: normal; font-weight: 400; color: var(--mute); }   /* the quieter clause: upright Regular, never italic */
+
+/* the two figures, one endnote, the link to the receipt; the waitlist in columns 9 to 12 */
+.floor-mid { padding: 0 var(--gut) clamp(64px, 8vw, 128px); }
+.floor-mid .grid { row-gap: 56px; align-items: start; }
+.floor .figs { grid-column: 1 / span 7; display: grid; grid-template-columns: 1fr 1fr; column-gap: var(--gap); }
+.floor .fig { border-top: 1px solid var(--line-strong); padding-top: 14px; }
+.floor .fig .label { display: flex; flex-direction: column; gap: 4px; color: var(--mute); }
+.floor .fig .num { font: 500 clamp(64px, 7vw, 124px)/.86 var(--fl-font); letter-spacing: -.065em; margin: clamp(22px, 3vw, 44px) 0 14px; font-feature-settings: "tnum", "lnum"; white-space: nowrap; }
+.floor .fig .num .pct { font-weight: 400; letter-spacing: -.04em; font-size: .52em; vertical-align: .64em; margin-left: .04em; }
+.floor .fig .what { font-weight: 500; font-size: 15px; letter-spacing: -.005em; }
+.floor sup.fn { font: 600 11px/0 var(--fl-font); vertical-align: 1.2em; margin-left: .15em; }
+.floor sup.fn a { text-decoration: none; color: var(--mute); }
+.floor .fnote { grid-column: 1 / span 7; margin: -24px 0 0; display: grid; grid-template-columns: 2.2em 1fr; font-size: 13px; line-height: 1.5; color: var(--mute); font-feature-settings: "tnum"; }
+.floor .fnote .n { color: var(--fl-sheet); font-weight: 600; }
+.floor .fnote :target { color: var(--fl-sheet); }
+.floor .more-row { grid-column: 1 / span 7; margin-top: -16px; }
+.floor .more { display: inline-flex; align-items: center; gap: 12px; font: 500 16px/1 var(--fl-font); letter-spacing: -.01em; text-decoration: none; padding: 10px 0; border-bottom: 1px solid var(--line-strong); }
+.floor .more .arr { width: 16px; height: 12px; transition: transform .3s cubic-bezier(.2, .8, .2, 1); }
+.floor .arr path { fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+.floor .more:hover .arr { transform: translateX(4px); }
 .floor .glimpse { grid-column: 1 / -1; margin: 0; }
 .floor .glimpse img { display: block; width: 100%; height: auto; }
-.floor :focus-visible { outline: 2px solid var(--white); outline-offset: 3px; box-shadow: none; }
 
-.receipt { grid-column: 1 / span 6; align-self: start; border-top: 1.5px solid var(--white); padding-top: 22px; }
-.receipt .m { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: clamp(16px, 2.4vw, 36px); }
-.receipt .m li { display: grid; gap: 8px; align-content: start; }
-.m-v { font-size: clamp(52px, 7.4vw, 118px); font-weight: 250; line-height: .9; letter-spacing: -.045em; font-variant-numeric: tabular-nums; }
-.m-u, .row-n, .floor .lab, .wl label { font: 500 11.5px/1.2 var(--mono); letter-spacing: .08em; text-transform: uppercase; }
-.m-u { margin-top: 6px; }
-.m-l { font-size: 16px; line-height: 1.35; }
-.m-c { font-size: 12.5px; line-height: 1.45; color: rgba(250, 250, 247, .72); max-width: 30em; }
-.go { margin-top: 28px; display: inline-flex; align-items: center; gap: 14px; color: inherit; text-decoration: none; font-size: 18px; font-weight: 500; letter-spacing: -.01em; }
-.go-k { display: grid; place-items: center; flex: none; width: 44px; height: 44px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--white); transition: background-color .24s cubic-bezier(.2, .8, .2, 1), color .24s cubic-bezier(.2, .8, .2, 1); }
-.go-k .arr { display: block; width: 16px; height: 12px; }
-.go-k .arr path { fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
-.go:hover .go-k, .go:focus-visible .go-k, a.frow:hover .go-k, a.frow:focus-visible .go-k, .wl-go:not(:disabled):hover .go-k, .wl-go:focus-visible .go-k { background: var(--white); color: var(--ink); }
-
-.wl { grid-column: 8 / -1; align-self: start; display: grid; gap: 22px; border-top: 1.5px solid var(--white); padding-top: 22px; }
-.wl-f { display: grid; gap: 10px; }
-.wl input { width: 100%; height: 52px; padding: 0 2px; border: 0; border-bottom: 1.5px solid rgba(250, 250, 247, .72); border-radius: 0; background: transparent; color: var(--white); font: 400 20px/1.3 var(--serif); letter-spacing: -.01em; }
-.wl input::placeholder { color: #a3a6ab; opacity: 1; }
-.wl input:focus-visible { outline: none; border-bottom-color: var(--white); box-shadow: 0 2px 0 var(--white); }
+.wl { grid-column: 9 / span 4; grid-row: 1 / span 3; border-top: 1px solid var(--line-strong); padding-top: 14px; }
+.wl .field { display: block; margin-bottom: 22px; }
+.wl .field:first-of-type { margin-top: 6px; }
+.wl .field .label { display: block; margin-bottom: 8px; color: var(--mute); }
+.wl input { width: 100%; background: none; border: 0; border-bottom: 1px solid rgba(251, 251, 247, .32); border-radius: 0; color: var(--fl-sheet); font: 400 17px/1.4 var(--fl-font); padding: 8px 0 10px; outline: none; transition: border-color .2s; }
+.wl input::placeholder { color: rgba(251, 251, 247, .38); opacity: 1; }
+.wl input:focus, .wl input:focus-visible { border-bottom-color: var(--fl-lime); outline: none; }
 .wl input[aria-invalid="true"] { border-bottom-color: #ff7a8a; }
 .wl-hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
-.wl-go { justify-self: start; display: inline-flex; align-items: center; gap: 14px; height: 52px; padding: 0 4px 0 22px; border: 0; border-radius: 999px; background: transparent; color: var(--white); box-shadow: inset 0 0 0 1.5px var(--white); font: 500 16px/1 var(--serif); letter-spacing: -.01em; cursor: pointer; }
-.wl-go:disabled { cursor: default; color: rgba(250, 250, 247, .66); box-shadow: inset 0 0 0 1.5px rgba(250, 250, 247, .4); }
-.wl-go:disabled .go-k { box-shadow: inset 0 0 0 1.5px rgba(250, 250, 247, .4); }
-.wl-go[aria-busy="true"] { cursor: progress; }
-.wl-note { margin: 0; min-height: 1.3em; font-size: 15px; font-weight: 500; }
-.wl-note:empty { display: none; }
-.wl-priv { margin: 0; font-size: 13.5px; line-height: 1.45; color: rgba(250, 250, 247, .72); max-width: 32em; }
-.wl[data-state="done"] :is(.wl-f, .wl-go) { display: none; }
-.wl[data-state="done"] .wl-note { font-size: clamp(24px, 2.6vw, 36px); font-weight: 300; letter-spacing: -.02em; }
+/* the submit: the story's button (btn.js), flooded at rest; the view's one green */
+.wl .wl-go { margin-top: 8px; height: 42px; padding: 0 6px 0 18px; gap: 10px; font: 500 14px/1 var(--fl-font); letter-spacing: -.005em; color: var(--fl-ink); background: var(--fl-lime); box-shadow: none; }
+.wl .wl-go canvas { clip-path: none; }
+.wl .wl-go .knob { width: 30px; height: 30px; }
+.wl .wl-go:is(:hover, :focus-visible) .knob { transform: translateX(3px); }
+.wl .wl-go:focus-visible { outline: 2px solid var(--fl-sheet); outline-offset: 3px; box-shadow: none; }
+.wl .wl-go:disabled { cursor: default; }
+.wl .wl-go[aria-busy="true"] { cursor: progress; }
+.wl-note { margin: 18px 0 0; font-weight: 500; font-size: 15px; min-height: 1.4em; }
+.wl-priv { margin: 10px 0 0; font-size: 13px; line-height: 1.5; color: var(--mute); max-width: 30em; }
+.wl[data-state="done"] :is(.field, .wl-go) { display: none; }
+.wl[data-state="done"] .wl-note { font-size: clamp(22px, 2vw, 30px); letter-spacing: -.02em; }
 
-.drawer { grid-column: 1 / -1; border-top: 1.5px solid var(--white); border-bottom: 1.5px solid var(--white); }
-.drawer > summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: clamp(14px, 1.6vw, 24px); padding: clamp(22px, 2.6vw, 36px) 0; font-size: clamp(26px, 3.4vw, 52px); font-weight: 300; line-height: 1; letter-spacing: -.03em; }
-.drawer summary::-webkit-details-marker { display: none; }
-.pm { flex: none; width: .56em; height: .56em; min-width: 16px; min-height: 16px; background: linear-gradient(currentColor, currentColor) 50% / 100% 1.5px no-repeat, linear-gradient(currentColor, currentColor) 50% / 1.5px 100% no-repeat; transition: transform .35s cubic-bezier(.2, .8, .2, 1); }
-details[open] > summary .pm { transform: rotate(45deg); }
-.frows { list-style: none; margin: 0; padding: 0; }
-.frows > li { border-top: 1.5px solid var(--white); }
-.frow { display: grid; grid-template-columns: 56px minmax(0, 2.2fr) minmax(0, 1.2fr) clamp(130px, 16vw, 240px) 44px; column-gap: clamp(16px, 2.4vw, 36px); align-items: center; padding: clamp(22px, 2.6vw, 36px) 0; color: inherit; text-decoration: none; cursor: pointer; list-style: none; }
-.frow::-webkit-details-marker { display: none; }
-.frow .row-n { color: rgba(250, 250, 247, .72); }
-.frow .row-t { font-size: clamp(24px, 3.2vw, 50px); font-weight: 300; line-height: 1; letter-spacing: -.03em; transition: transform .24s cubic-bezier(.2, .8, .2, 1); }
-a.frow:hover .row-t, a.frow:focus-visible .row-t, summary.frow:hover .row-t { transform: translateX(6px); }
-.frow .row-d { font-size: 16px; line-height: 1.4; color: rgba(250, 250, 247, .86); }
-.frow .row-m { justify-self: end; text-align: right; display: grid; gap: 8px; }
-.frow .row-m .m-v { font-size: clamp(30px, 3.8vw, 60px); line-height: 1; }
-.frow .go-k.pm { width: 44px; height: 44px; background: linear-gradient(currentColor, currentColor) 50% / 16px 1.5px no-repeat, linear-gradient(currentColor, currentColor) 50% / 1.5px 16px no-repeat; }
-.sh { padding: 4px 0 clamp(28px, 3.4vw, 48px) calc(56px + clamp(16px, 2.4vw, 36px)); max-width: 1100px; }
-.sh h4 { margin: 0 0 10px; font-size: clamp(21px, 2vw, 27px); font-weight: 400; line-height: 1.12; letter-spacing: -.02em; }
-.sh p { margin: 0; font-size: 17px; line-height: 1.55; color: rgba(250, 250, 247, .9); max-width: 68ch; }
-.sh a { color: inherit; text-decoration-thickness: 1.5px; text-underline-offset: 3px; }
-.sh strong { font-weight: 600; color: var(--white); }
-.sh-lead { margin-bottom: 28px !important; font-size: clamp(19px, 1.7vw, 23px) !important; line-height: 1.32 !important; letter-spacing: -.015em; }
+/* How It Works & FAQ: the drawer's four rows as an index, then the question slips */
+.how { padding: clamp(64px, 8vw, 128px) var(--gut); border-top: 1px solid var(--line); }
+.how .trust-head { grid-column: 1 / -1; margin-bottom: clamp(24px, 3vw, 40px); }
+.how .rows { grid-column: 1 / -1; list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); column-gap: var(--gap); }
+.how .rows li { border-top: 1px solid var(--line-strong); padding-top: 14px; display: flex; flex-direction: column; gap: 10px; }
+.how .rows a { text-decoration: none; display: flex; flex-direction: column; gap: 10px; }
+.how .rows .m { align-self: flex-start; font: 500 clamp(40px, 4.2vw, 68px)/.9 var(--fl-font); letter-spacing: -.05em; font-feature-settings: "tnum", "lnum"; margin: 18px 0 6px; white-space: nowrap; }
+.how .rows .m small { font: 600 11px/1 var(--fl-font); letter-spacing: .14em; text-transform: uppercase; color: var(--mute); margin-left: 10px; vertical-align: .9em; }
+.how .rows .t { font: 500 18px/1.2 var(--fl-font); letter-spacing: -.015em; }
+.how .rows a .t { align-self: flex-start; border-bottom: 1px solid var(--line-strong); }
+.how .rows .s { font-size: 14.5px; line-height: 1.45; color: var(--mute); margin: 0; }
+.how .slips { grid-column: 1 / -1; margin-top: clamp(56px, 7vw, 104px); border-top: 1px solid var(--line-strong); }
+.how .slips details { border-bottom: 1px solid var(--line); }
+.how .slips summary { list-style: none; cursor: pointer; display: grid; grid-template-columns: 1fr auto; align-items: baseline; gap: 20px; padding: 22px 0; font: 500 clamp(18px, 1.7vw, 24px)/1.25 var(--fl-font); letter-spacing: -.02em; }
+.how .slips summary::-webkit-details-marker { display: none; }
+.how .slips summary::after { content: "+"; font-weight: 400; font-size: 24px; line-height: 1; color: var(--mute); transition: transform .3s; }
+.how .slips details[open] summary::after { transform: rotate(45deg); }
+.how .slips .a { padding: 0 0 26px; max-width: 46em; color: rgba(251, 251, 247, .82); }
+.how .slips .a p { margin: 0 0 .8em; }
+.how .slips .a a { color: var(--fl-sheet); text-underline-offset: 3px; }
+
+@media (max-width: 900px) {
+  .floor .figs, .floor .fnote, .floor .more-row { grid-column: 1 / -1; }
+  .wl { grid-column: 1 / -1; grid-row: auto; margin-top: 24px; }
+  .how .rows { grid-template-columns: 1fr 1fr; row-gap: 36px; }
+}
+@media (max-width: 520px) {
+  .how .rows { grid-template-columns: 1fr; }
+  .floor .figs { column-gap: 14px; }
+  .floor .fig .num { font-size: clamp(44px, 13vw, 64px); }
+  .floor .fig .label { gap: 2px; }
+}
+
+/* Kept from the old Floor's "What you get" sheet: these two rules also reach the film's own captions (.cap, styles.css),
+   and the film's caption places, the Skip Intro pill's clearance included, were set with them in force. They stay
+   until the film's captions are re-fit on purpose. */
 .cap { padding: 22px 0; border-top: 1px solid rgba(250, 250, 247, .28); }
 .cap:first-child { border-top: 0; padding-top: 6px; }
-.book { padding: 26px 0 8px; border-top: 1px solid rgba(250, 250, 247, .28); }
-.book .ph { margin: 0 0 20px; font-size: 20px; line-height: 1.3; font-weight: 500; letter-spacing: -.015em; color: var(--white); }
-.wf { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(20px, 3vw, 44px); }
-.wf .lab { display: block; margin-bottom: 10px; color: rgba(250, 250, 247, .72); }
-.qlinks { list-style: none; }
-.qlinks li + li { border-top: 1px solid rgba(250, 250, 247, .28); }
-.qlink { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 16px 0; color: inherit; text-decoration: none; font-size: clamp(20px, 1.9vw, 25px); font-weight: 400; line-height: 1.15; letter-spacing: -.02em; }
-.qlink span:first-child { transition: transform .24s cubic-bezier(.2, .8, .2, 1); }
-.qlink:hover span:first-child, .qlink:focus-visible span:first-child { transform: translateX(6px); }
-.qlink:hover .go-k, .qlink:focus-visible .go-k { background: var(--white); color: var(--ink); }
-.floor .slip { border-top: 1px solid rgba(250, 250, 247, .28); }
-.floor .slip:first-child { border-top: 0; }
-.floor .slip summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 18px 0; font-size: clamp(20px, 1.9vw, 25px); font-weight: 400; line-height: 1.15; letter-spacing: -.02em; }
-.floor .slip summary::-webkit-details-marker { display: none; }
-.floor .slip summary::after { content: ""; flex: none; width: 16px; height: 16px; background: linear-gradient(currentColor, currentColor) 50% / 100% 1.5px no-repeat, linear-gradient(currentColor, currentColor) 50% / 1.5px 100% no-repeat; transition: transform .35s cubic-bezier(.2, .8, .2, 1); }
-.floor .slip[open] summary::after { transform: rotate(45deg); }
-.floor .slip-a { padding-bottom: 20px; }
-.floor .slip-a p + p { margin-top: 10px; }
-.floor .slip-l { font-size: 14px !important; }
-
-@media (max-width: 899px) {
-  .receipt, .wl { grid-column: 1 / -1; }
-  .frow { grid-template-columns: minmax(0, 1fr) auto; row-gap: 10px; align-items: start; }
-  .frow .row-n { grid-column: 1; grid-row: 1; }
-  .frow .row-m { grid-column: 2; grid-row: 1; grid-auto-flow: column; align-items: baseline; }
-  .frow .row-m .m-v { font-size: 28px; }
-  .frow .row-t { grid-column: 1 / -1; grid-row: 2; }
-  .frow .row-d { grid-column: 1; grid-row: 3; }
-  .frow .go-k { grid-column: 2; grid-row: 3; align-self: end; }
-  .sh { padding-left: 0; }
-  .wf { grid-template-columns: 1fr; }
-}
-@media (max-width: 460px) { .receipt .m { grid-template-columns: 1fr; } }
 
 /* without the film (no script, or no WebGL) the Floor follows the reading copy as a page of its own */
 html:not(.js) .skip-intro, .static .skip-intro { display: none; }
 html:not(.js) .after, .static .after { z-index: auto; }
 
 @media (prefers-reduced-motion: reduce) {
-  .hud-nav a, .skip-intro, .go-k, .pm, .frow .row-t, .floor .slip summary::after { transition: none; }
+  .hud-nav a, .skip-intro, .floor .more .arr, .wl input, .how .slips summary::after { transition: none; }
 }

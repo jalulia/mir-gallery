@@ -14,7 +14,7 @@ export const LANDING_CHANGES = [
   'the wordmark: the top-left image is Antares’ horizontal lockup in white with its viewBox narrowed so the ® falls outside it (BAR_LOCKUP in util.js); until the ™ files arrive (MARK_ONLY) the last frame keeps the story’s own lettering',
   'the one-field form on the last frame is replaced by the Floor’s two-field form',
   'the mark: the story’s character, the small mark at its top left and the mark among the discs are drawn from Antares’ isotype (story/logo.js, generated from assets/brand/mindgut-isotype-positive.svg)',
-  'after the film: the Floor, the footer, and the Skip Intro pill',
+  'after the film: the Floor (the interiors’ proof, floor.html: Montserrat, the PL-55 rest field behind its statement), the footer, and the Skip Intro pill',
   'head: the scroll track’s height is given in CSS from the first paint, so the Floor never stands at the top while the story loads',
   'the four counts and the chart link come from the Figures registry',
   'story/main.js: the address past the film is the Floor’s, and a Floor address opens on the last frame',
@@ -86,17 +86,18 @@ export const LANDING_FIELDS = [
   { id: 'night.kidding', label: '(Kidding)', kind: 'text', at: 'space:+2.24', sel: ['.pl.night.kid', '#night .say + p'] },
   { id: 'fin.intro', label: 'Last frame · Introducing', kind: 'text', at: 'space:1', frame: '18', sel: ['.fin-intro', '#end .intro'] },
   { id: 'fin.small', label: 'Last frame · small line', kind: 'text', at: 'space:1', frame: '18', sel: ['.fin-small'] },
-  { id: 'cta.label', label: 'Waitlist button label (Floor)', kind: 'text', floor: true, sel: ['.wl-go span:first-child'] },
+  { id: 'cta.label', label: 'Waitlist button label (Floor)', kind: 'text', floor: true, sel: ['.wl-go .btn-l'] },
   { id: 'join.name_label', label: 'Form · name label', kind: 'text', floor: true, sel: ['label[for="wl-name"]'] },
   { id: 'join.label', label: 'Form · email label', kind: 'text', floor: true, sel: ['label[for="wl-email"]'] },
   { id: 'join.placeholder', label: 'Form · email placeholder', kind: 'text', floor: true, sel: ['#wl-email'] },
   { id: 'join.msg', label: 'Form · the seven messages', kind: 'map', floor: true, sel: ['#wl-note'] },
   { id: 'join.privacy', label: 'Form · line under the form', kind: 'text', floor: true, sel: ['.wl-priv'] },
   { id: 'skip', label: 'Skip Intro (on or off, and its label)', kind: 'map', sel: ['.skip-intro'] },
-  { id: 'floor.statement', label: 'Floor · product statement', kind: 'text', floor: true, frame: '18', sel: ['.floor .statement'] },
+  { id: 'floor.label', label: 'Floor · label over the statement', kind: 'text', floor: true, frame: '18', sel: ['.floor .keep .label'] },
+  { id: 'floor.statement', label: 'Floor · product statement (lead, then the quieter rest)', kind: 'parts', floor: true, frame: '18', sel: ['.floor .statement'] },
   { id: 'floor.glimpse', label: 'Floor · workspace still', kind: 'image', floor: true, frame: '18', sel: ['.floor .glimpse'] },
-  { id: 'floor.receipt', label: 'Floor · the receipt', kind: 'map', floor: true, frame: '18', sel: ['.receipt'] },
-  { id: 'floor.drawer', label: 'Floor · How It Works & FAQ drawer', kind: 'map', floor: true, frame: '18', sel: ['.drawer'] },
+  { id: 'floor.receipt', label: 'Floor · the receipt', kind: 'map', floor: true, frame: '18', sel: ['.floor .figs', '.floor .more'] },
+  { id: 'floor.drawer', label: 'Floor · How It Works & FAQ rows', kind: 'map', floor: true, frame: '18', sel: ['.how .rows'] },
 ];
 
 const flat = (s) => esc(s.replace(/ ?\| ?/g, ' ').replace(/\s+/g, ' '));
@@ -218,74 +219,91 @@ function once(html, anchor, next, what) {
   return html.replace(anchor, () => next);
 }
 
-/* ---------- the Floor ---------- */
+/* ---------- the Floor ----------
+   The proof's floor.html (launch-site-interiors_V03): the statement over the PL-55 rest field, the two figures with
+   one endnote, the waitlist in the right-hand columns, then How It Works & FAQ as an index and the question slips.
+   It is set in the interiors' system (story-floor.css), not the film's. */
 
-function receipt(c, ctx) {
-  const r = c.landing.floor.receipt;
-  const items = r.figures.map((x) => {
-    const f = figure(ctx, x.key);
-    return `<li><span class="m-v">${esc(f.display)}</span><span class="m-u">${esc(x.unit)}</span><span class="m-l">${esc(f.label.replace(/^LongMemEval_[SM] /, '').replace(/^./, (ch) => ch.toUpperCase()))}</span><span class="m-c">${esc(citation(f))}</span></li>`;
+/* The two figures, labeled as Research labels them: the split's name over its token count. */
+function floorFigs(c, ctx) {
+  const r = c.landing.floor.receipt, R = c.research.receipt, best = R.rows.find((x) => x.best);
+  const notes = [];
+  const figs = r.figures.map((x) => {
+    const f = figure(ctx, x.key), m = /^(.*?)(%?)$/.exec(f.display);
+    const k = best ? best.cells.indexOf(x.key) : -1;
+    const name = k >= 0 ? R.columns[k + 1] : x.unit, tokens = k >= 0 ? (R.column_notes?.[k + 1] || '').split(' / ')[0] : '';
+    let n = notes.findIndex((s) => s.source === f.source);
+    if (n < 0) n = notes.push({ source: f.source, text: citation(f) }) - 1;
+    const what = f.label.replace(/^LongMemEval_[SM] /, '').replace(/^./, (ch) => ch.toUpperCase());
+    return `<div class="fig"><div class="label"><span>${esc(name)}</span>${tokens ? `<span>${esc(tokens)}</span>` : ''}</div><div class="num" data-figure="${esc(x.key)}">${esc(m[1])}${m[2] ? '<span class="pct">%</span>' : ''}</div><div class="what">${esc(what)}<sup class="fn"><a href="#ffn${n + 1}" aria-label="Note ${n + 1}">${n + 1}</a></sup></div></div>`;
   }).join('');
-  return `<div class="receipt">
-      <ul class="m">${items}</ul>
-      <a class="go" href="${esc(href(r.link.href, ctx))}"><span>${esc(r.link.text)}</span><span class="go-k">${ARROW}</span></a>
-    </div>`;
+  const fnote = notes.map((s, i) => `<span class="n" id="ffn${i + 1}">${i + 1}</span><span>${esc(s.text)}</span>`).join('');
+  return `<div class="figs">${figs}</div>
+      <p class="fnote" role="note">${fnote}</p>
+      <div class="more-row"><a class="more" href="${esc(href(r.link.href, ctx))}">${esc(r.link.text)} ${ARROW}</a></div>`;
 }
 
+/* The waitlist. site.js reads #floor-form, .wl-go, #wl-note and the data-* messages. */
 function waitlistForm(c, ctx) {
   const j = c.landing.join, w = ctx.settings.waitlist;
   const open = !!(w.open && w.endpoint);
   const msg = Object.entries(j.msg).map(([k, v]) => `data-${k}="${esc(v)}"`).join(' ');
   return `<form class="wl" id="floor-form" novalidate ${msg}>
-      <div class="wl-f"><label for="wl-name">${esc(j.name_label)}</label><input id="wl-name" name="name" type="text" autocomplete="name" required></div>
-      <div class="wl-f"><label for="wl-email">${esc(j.label)}</label><input id="wl-email" name="email" type="email" autocomplete="email" inputmode="email" autocapitalize="off" spellcheck="false" required placeholder="${esc(j.placeholder)}" aria-describedby="wl-note"></div>
-      <div class="wl-hp" aria-hidden="true"><label for="wl-company">Company</label><input id="wl-company" name="company" type="text" tabindex="-1" autocomplete="off"></div>
-      <button class="wl-go" type="submit"${open ? '' : ' disabled'}><span>${esc(c.landing.cta.label)}</span><span class="go-k">${ARROW}</span></button>
-      <p class="wl-note" id="wl-note" role="status" aria-live="polite">${open ? '' : esc(j.msg.closed)}</p>
-      <p class="wl-priv">${esc(j.privacy)}</p>
-    </form>`;
+        <div class="field"><label class="label" for="wl-name">${esc(j.name_label)}</label><input id="wl-name" name="name" type="text" autocomplete="name" required></div>
+        <div class="field"><label class="label" for="wl-email">${esc(j.label)}</label><input id="wl-email" name="email" type="email" autocomplete="email" inputmode="email" autocapitalize="off" spellcheck="false" required placeholder="${esc(j.placeholder)}" aria-describedby="wl-note"></div>
+        <div class="wl-hp" aria-hidden="true"><label for="wl-company">Company</label><input id="wl-company" name="company" type="text" tabindex="-1" autocomplete="off"></div>
+        <button class="btn wl-go" type="submit"${open ? '' : ' disabled'}><span class="btn-l">${esc(c.landing.cta.label)}</span><span class="knob" aria-hidden="true">${ARROW}</span></button>
+        <p class="wl-note" id="wl-note" role="status" aria-live="polite">${open ? '' : esc(j.msg.closed)}</p>
+        <p class="wl-priv">${esc(j.privacy)}</p>
+      </form>`;
 }
 
-function sheet(row, c, ctx) {
-  const s = c.sheets[row.id];
-  if (row.id === 'what-you-get') return s.caps.map((cap) => `<div class="cap"><h4>${esc(cap.title)}</h4>${blocks([{ type: 'paragraph', text: cap.body }], ctx)}</div>`).join('');
-  if (row.id === 'field-books') return `<p class="sh-lead">${esc(s.lead)}</p>` + s.books.map((b) => `<article class="book"><h4>${esc(b.title)}</h4><p class="ph">${esc(b.headline)}</p><div class="wf"><div><span class="lab">${esc(b.broke_label)}</span><p>${esc(b.broke)}</p></div><div><span class="lab">${esc(b.inside_label)}</span><p>${esc(b.inside)}</p></div></div></article>`).join('');
-  if (row.id === 'questions') return `<ul class="qlinks">${(c.faq.groups.find((g) => g.id === 'product') || { items: [] }).items.map((q) => `<li><a class="qlink" href="${esc(href(`faq/#q-${q.slug}`, ctx))}"><span>${esc(q.question)}</span><span class="go-k">${ARROW}</span></a></li>`).join('')}</ul>`;
-  return '';
-}
-
-function drawer(c, ctx) {
+/* How It Works & FAQ: the drawer's four rows as an index (metric with unit, title, summary), then the slips. */
+function how(c, ctx) {
   const d = c.landing.floor.drawer;
-  const faqN = (c.faq.groups.find((g) => g.id === 'product') || { items: [] }).items.length;
-  const rows = d.rows.map((row, i) => {
-    const n = String(i + 1).padStart(2, '0');
+  const qs = (c.faq.groups.find((g) => g.id === 'product') || { items: [] }).items;
+  const rows = d.rows.map((row) => {
     const m = row.metric || {};
-    const value = m.figure ? figure(ctx, m.figure).display : m.count ? String(faqN) : m.text;
-    const unit = m.count && faqN === 1 ? m.unit.replace(/s$/, '') : m.unit;
-    const cells = `<span class="row-n" aria-hidden="true">${n}</span><span class="row-t">${esc(row.title)}</span><span class="row-d">${esc(row.summary)}</span><span class="row-m"><span class="m-v">${esc(value)}</span><span class="m-u">${esc(unit)}</span></span>`;
-    if (row.href) return `<li><a class="frow" href="${esc(href(row.href, ctx))}">${cells}<span class="go-k">${ARROW}</span></a></li>`;
-    return `<li><details class="fsheet" id="${esc(row.id)}"><summary class="frow">${cells}<span class="go-k pm" aria-hidden="true"></span></summary><div class="sh">${sheet(row, c, ctx)}</div></details></li>`;
-  }).join('\n        ');
-  return `<details class="drawer" id="how-it-works">
-      <summary><span class="pm" aria-hidden="true"></span><span>${esc(d.label)}</span></summary>
-      <ul class="frows">
-        ${rows}
-      </ul>
-    </details>`;
+    const value = m.figure ? figure(ctx, m.figure).display : m.count ? String(qs.length) : m.text;
+    const unit = m.count && qs.length === 1 ? m.unit.replace(/s$/, '') : m.unit;
+    const head = `<span class="m"${m.figure ? ` data-figure="${esc(m.figure)}"` : ''}>${esc(value)}<small>${esc(unit)}</small></span><span class="t">${esc(row.title)}</span>`;
+    const to = row.href || (row.id === 'questions' && qs.length ? '#slips' : '');
+    return `<li id="${esc(row.id)}">${to ? `<a href="${esc(to.startsWith('#') ? to : href(to, ctx))}">${head}</a>` : head}<p class="s">${esc(row.summary)}</p></li>`;
+  }).join('\n      ');
+  const slips = qs.map((q) => `<details id="q-${esc(q.slug)}"><summary>${esc(q.question)}</summary><div class="a">${blocks(q.answer, ctx)}</div></details>`).join('');
+  return `<section class="how" id="how-it-works" aria-labelledby="how-t">
+  <div class="grid">
+    <div class="trust-head"><span class="label" id="how-t">${esc(d.label)}</span></div>
+    <ul class="rows">
+      ${rows}
+    </ul>
+    ${qs.length ? `<div class="slips" id="slips">${slips}</div>` : ''}
+  </div>
+</section>`;
 }
 
 export function floor(c, ctx) {
-  const g = c.landing.floor.glimpse && ctx.media?.[c.landing.floor.glimpse];
+  const F = c.landing.floor;
+  const g = F.glimpse && ctx.media?.[F.glimpse];
   if (g && (!g.alt || !g.reviewed)) throw new Error('The Floor’s workspace still needs alt text and a reviewed mark before it can publish.');
   const still = g ? `<figure class="glimpse"><img src="${esc(g.variants[2000])}" srcset="${esc(g.variants[1000])} 1000w, ${esc(g.variants[2000])} 2000w" sizes="(max-width: 900px) 92vw, 60vw" alt="${esc(g.alt)}" width="${g.width}" height="${g.height}" loading="lazy"></figure>` : '';
+  const st = typeof F.statement === 'string' ? { lead: F.statement, em: '' } : F.statement;
   return `<section class="floor" id="floor" aria-labelledby="floor-h">
-  <div class="floor-in">
-    <h2 class="statement" id="floor-h">${esc(c.landing.floor.statement)}</h2>
-    ${still}
-    ${receipt(c, ctx)}
-    ${waitlistForm(c, ctx)}
-    ${drawer(c, ctx)}
+  <div class="floor-head">
+    <canvas data-state="rest" aria-hidden="true"></canvas>
+    <div class="keep" data-keep-clear>
+      <span class="label">${esc(F.label || 'What It Is')}</span>
+      <h2 class="statement" id="floor-h">${esc(st.lead)}${st.em ? ` <em>${esc(st.em)}</em>` : ''}</h2>
+    </div>
   </div>
+  <div class="floor-mid">
+    <div class="grid">
+      ${floorFigs(c, ctx)}
+      ${waitlistForm(c, ctx)}
+      ${still}
+    </div>
+  </div>
+${how(c, ctx)}
 </section>`;
 }
 
@@ -370,6 +388,7 @@ ${footer(ctx)}
   html = once(html, '<script src="src/landing/js/btn.js"></script>', `<script src="src/landing/js/btn.js"></script>
 <script>window.MG_SITE = ${JSON.stringify(cfg).replace(/</g, '\\u003c')};</script>
 <script src="src/js/paper.js" defer></script>
+<script src="src/js/presence.js" defer></script>
 <script src="src/js/site.js" defer></script>
 <script src="src/js/story-floor.js" defer></script>`, 'the button script');
   return html;
